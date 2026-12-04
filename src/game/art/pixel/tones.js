@@ -31,6 +31,7 @@ export const RAMPS = {
   azure: '0a1438 14265e 1e4090 2e62bc 4e8cdc 86b8f2 c8e4fe',
   cream: '3c2a1c 6a4c30 987650 c09e70 deC294 f0dcb4 fcf2da',
   crystal: '0c2a50 145088 1f82bc 40b2e0 7cd8f4 b8f0fc f4ffff',
+  plum: '240c2c 441640 6e2458 9e3a6c c8608a e898a8 fcd4d0',
   hood: '12101e 221e38 383256 544c78 786e9c a69cc0 d8d0e4',
 }
 Object.keys(RAMPS).forEach((name) => {

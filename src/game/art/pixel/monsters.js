@@ -2,16 +2,6 @@ import { TonePainting, RAMPS } from './tones'
 
 // The monsters, painted in tones like the heroes. They face right, toward the party
 
-// mirrors points around a vertical line
-const mirror = (text, middle) =>
-  text
-    .split(' ')
-    .map((point) => {
-      const [x, y] = point.split(',')
-      return `${2 * middle - x},${y}`
-    })
-    .join(' ')
-
 // A slime: a wave of jelly with a swept back crest, sharp eyes and the crystal core that keeps it alive
 export const slimeSprite = () => {
   const p = new TonePainting(80, 64, 4)
@@ -70,140 +60,139 @@ export const slimeSprite = () => {
   return p.sprite(39)
 }
 
-// A bat with spread wings: long fingers through a thin membrane, a furry body and big ears
+// A bat diving in: broad wings, swept back ears and a ruff
 export const batSprite = () => {
-  const p = new TonePainting(84, 50)
-  const { violet } = RAMPS
-  const M = 42
-  const both = (draw) =>
-    [(text) => text, (text) => mirror(text, M)].forEach((side, i) =>
-      draw(side, i)
-    )
-  both((side, i) => {
-    const light = 0.36 + i * 0.1
-    p.form(
-      violet,
-      side(
-        '46,22 52,12 60,5 70,4 81,12 77,17 79,27 71,24 68,34 60,28 55,37 47,31'
-      ),
-      {
-        smooth: false,
-        light,
-        round: 2,
-        amt: 0.12,
-        folds: [
-          [-0.16, 2.4, side('61,8 73,15 78,24')],
-          [-0.16, 2.4, side('59,9 66,20 68,31')],
-          [-0.16, 2.4, side('57,10 57,22 55,34')],
-        ],
-      }
-    )
-    p.limb(violet, side('60,6 70,12 79,26'), [1.2, 1, 0.7], {
-      light: light + 0.2,
-    })
-    p.limb(violet, side('59,6 65,18 68,33'), [1.2, 1, 0.7], {
-      light: light + 0.2,
-    })
-    p.limb(violet, side('59,6 58,20 55,36'), [1.2, 1, 0.7], {
-      light: light + 0.2,
-    })
-    p.limb(violet, side('46,24 52,14 60,5 81,12'), [2.2, 1.7, 1.5, 0.7], {
-      light: light + 0.16,
-    })
-    p.form(violet, side('59,5 60,0 62,5'), {
+  const p = new TonePainting(104, 72, 4)
+  const { violet, plum } = RAMPS
+  const wing = (shape, bones, arm, light) => {
+    p.form(plum, shape, {
       smooth: false,
-      light: 0.7,
-      round: 1,
-    })
-  })
-  // feet, then the furry body
-  both((side) =>
-    p.limb(RAMPS.brown, side('44,38 45,44'), [1.5, 1], { light: 0.5 })
-  )
-  p.form(violet, '34,22 42,19 50,22 51,32 47,39 42,42 37,39 33,32', {
-    light: 0.46,
-    round: 7,
-    amt: 0.3,
-  })
-  ;[
-    '37,27 36,33 37,38',
-    '47,27 48,33 47,38',
-    '40,28 39,34 40,40',
-    '44,28 45,34 44,40',
-    '42,27 42,33 42,41',
-  ].forEach((l) =>
-    p.lock(violet, l, 2, { light: 0.6, shine: 0.16, shadow: 0.16 })
-  )
-  // head
-  both((side) => {
-    p.form(violet, side('43,14 47,1 52,4 52,15 48,20'), {
-      smooth: false,
-      light: 0.44,
+      light: light - 0.06,
       round: 2,
+      amt: 0.14,
+      folds: bones.map((l) => [-0.16, 3.4, l]),
     })
-    p.form(RAMPS.red, side('46,14 48,5 50,7 50,14'), {
-      smooth: false,
-      light: 0.42,
-      round: 1,
-    })
+    bones.forEach((l) =>
+      p.limb(violet, l, [1.5, 1.2, 0.7], { light: light + 0.1 })
+    )
+    p.limb(violet, arm, [2.8, 2, 1.5], { light: light + 0.1 })
+  }
+  // far wing, then the near one
+  wing(
+    '56,32 62,18 72,4 100,8 92,16 95,27 84,26 80,36 70,32 64,40',
+    ['72,4 86,5 99,8', '72,4 84,14 94,26', '71,5 76,20 80,35'],
+    '56,33 64,20 72,4',
+    0.34
+  )
+  p.lock(violet, '46,44 36,54 24,56', 3, {
+    light: 0.4,
+    shine: 0.1,
+    shadow: 0.1,
   })
-  p.form(violet, '33,17 37,12 42,11 47,12 51,17 50,24 46,28 38,28 34,24', {
-    light: 0.54,
-    round: 6,
-    amt: 0.3,
+  wing(
+    '46,36 42,18 34,2 2,8 12,18 6,31 19,32 20,46 32,42 38,52 46,48',
+    [
+      '34,2 18,4 3,8',
+      '34,2 20,16 7,30',
+      '35,3 27,24 20,45',
+      '36,4 36,28 38,51',
+    ],
+    '48,38 43,20 34,2',
+    0.48
+  )
+  // body, with a ruff of pale fur
+  p.form(violet, '42,38 48,32 58,32 62,38 58,48 50,56 42,62 41,50', {
+    light: 0.48,
+    round: 7,
+    amt: 0.34,
   })
-  both((side) => {
-    p.color('#3c0410', side('44,17 45,17 46,17 47,17 48,16'))
-    p.color('#ff3a2a', side('45,18 46,18 47,18 45,19 46,19 47,19'))
+  p.limb(violet, '46,56 42,62 44,66', [2, 1.5, 1], { light: 0.4 })
+  p.limb(violet, '51,53 50,60 53,63', [2, 1.5, 1], { light: 0.5 })
+  ;[
+    '48,36 45,43 43,50',
+    '51,38 48,46 46,54',
+    '55,39 52,47 49,55',
+    '59,39 56,47 52,54',
+    '62,37 61,44 57,50',
+  ].forEach((l, i) =>
+    p.lock(violet, l, 2.4, { light: 0.6 + i * 0.03, shine: 0.22, shadow: 0.2 })
+  )
+  // head: far ear, sleek muzzle, near ear
+  p.form(violet, '60,24 62,12 58,4 68,12 69,24', {
+    smooth: false,
+    light: 0.32,
+    round: 2,
   })
-  p.color('#ffe08a', '46,18 38,18')
-  p.dot(violet, 0.08, '41,22 42,22 43,22 42,21')
-  p.line(violet, 0.04, '38,24 40,25 44,25 46,24')
-  p.color('#fffbe8', '39,25 39,26 45,25 45,26')
-  return p.sprite(M)
+  p.form(
+    violet,
+    '50,30 54,23 61,20 68,22 73,27 78,31 76,35 69,37 60,39 53,37',
+    { light: 0.54, round: 6, amt: 0.32 }
+  )
+  p.form(violet, '51,31 43,23 37,13 34,3 45,8 54,15 60,23 59,28', {
+    smooth: false,
+    light: 0.5,
+    round: 2.4,
+    amt: 0.28,
+  })
+  p.form(plum, '53,27 46,20 41,12 39,8 47,14 54,20 56,25', {
+    smooth: false,
+    light: 0.4,
+    round: 2,
+    shadow: 0,
+  })
+  p.color(
+    '#180a24',
+    '61,27 62,27 63,27 64,28 65,28 66,28 67,29 63,28 62,28 68,29'
+  )
+  p.color('#fff4b0', '63,29 64,29')
+  p.color('#f4b428', '64,30 65,29 65,30 66,30 66,29')
+  p.dot(violet, 0.05, '77,31 76,31')
+  p.line(violet, 0.1, '67,34 71,34 75,33')
+  p.color('#fffbe8', '72,35 72,36')
+  return p.sprite(52)
 }
 
-// A wisp: a spirit of living flame, white hot inside, with burning hollow eyes
+// A wisp: a spirit of living flame, its tails streaming behind it
 const wisp = (ramp, dark) => {
-  const p = new TonePainting(60, 66)
+  const p = new TonePainting(84, 72)
   p.glowing = true
+  // tails of flame, swept back
   const flames = [
-    ['20,50 10,42 13,30 6,20', 6.5],
-    ['40,50 49,41 45,30 53,20', 6.5],
-    ['24,48 15,32 22,20 15,8', 8.5],
-    ['36,48 45,32 37,21 44,10', 8.5],
-    ['34,50 38,36 33,24 35,13', 8],
-    ['30,50 25,30 34,17 28,2', 10],
+    ['54,56 36,60 22,54 12,58', 6],
+    ['48,50 30,52 18,42 5,42', 8],
+    ['48,44 32,40 24,26 9,22', 9],
+    ['52,40 42,30 38,16 25,7', 9.5],
+    ['58,40 54,28 54,16 46,3', 8],
+    ['64,44 65,32 69,25 66,15', 5.5],
   ]
   const layers = [
-    [1, 0.26, '10,44 14,34 30,28 46,34 50,44 45,55 30,63 15,55'],
-    [0.72, 0.5, '14,45 18,37 30,32 42,37 46,45 41,54 30,60 19,54'],
-    [0.42, 0.72, '18,46 22,40 30,36 38,40 42,46 38,53 30,57 22,53'],
+    [1, 0.26, '38,46 44,35 56,31 68,36 74,47 70,58 58,65 45,61'],
+    [0.7, 0.5, '42,47 47,39 56,35 66,39 70,47 67,56 58,61 47,58'],
+    [0.4, 0.74, '47,48 51,42 57,39 64,42 67,48 64,54 58,57 51,55'],
   ]
-  // each layer is a smaller, hotter flame inside the last
   layers.forEach(([size, light, body]) => {
-    p.form(ramp, body, { light, round: 3, amt: 0.06, shadow: 0 })
     flames.forEach(([line, width]) =>
       p.lock(ramp, line, width * size, {
-        light: light + 0.06,
-        shine: 0.06,
-        at: 0.2,
+        light: light + 0.08,
+        shine: 0.08,
+        at: 0.25,
         shadow: 0,
       })
     )
+    p.form(ramp, body, { light, round: 3, amt: 0.06, shadow: 0 })
   })
-  // sparks
-  p.dot(ramp, 0.6, '4,14 5,14 55,13 22,3 50,6 10,10')
-  // eyes slanting down to the middle, and a jagged mouth
-  p.form([dark], '18,38 24,41 27,45 24,47 20,45', { smooth: false, shadow: 0 })
-  p.form([dark], '43,38 37,41 34,45 37,47 41,45', { smooth: false, shadow: 0 })
-  p.dot(ramp, 0.9, '23,43 24,44 38,43 37,44')
-  p.form(
-    [dark],
-    '21,50 24,52 26,50 29,53 32,50 35,52 40,49 37,55 31,58 25,56',
-    { smooth: false, shadow: 0 }
-  )
-  return p.sprite(30)
+  p.dot(ramp, 0.6, '4,32 5,32 16,12 30,2 14,50 72,24 60,8')
+  // narrow eyes
+  p.form([dark], '51,42 56,44 60,48 59,51 55,50 52,47', {
+    smooth: false,
+    shadow: 0,
+  })
+  p.form([dark], '72,43 68,44 64,48 65,51 68,50 71,47', {
+    smooth: false,
+    shadow: 0,
+  })
+  p.color('#ffffff', '55,46 56,47 57,48 56,46 68,47 67,48 68,46')
+  return p.sprite(46)
 }
 export const wispFireSprite = () => wisp(RAMPS.fire, '#5a1008')
 export const wispIceSprite = () => wisp(RAMPS.ice, '#10285c')
@@ -424,9 +413,9 @@ export const darkMageSprite = () => {
     ],
   })
   p.line(brass, 0.5, '74,31 77,36 75,44 70,51')
-  p.limb(RAMPS.white, '75,34 79,32', [2, 1.7], { light: 0.5 })
-  ;['79,32 83,33 88,31', '78,32 76,29 77,25', '79,31 81,29 80,26'].forEach(
-    (l) => p.limb(RAMPS.white, l, [1.2, 0.9, 0.6], { light: 0.5 })
+  p.limb(RAMPS.violet, '75,34 79,33', [2.8, 2.6], { light: 0.5 })
+  ;['78,33 83,34 88,32', '77,33 74,30 76,27'].forEach((l) =>
+    p.limb(RAMPS.violet, l, [2, 1.8, 1.4], { light: 0.5 })
   )
   // robe
   p.form(
@@ -475,9 +464,9 @@ export const darkMageSprite = () => {
     }
   )
   p.line(brass, 0.55, '60,50 58,59 52,66')
-  p.limb(RAMPS.white, '60,52 63,53', [2.2, 1.8], { light: 0.5 })
-  ;['63,52 67,50 70,52', '63,53 67,54 69,57', '62,54 64,57 65,60'].forEach(
-    (l) => p.limb(RAMPS.white, l, [1.2, 1, 0.7], { light: 0.5 })
+  p.limb(RAMPS.violet, '60,52 63,53', [3, 2.8], { light: 0.5 })
+  ;['62,52 66,51 69,53', '62,54 66,55 68,57'].forEach((l) =>
+    p.limb(RAMPS.violet, l, [2, 1.8, 1.4], { light: 0.5 })
   )
   // mantle of pointed plates
   p.form(
@@ -505,9 +494,11 @@ export const darkMageSprite = () => {
     }
   )
   p.tone(0.2, 1.1, '60,16 55,12 48,15 44,22 46,31 53,36')
-  p.color('#ff4ad0', '51,23 52,23 53,24 52,24 58,23 59,23 58,24')
-  p.color('#ffd0f4', '53,23 58,22')
-  p.color('#7a1a6a', '51,24 50,22 53,25 59,24 57,24')
+  p.color(
+    '#ff4ad0',
+    '50,21 51,22 52,22 52,23 53,23 53,24 59,22 59,23 58,23 60,21'
+  )
+  p.color('#ffd0f4', '51,21 52,21 60,22')
   // the orb
   p.limb(violet, '83,24 83,24.1', [7, 7], { light: 0.56, amt: 0.4 })
   p.tone(0.3, 4, '85,27 85,28')
@@ -516,271 +507,316 @@ export const darkMageSprite = () => {
   return p.sprite(47)
 }
 
-// An ogre: small head, huge belly, tusks, a hide loincloth, and a spiked club over the shoulder
+// An ogre: a broad warrior in a horned helmet, a great axe held across the body
 export const ogreSprite = () => {
-  const p = new TonePainting(112, 114, 18)
-  const { ogre, leather, wood, cream, steel } = RAMPS
-  // club, behind the head
-  ;[
-    '12,-8 12,-2 1,-8',
-    '15,3 16,9 5,4',
-    '17,-8 19,-2 28,-11',
-    '21,3 21,9 32,3',
-    '11,-8 18,-9 13,-18',
-  ].forEach((s) => p.form(steel, s, { smooth: false, light: 0.62, round: 2 }))
-  p.limb(wood, '26,30 20,12 14,-4', [2.4, 5, 7.5], {
-    light: 0.48,
-    amt: 0.36,
-    bands: [
-      [0.35, 0.03, -0.25],
-      [0.6, 0.03, -0.25],
+  const p = new TonePainting(136, 122, 10)
+  const { ogre, leather, brown, steel, brass, red, wood, cream } = RAMPS
+  const boot = (x, light) => {
+    p.form(
+      leather,
+      `${x},88 ${x + 12},88 ${x + 14},95 ${x + 22},99 ${x + 22},103 ${x - 2},103 ${x - 1},96`,
+      { smooth: false, light, round: 3, amt: 0.26 }
+    )
+    p.form(
+      steel,
+      `${x + 13},97 ${x + 19},98 ${x + 23},101 ${x + 23},103 ${x + 11},103`,
+      { smooth: false, light: light + 0.04, round: 2 }
+    )
+    p.form(
+      steel,
+      `${x - 1},82 ${x + 6},79 ${x + 13},82 ${x + 12},91 ${x + 6},94 ${x},91`,
+      { smooth: false, light: light + 0.04, round: 4, amt: 0.3 }
+    )
+    p.line(brass, light, `${x},90 ${x + 6},93 ${x + 12},90`)
+  }
+  // far leg and far arm
+  p.limb(brown, '64,70 77,76 79,86', [10, 8.4, 6.6], { light: 0.34 })
+  boot(72, 0.38)
+  p.limb(ogre, '78,40 88,48 84,56', [8, 7, 6], { light: 0.38 })
+  // near leg
+  p.limb(brown, '50,71 36,77 32,86', [11.5, 9.4, 7], { light: 0.44 })
+  boot(25, 0.5)
+  // sash
+  p.form(red, '40,66 72,65 76,76 70,84 64,78 58,92 50,80 42,86 36,76', {
+    smooth: false,
+    light: 0.46,
+    round: 3,
+    amt: 0.22,
+    folds: [
+      [-0.2, 2, '50,70 49,80'],
+      [0.2, 2, '57,70 57,86'],
+      [-0.18, 2, '65,70 67,79'],
     ],
   })
-  p.limb(steel, '17,2 17,2.1', [1.7, 1.7], { light: 0.6 })
-  p.limb(steel, '13,-5 13,-5.1', [1.7, 1.7], { light: 0.6 })
-  // far leg and arm
-  p.limb(ogre, '64,70 69,80 67,90', [10, 8, 6], { light: 0.36 })
-  p.form(ogre, '61,87 72,87 80,91 82,95 60,95', { light: 0.42, round: 3 })
-  p.limb(ogre, '73,38 85,46 89,57', [7.5, 6.5, 5.4], { light: 0.4 })
-  p.limb(leather, '87,52 89,56', [6.2, 6], { light: 0.44 })
-  p.limb(ogre, '90,61 91,63', [6, 5.4], { light: 0.46 })
-  p.line(ogre, 0.2, '90,64 95,62')
-  p.line(ogre, 0.2, '90,67 95,65')
-  // near leg
-  p.limb(ogre, '45,70 40,80 41,90', [11, 9, 6.6], { light: 0.48 })
-  p.form(ogre, '33,87 46,87 56,91 58,95 32,95', { light: 0.5, round: 3 })
-  p.dot(cream, 0.75, '54,93 55,93 51,92 78,93 79,93 75,92')
-  // torso: chest over a hanging belly
-  p.form(
-    ogre,
-    '33,36 45,28 62,27 75,33 80,46 80,60 73,71 54,76 36,71 28,58 28,46',
-    {
-      light: 0.5,
-      round: 15,
-      amt: 0.4,
-      folds: [
-        [-0.24, 2.4, '38,47 50,52 62,50 74,45'],
-        [-0.2, 2, '57,33 58,42 57,50'],
-        [0.16, 8, '50,60 60,62 68,58'],
-        [-0.16, 2, '36,64 52,71 70,66'],
-      ],
-    }
-  )
-  p.dot(ogre, 0.08, '62,64 63,64 62,65 63,65')
-  p.dot(ogre, 0.24, '45,45 46,45 68,43 69,43')
-  // scars
-  p.line(ogre, 0.86, '66,53 72,58')
-  p.dot(ogre, 0.2, '67,56 69,54 71,59 70,55')
-  // loincloth
-  p.form(
-    leather,
-    '34,68 54,74 75,68 77,76 69,79 66,87 60,81 54,90 47,82 40,85 33,77',
-    {
-      smooth: false,
-      light: 0.46,
-      round: 3,
-      folds: [
-        [-0.2, 1.8, '45,73 44,83'],
-        [0.16, 1.8, '53,76 54,88'],
-        [-0.2, 1.8, '62,74 64,84'],
-      ],
-    }
-  )
-  p.limb(RAMPS.brown, '33,67 54,73 76,67', [2.4, 2.6, 2.4], { light: 0.5 })
-  p.form(cream, '51,68 59,68 61,73 58,77 57,80 53,80 52,77 49,73', {
-    light: 0.64,
+  // broad chest, narrow waist
+  p.form(ogre, '34,38 44,29 62,26 78,31 84,42 79,54 73,68 40,69 37,54', {
+    light: 0.48,
+    round: 13,
+    amt: 0.36,
+    folds: [
+      [-0.24, 1.8, '40,50 52,54 62,52 76,50'],
+      [-0.2, 1.4, '63,34 63,44 62,52'],
+      [-0.16, 1.3, '58,54 58,61 58,66'],
+      [0.16, 5, '50,42 52,44'],
+      [0.12, 4, '70,42 72,43'],
+      [-0.14, 1.2, '48,60 58,61 70,59'],
+    ],
+  })
+  p.form(leather, '40,32 46,30 76,60 73,66', {
+    smooth: false,
+    light: 0.46,
+    round: 2,
+  })
+  p.form(brown, '39,64 73,63 74,70 38,71', {
+    smooth: false,
+    light: 0.42,
     round: 3,
   })
-  p.color('#2a1410', '52,73 53,73 52,74 57,73 58,73 58,74 55,76')
-  p.dot(cream, 0.1, '54,79 56,79')
-  // near arm, the club resting in its fist
-  p.limb(ogre, '37,39 25,48 20,39', [9, 7.6, 6], { light: 0.52 })
-  p.limb(leather, '21,43 20,38', [6.6, 6.2], {
-    light: 0.5,
-    bands: [[0.5, 0.2, 0.12]],
+  p.form(brass, '55,62 64,62 66,67 63,72 56,72 53,67', {
+    light: 0.58,
+    round: 3,
   })
-  p.limb(ogre, '22,33 25,29', [5.6, 5.2], { light: 0.56 })
-  p.line(ogre, 0.22, '24,26 29,28')
-  p.line(ogre, 0.22, '23,29 28,31')
-  p.line(ogre, 0.22, '22,32 27,34')
-  // head
-  ;[
-    '60,10 54,4 47,4',
-    '60,10 56,1 51,-2',
-    '61,10 61,2 58,-5',
-    '62,10 65,4 64,-1',
-  ].forEach((l) =>
-    p.lock(RAMPS.brownHair, l, 2.6, { light: 0.46, shine: 0.2, shadow: 0.15 })
+  // great axe held across the body
+  p.limb(wood, '18,86 104,32', [2.2, 2.2], { light: 0.5 })
+  p.form(steel, '98,33 94,20 105,28', { smooth: false, light: 0.5, round: 2 })
+  p.form(
+    steel,
+    '96,36 101,46 99,61 109,62 119,58 126,50 129,40 117,39 106,30',
+    { smooth: false, light: 0.5, round: 2, amt: 0.2 }
   )
-  p.form(ogre, '50,20 52,12 60,7 69,10 74,17 76,26 70,33 58,33 51,28', {
-    light: 0.54,
-    round: 7,
+  p.tone(0.36, 2.4, '100,60 109,60 118,56 125,49 128,41')
+  p.tone(-0.2, 1.2, '103,57 111,56 117,52 122,46')
+  p.line(steel, 0.95, '101,61 109,61 118,57 125,50 128,42')
+  p.form(brass, '95,34 103,28 110,35 101,41', {
+    smooth: false,
+    light: 0.56,
+    round: 2,
+  })
+  p.limb(brass, '103,31 107,29', [2.4, 1.6], { light: 0.6 })
+  p.limb(brass, '20,85 16,87', [3, 2.6], { light: 0.54 })
+  p.limb(ogre, '82,50 78,46', [6, 5.4], { light: 0.46 })
+  p.line(ogre, 0.2, '79,48 83,53')
+  // near arm
+  p.limb(ogre, '38,44 27,54 34,66', [9.6, 8.6, 7], { light: 0.52 })
+  p.form(steel, '23,56 32,53 41,61 43,70 35,74 26,67', {
+    light: 0.48,
+    round: 5,
     amt: 0.32,
   })
-  p.form(ogre, '52,18 47,14 45,18 48,23 53,24', { light: 0.46, round: 2 })
-  p.limb(RAMPS.brass, '46,24 46,24.1', [1.5, 1.5], { light: 0.7 })
-  p.limb(ogre, '60,18 64,17 67,19 70,17 74,18', [1.1, 1.7, 1.4, 1.7, 1], {
+  p.line(brass, 0.56, '25,57 32,55')
+  p.limb(ogre, '45,69 49,66', [5.8, 5.4], { light: 0.56 })
+  p.line(ogre, 0.22, '48,64 52,68')
+  p.line(ogre, 0.22, '45,66 49,71')
+  // spiked shoulder guard
+  ;['28,32 33,27 23,15', '38,27 45,26 39,12', '25,40 25,33 12,30'].forEach(
+    (s) => p.form(cream, s, { smooth: false, light: 0.62, round: 2 })
+  )
+  p.form(steel, '22,42 26,32 36,26 48,29 53,37 48,44 36,47 26,47', {
     light: 0.5,
+    round: 9,
+    amt: 0.36,
+    folds: [
+      [0.26, 2.6, '30,35 38,31'],
+      [-0.2, 1.2, '25,42 37,42 50,37'],
+    ],
+  })
+  p.line(brass, 0.56, '24,46 36,47 47,44 52,38')
+  // head set low, in a horned helmet
+  p.form(ogre, '62,22 80,20 85,26 85,34 80,40 70,41 63,35', {
+    light: 0.54,
+    round: 6,
     amt: 0.3,
   })
-  p.color('#ffd83a', '63,20 64,20 65,20 71,20 72,20')
-  p.color('#40100a', '65,20 72,20 62,20')
-  p.limb(ogre, '69,21 71,24', [1.8, 2.6], { light: 0.6 })
-  p.dot(ogre, 0.06, '70,26 72,26')
-  p.form([ogre[0]], '58,28 66,28 75,27 73,31 64,32', { smooth: false })
-  p.form(cream, '60,30 62,30 62,23 60,25', {
-    smooth: false,
-    light: 0.75,
-    round: 1,
+  p.form([ogre[0]], '70,23 85,23 85,28 72,28', { smooth: false, shadow: 0 })
+  p.form(ogre, '80,25 85,26 88,31 83,32 79,30', { light: 0.58, round: 2 })
+  p.line(ogre, 0.06, '72,35 78,36 85,34')
+  p.form(cream, '73,36 76,36 75,29', { smooth: false, light: 0.76, round: 1 })
+  p.form(cream, '81,35 84,35 84,29', { smooth: false, light: 0.76, round: 1 })
+  p.lock(cream, '78,12 86,8 90,0 89,-7', 3.4, {
+    light: 0.4,
+    shine: 0.14,
+    shadow: 0.1,
   })
-  p.form(cream, '70,30 73,30 73,23 71,25', {
-    smooth: false,
-    light: 0.75,
-    round: 1,
+  p.form(steel, '58,28 58,17 64,9 74,7 83,12 87,22 78,22 72,24 70,36 64,36', {
+    light: 0.5,
+    round: 7,
+    amt: 0.34,
+    folds: [[0.24, 2, '64,15 70,11 76,11']],
   })
-  p.color('#f0dcb4', '65,28 67,28')
-  return p.sprite(53)
+  p.line(brass, 0.6, '72,25 71,30 70,35')
+  p.lock(cream, '65,15 57,10 54,2 56,-7', 4, {
+    light: 0.56,
+    shine: 0.2,
+    shadow: 0.16,
+  })
+  p.color(
+    '#14080c',
+    '73,23 74,23 75,23 76,23 77,23 78,24 79,24 80,24 81,24 82,24 83,23 84,23'
+  )
+  p.color('#fff4b0', '75,24 76,25')
+  p.color('#f4b428', '76,24 77,25 78,26 77,26 83,25 82,26')
+  return p.sprite(57)
 }
 
-// A dragon: horned head on a long neck, raised wings, a pale plated belly and a tail with a blade
+// A dragon: a horned, finned head on a curved neck, raised wings and a tail with a blade
 const dragon = (scale, wing) => {
-  const p = new TonePainting(150, 118, 5)
-  const { cream, scarlet } = RAMPS
-  const claws = (x, y) =>
-    [0, 4, 8].forEach((d) =>
+  const p = new TonePainting(156, 124, 8)
+  const { cream } = RAMPS
+  const foot = (x, y, light) => {
+    p.form(
+      scale,
+      `${x},${y} ${x + 7},${y} ${x + 13},${y + 5} ${x + 13},${y + 8} ${x - 2},${y + 8} ${x - 1},${y + 4}`,
+      { light, round: 3 }
+    )
+    ;[2, 7, 12].forEach((d) =>
       p.form(
         cream,
-        `${x + d},${y - 2} ${x + d + 3},${y - 2} ${x + d + 4},${y + 1} ${x + d},${y + 1}`,
-        { smooth: false, light: 0.75, round: 1 }
+        `${x + d - 1},${y + 5} ${x + d + 2},${y + 5} ${x + d + 5},${y + 9} ${x + d},${y + 8}`,
+        { smooth: false, light: light + 0.2, round: 1 }
       )
     )
+  }
   // far wing
-  p.form(wing, '76,52 74,28 84,10 98,2 94,14 100,24 92,30 94,42 86,44', {
+  const bones = (list, light) =>
+    list.forEach((l) => p.limb(scale, l, [1.8, 1.4, 0.8], { light }))
+  p.form(
+    wing,
+    '80,54 84,30 96,8 126,0 118,12 124,24 110,26 112,40 98,38 94,50',
+    {
+      smooth: false,
+      light: 0.3,
+      round: 2,
+      amt: 0.12,
+      folds: [
+        [-0.12, 4, '98,10 112,12 122,23'],
+        [-0.12, 4, '97,12 106,26 111,39'],
+      ],
+    }
+  )
+  bones(['96,8 110,3 125,1', '96,8 112,14 123,24', '96,8 106,24 111,39'], 0.36)
+  p.limb(scale, '80,54 84,30 96,8', [5, 3.2, 2.2], { light: 0.34 })
+  // tail, with a blade at its end
+  p.form(wing, '14,62 14,48 4,36 1,50 6,58 2,64 12,68', {
     smooth: false,
-    light: 0.28,
-    round: 2,
-    amt: 0.12,
-  })
-  p.limb(scale, '76,50 74,28 84,10 99,1', [3, 2.4, 2, 1], { light: 0.34 })
-  // tail
-  p.form(scale, '17,66 14,54 4,47 8,57 5,64 12,66', {
-    smooth: false,
-    light: 0.5,
+    light: 0.52,
     round: 2,
   })
-  p.limb(scale, '56,84 38,97 20,94 11,80 14,64', [13, 8.5, 5.5, 3.4, 1.6], {
+  p.limb(scale, '58,82 40,98 22,97 11,82 14,62', [13, 8, 5, 3, 1.6], {
     light: 0.46,
   })
+  ;['44,90 38,80 47,86', '34,93 27,85 37,91', '24,93 18,87 27,92'].forEach(
+    (s) => p.form(wing, s, { smooth: false, light: 0.56, round: 1 })
+  )
   // far legs
-  p.limb(scale, '72,84 78,92 74,104', [9, 6.5, 4.5], { light: 0.3 })
-  p.form(scale, '69,101 79,101 86,106 87,110 68,110', { light: 0.34, round: 2 })
-  p.limb(scale, '92,74 103,86 100,101', [6.5, 5, 3.6], { light: 0.32 })
-  p.form(scale, '96,99 103,99 109,103 110,107 96,107', {
-    light: 0.36,
-    round: 2,
-  })
+  p.limb(scale, '72,82 82,88 76,96 80,104', [9, 6.4, 4.2, 3.4], { light: 0.3 })
+  foot(77, 102, 0.34)
+  p.limb(scale, '94,72 106,80 101,91 106,101', [7, 5, 3.6, 3], { light: 0.32 })
+  foot(103, 99, 0.36)
+  // fins down the back of the neck
   ;[
-    '103,21 101,28 91,17',
-    '96,31 94,38 82,27',
-    '91,41 88,48 76,37',
-    '84,50 78,56 70,44',
-    '50,62 44,67 37,56',
-  ].forEach((s) => p.form(cream, s, { smooth: false, light: 0.56, round: 2 }))
-  // body, neck and the plates down their front
-  p.form(scale, '40,76 46,62 60,53 78,51 92,56 98,68 93,84 78,95 58,97 44,90', {
-    light: 0.48,
-    round: 15,
-    amt: 0.4,
-    folds: [[-0.14, 2.4, '60,60 56,74 62,88']],
-  })
-  p.limb(scale, '82,64 96,52 98,36 106,24', [15, 11.5, 8.5, 7.5], {
+    '104,22 98,30 88,16',
+    '98,28 94,37 80,26',
+    '93,36 89,45 74,37',
+    '87,45 82,54 69,48',
+    '52,62 45,68 37,55',
+  ].forEach((s) => p.form(wing, s, { smooth: false, light: 0.54, round: 2 }))
+  // body and curved neck, plated in front
+  p.form(
+    scale,
+    '40,78 45,63 58,54 76,52 92,55 100,66 95,82 80,91 58,94 45,90',
+    {
+      light: 0.48,
+      round: 14,
+      amt: 0.4,
+      folds: [
+        [-0.16, 2.2, '62,60 57,74 62,86'],
+        [-0.12, 1.6, '76,66 74,76 78,86'],
+      ],
+    }
+  )
+  p.limb(scale, '84,66 98,56 99,40 104,25', [14, 10.5, 7.4, 6.4], {
     light: 0.5,
   })
-  p.limb(cream, '93,79 100,70 106,54 105,39 110,30', [5, 7, 5.6, 4, 2.6], {
+  p.limb(cream, '92,82 103,71 108,56 106,41 109,31', [4, 6, 4.6, 3.4, 2.2], {
     light: 0.56,
     amt: 0.26,
-    bands: [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84].map((at) => [
+    bands: [0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82].map((at) => [
       at,
       0.018,
       -0.3,
     ]),
   })
-  // scales catching the light
-  p.dot(
-    scale,
-    0.78,
-    '54,66 58,70 52,72 62,64 66,69 60,76 56,80 70,63 94,46 92,40 96,34 89,52'
-  )
-  // near hind leg
-  p.limb(scale, '58,80 50,91 56,104', [12, 8.5, 5.2], { light: 0.54 })
-  p.form(scale, '50,100 62,100 70,106 71,110 48,110', { light: 0.54, round: 3 })
-  claws(60, 109)
-  // near front leg
-  p.limb(scale, '84,74 93,87 88,103', [8.5, 6, 4.2], { light: 0.54 })
-  p.form(scale, '84,101 92,101 99,105 100,110 83,110', {
-    light: 0.54,
-    round: 2,
-  })
-  claws(89, 109)
+  // near legs
+  p.limb(scale, '58,78 64,90 50,96 54,105', [13, 9, 5.4, 4], { light: 0.54 })
+  foot(50, 103, 0.54)
+  p.limb(scale, '86,74 96,84 88,94 92,105', [9, 6.4, 4.4, 3.4], { light: 0.54 })
+  foot(88, 103, 0.54)
   // near wing
   p.form(
     wing,
-    '70,60 54,36 46,10 30,8 10,16 17,27 11,39 23,43 22,58 37,55 44,68 56,62',
+    '72,62 60,34 48,4 8,2 16,14 4,28 18,34 14,50 31,48 35,64 50,57 58,66',
     {
       smooth: false,
       light: 0.5,
       round: 2,
       amt: 0.16,
       folds: [
-        [-0.2, 5, '44,14 28,20 16,27'],
-        [-0.2, 5, '46,16 34,32 23,43'],
-        [-0.2, 5, '48,18 44,40 37,55'],
-        [0.16, 4, '48,24 54,44 58,58'],
+        [-0.2, 5, '46,8 26,14 8,28'],
+        [-0.2, 5, '48,10 32,28 17,48'],
+        [-0.2, 5, '50,12 42,38 36,62'],
+        [0.14, 4, '52,18 54,40 58,60'],
       ],
     }
   )
-  ;[
-    '46,10 28,10 11,16',
-    '46,10 26,24 11,39',
-    '46,10 34,36 22,58',
-    '46,10 48,40 44,68',
-  ].forEach((l) => p.limb(scale, l, [1.8, 1.4, 0.8], { light: 0.6 }))
-  p.limb(scale, '72,62 58,38 46,10', [5.4, 3.6, 2.4], { light: 0.58 })
-  p.form(cream, '44,11 46,1 49,10', { smooth: false, light: 0.7, round: 1 })
-  // head: horns, lower jaw, mouth, upper jaw
-  p.lock(cream, '105,15 96,11 89,12 82,9', 2.4, {
-    light: 0.5,
-    shine: 0.2,
+  bones(
+    [
+      '48,4 28,3 9,2',
+      '48,4 26,14 5,28',
+      '48,4 32,26 15,49',
+      '48,4 44,34 35,63',
+    ],
+    0.6
+  )
+  p.limb(scale, '74,62 60,34 48,4', [6, 3.8, 2.6], { light: 0.58 })
+  p.form(cream, '46,5 50,-7 52,5', { smooth: false, light: 0.7, round: 1 })
+  // head: far horn, jaw, sleek wedge of a skull
+  p.lock(cream, '108,17 98,12 88,10 79,11', 2.6, {
+    light: 0.4,
+    shine: 0.16,
     shadow: 0.1,
   })
-  p.form(scale, '102,24 112,29 124,31 133,31 130,35 118,37 106,35 100,30', {
-    light: 0.42,
-    round: 3,
-  })
-  p.form(scarlet, '110,25 126,24 133,30 122,32 111,30', {
+  p.form(scale, '103,27 113,29 124,30 134,31 129,35 116,36 106,33', {
     smooth: false,
-    light: 0.3,
+    light: 0.4,
     round: 2,
   })
+  p.form([scale[0]], '108,27 136,26 133,33 110,33', { smooth: false })
   p.form(
     scale,
-    '98,22 102,14 110,9 118,12 128,15 138,19 139,24 130,26 118,26 108,30 100,29',
-    { light: 0.56, round: 6, amt: 0.34 }
+    '98,26 101,17 108,12 117,13 126,18 137,23 139,28 132,30 120,29 112,31 103,32',
+    { light: 0.54, round: 6, amt: 0.34 }
   )
-  p.lock(cream, '109,13 102,5 94,3 86,-3', 2.8, {
-    light: 0.6,
+  p.line(scale, 0.06, '112,31 121,30 131,31 136,30')
+  p.color('#fffbe8', '125,31 125,32 132,31')
+  // cheek fins and swept back horn
+  ;['107,29 98,36 92,33 100,28', '106,26 94,28 89,23 101,22'].forEach((s) =>
+    p.form(wing, s, { smooth: false, light: 0.58, round: 2 })
+  )
+  p.lock(cream, '110,14 101,6 89,2 80,-5', 3.4, {
+    light: 0.58,
     shine: 0.2,
-    shadow: 0.15,
+    shadow: 0.16,
   })
-  p.limb(scale, '110,13 115,14 120,17', [2.2, 2.2, 1.2], { light: 0.66 })
-  p.color('#ffe24a', '114,17 115,17 116,17 115,18 116,18 117,18')
-  p.color('#20080a', '116,17 116,18')
-  p.dot(scale, 0.05, '134,19 135,19')
-  ;[117, 121, 125, 129].forEach((x) =>
-    p.color('#fffbe8', `${x},26 ${x},27 ${x + 1},26`)
-  )
-  ;[120, 125, 130].forEach((x) => p.color('#f0dcb4', `${x},31 ${x},30`))
-  return p.sprite(72)
+  // narrow eye under a ridge
+  p.form([scale[0]], '111,17 121,20 119,23 113,21', {
+    smooth: false,
+    shadow: 0,
+  })
+  p.limb(scale, '108,14 115,16 123,20', [1.6, 1.8, 0.9], { light: 0.66 })
+  p.color('#fff4b0', '115,20 116,20')
+  p.color('#ffc83a', '117,20 117,21 118,21 116,21')
+  p.dot(scale, 0.05, '134,24 135,25')
+  return p.sprite(74)
 }
 export const dragonOrangeSprite = () => dragon(RAMPS.scarlet, RAMPS.red)
-export const dragonBlueSprite = () => dragon(RAMPS.azure, RAMPS.blue)
+export const dragonBlueSprite = () => dragon(RAMPS.azure, RAMPS.purple)

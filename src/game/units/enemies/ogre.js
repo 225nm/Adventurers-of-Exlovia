@@ -13,7 +13,7 @@ ogre.sprite = {
   world: 'ogre-mini',
   scale: 1,
   worldScale: 1,
-  shadow: 44,
+  shadow: 50,
 }
 ogre.stats = {
   name: 'Ogre',
