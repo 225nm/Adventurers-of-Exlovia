@@ -8,6 +8,7 @@ import { Fx } from '../fx'
 import { hdCanvas } from '../hd'
 import { Paintings } from '../art/paintings'
 import { PixelSprites } from '../art/pixel'
+import { Heroes } from '../art/heroes'
 
 // Boot scene to load assets and initialize game state
 export var BootScene = new Phaser.Class({
@@ -21,9 +22,11 @@ export var BootScene = new Phaser.Class({
     // map in json format: where the grass and the trees are (art/world.js)
     this.load.tilemapTiledJSON('map', 'assets/map/map.json')
 
-    // all the pictures: heroes, monsters, backdrops and map scenery, painted in code and rasterized
-    // at screen resolution (see art/paintings)
+    // backdrops and map scenery, painted in code and rasterized at screen resolution (see
+    // art/paintings)
     Paintings.load(this)
+    // the heroes' sprite sheets
+    Heroes.load(this)
   },
   // Create method to initialize the inventory and start the title scene
   create: function () {
@@ -32,7 +35,8 @@ export var BootScene = new Phaser.Class({
     }
     this.game.inventory = new Inventory(this.registry)
     Paintings.register(this)
-    // heroes and monsters drawn as pixel sprites
+    Heroes.create(this)
+    // monsters drawn as pixel sprites
     PixelSprites.create(this)
 
     // glowing sparks for spell and hit particles: a white hot core fading into the color

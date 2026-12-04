@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { Heroes } from './art/heroes'
 // base class for heroes and enemies
 export var Unit = new Phaser.Class({
   Extends: Phaser.GameObjects.Sprite,
@@ -243,6 +244,7 @@ export var PlayerCharacter = new Phaser.Class({
     this.maxHp = maxHp || hp
 
     this.updateStatusBar()
+    Heroes.act(this, 'idle')
   },
   // Raises the level and adds the hero class's growth ({ hp, mp, damage, magic }) to the stats
   gainLevel: function (growth) {

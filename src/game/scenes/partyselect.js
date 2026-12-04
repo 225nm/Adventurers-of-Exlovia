@@ -7,7 +7,7 @@ import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
 import { HD } from '../hd'
-import { BATTLE_PIXEL } from '../art/pixel'
+import { Heroes } from '../art/heroes'
 
 // Number of heroes picked at the start, the rest join later (see Progression.recruitFloor)
 const PARTY_SIZE = 2
@@ -91,8 +91,9 @@ export let PartySelectScene = new Phaser.Class({
       .setVisible(false)
     this.add.ellipse(x, 104, 30, 6, 0x05041a, 0.5)
     const hero = this.add
-      .image(x, 80, `battler-${type.toLowerCase()}`)
-      .setScale(4 / BATTLE_PIXEL)
+      .sprite(x, 80.5, `battler-${type.toLowerCase()}`)
+      .setScale(0.72)
+    Heroes.act(hero, 'idle')
     this.add.pixelText(x, 116, type.toUpperCase())
     this.add.pixelText(x, 128, HeroClass.description).setFont('pressstartb')
     ;[
