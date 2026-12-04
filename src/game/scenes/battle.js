@@ -15,7 +15,8 @@ import { GameText } from '../text.js'
 import { HD } from '../hd.js'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
-import { STATUSES, KINDS, attackKinds, itemAction } from '../combat'
+import { STATUSES, KINDS, BURST, attackKinds, itemAction } from '../combat'
+import { burstSkills } from '../skills/burstSkills'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
 
@@ -24,15 +25,18 @@ import { itemIndex } from '../items/itemIndex'
 const ENEMY_SLOTS = {
   1: [[74, 140]],
   2: [
-    [50, 120],
-    [112, 156],
+    [34, 120],
+    [108, 156],
   ],
   3: [
-    [42, 108],
-    [118, 130],
-    [58, 157],
+    [12, 112],
+    [124, 124],
+    [64, 158],
   ],
 }
+// part of their max MP heroes regain after each victory
+const WIN_MP = 0.1
+const BOSS_SLOT = [82, 154]
 const HERO_SLOTS = {
   1: [[258, 136]],
   2: [
@@ -69,6 +73,8 @@ export var BattleScene = new Phaser.Class({
     this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
     // lighting, bloom and grading, set to the floor's mood at the start of each battle
     Fx.look(this)
+    // gauges, icons and damage numbers are drawn over it
+    Fx.uiCamera(this, [])
 
     // on wake event we call startBattle too
     this.sys.events.off('wake')
@@ -120,7 +126,6 @@ export var BattleScene = new Phaser.Class({
 
     // fade in from the black of the world map's transition
     this.cameras.main.fadeIn(400, 0, 0, 0)
-    Music.play('battle')
 
     // (scene, x, y, texture, frame, type, hp, damage, xp)
     // saved data
@@ -136,6 +141,7 @@ export var BattleScene = new Phaser.Class({
       hero.hp = partyData[i].hp
       hero.mp = partyData[i].mp
       hero.xp = partyData[i].xp
+      hero.burst = partyData[i].burst || 0
       hero.maxMp = partyData[i].maxMp
       hero.damage = partyData[i].damage
       hero.magic = partyData[i].magic ?? hero.magic
@@ -168,6 +174,7 @@ export var BattleScene = new Phaser.Class({
     let encounter = this.registry.get('encounter')
     let boss = enemiesIndex[encounter] && enemiesIndex[encounter].boss
     let enemyAmount = boss ? 1 : Progression.enemyCount(floor)
+    Music.play(boss ? 'boss' : 'battle')
     // what the party knows about each type of enemy, kept between battles
     let bestiary = this.registry.get('bestiary') || {}
     this.registry.set('bestiary', bestiary)
@@ -178,7 +185,7 @@ export var BattleScene = new Phaser.Class({
           ? encounter
           : Progression.pickEnemy(floor)
       let enemy = new enemiesIndex[type](this, 0, 0)
-      placeUnit(enemy, ENEMY_SLOTS[enemyAmount][i])
+      placeUnit(enemy, boss ? BOSS_SLOT : ENEMY_SLOTS[enemyAmount][i])
       enemy.startHover()
       Progression.scaleEnemy(enemy, floor)
       enemy.tested = bestiary[type] = bestiary[type] || []
@@ -196,10 +203,15 @@ export var BattleScene = new Phaser.Class({
 
     this.scene.run('UIScene')
     this.enterUnits()
+    if (boss) {
+      this.time.delayedCall(700, () =>
+        this.events.emit('Message', this.enemies[0].intro)
+      )
+    }
 
     // the first turn comes once everyone has taken their place
     this.time.addEvent({
-      delay: 950,
+      delay: boss ? 2400 : 950,
       callback: this.nextTurn,
       callbackScope: this,
     })
@@ -299,6 +311,10 @@ export var BattleScene = new Phaser.Class({
     }
   },
   enemyTurn: function (enemy) {
+    if (enemy.rage && enemy.hp <= enemy.maxHp / 2) {
+      this.enrage(enemy)
+      return
+    }
     let skill = this.chooseEnemySkill(enemy)
     // strong attacks are prepared a turn ahead, so the party can brace or break the enemy's guard
     if (skill && skill.charge && enemy.charging !== skill) {
@@ -329,6 +345,19 @@ export var BattleScene = new Phaser.Class({
     this.performAction(enemy, targets, skill)
     this.endTurn(2000)
   },
+  // A boss at half its HP shakes off its ailments, stands firm again and unlocks its strongest skills
+  enrage: function (boss) {
+    this.events.emit('Message', `${boss.type} ${boss.rage}`)
+    boss.rage = null
+    boss.enraged = true
+    boss.cureStatuses()
+    boss.guard = boss.maxGuard
+    boss.addStatus('power')
+    boss.updateBadges()
+    BattleAnimations.charge(this, boss, { element: 'fire' })
+    this.cameras.main.shake(500, 0.006)
+    this.endTurn(1700)
+  },
   // The skill an enemy uses this turn, null for a basic attack
   chooseEnemySkill: function (enemy) {
     if (enemy.charging) {
@@ -338,8 +367,9 @@ export var BattleScene = new Phaser.Class({
     if (Math.random() > (enemy.boss ? 0.6 : 0.35)) return null
     let usable = enemy.skills.filter(
       (skill) =>
-        skill.type !== 'support' ||
-        this.enemySupportTargets(enemy, skill).length > 0
+        (!skill.rage || enemy.enraged) &&
+        (skill.type !== 'support' ||
+          this.enemySupportTargets(enemy, skill).length > 0)
     )
     return usable.length ? Phaser.Utils.Array.GetRandom(usable) : null
   },
@@ -399,6 +429,8 @@ export var BattleScene = new Phaser.Class({
   },
   // The hero's skill or the party's item with this name, as a skill. Null for a basic attack
   findAction: function (hero, name) {
+    let burst = burstSkills[hero.type]
+    if (burst && burst.name === name) return burst
     return (
       hero.skills.find((s) => s.name === name) ||
       (itemIndex[name] ? itemAction(itemIndex[name]) : null)
@@ -449,6 +481,19 @@ export var BattleScene = new Phaser.Class({
       this.events.emit('noMana')
       return
     }
+    if (skill && skill.burst) {
+      attacker.burst = 0
+      this.events.emit('Message', `${attacker.type} unleashes ${skill.name}!`)
+      BattleAnimations.burstIntro(this, attacker, skill, () =>
+        this.performAction(
+          attacker,
+          this.targetsOf(attacker, skill, target),
+          skill
+        )
+      )
+      this.endTurn(2200)
+      return
+    }
     if (skill && itemIndex[action]) {
       this.game.inventory.removeItem(action, 1)
     } else if (skill) {
@@ -475,6 +520,7 @@ export var BattleScene = new Phaser.Class({
           )
           .setDepth(100)
       )
+    Fx.toUi(this, this.previewLabels)
   },
   clearDamagePreview: function () {
     ;(this.previewLabels || []).forEach((label) => label.destroy())
@@ -533,12 +579,29 @@ export var BattleScene = new Phaser.Class({
         if (note) notes.push(note)
       }
       target.updateBadges()
+      this.fillBurst(attacker, target, dealt, hit, skill, targets.length)
       results.push(dealt)
       // report once every target has been hit
       if (results.length === targets.length) {
         this.reportAction(attacker, targets, skill, results, notes)
       }
     })
+  },
+  // Heroes' Burst gauges fill as they land hits and take them. An attack on several foes counts as one
+  fillBurst: function (attacker, target, dealt, hit, skill, targets) {
+    if (!(skill && (skill.burst || skill.fixed))) {
+      let gain = (BURST.hit + (hit.weak ? BURST.weak : 0)) / targets
+      this.gainBurst(attacker, gain + (hit.staggered ? BURST.stagger : 0))
+    }
+    this.gainBurst(target, (BURST.hurt * dealt) / target.maxHp)
+  },
+  gainBurst: function (hero, gain) {
+    if (hero.burst === undefined || hero.burst >= 100 || !hero.living) return
+    hero.burst = Math.min(100, hero.burst + gain)
+    if (hero.burst === 100) {
+      Sfx.boost()
+      BattleAnimations.callout(this, hero, { ready: true })
+    }
   },
   // Rolls for the status an attack can leave behind, returns what to tell the player if it took hold
   inflictStatus: function (attacker, target, skill) {
@@ -559,15 +622,17 @@ export var BattleScene = new Phaser.Class({
       let mp = (skill.manaValue || 0) + part(skill.manaPart, target.maxMp || 0)
       let before = target.mp
       let healed = target.heal(hp, mp)
-      if (hp) BattleAnimations.damageNumber(this, target, healed, 0x8dff7a)
-      else if (mp) {
-        let gained = target.mp - before
+      let gained = target.mp - before
+      if (healed) {
+        BattleAnimations.damageNumber(this, target, healed, 0x8dff7a)
+      } else if (gained) {
         BattleAnimations.damageNumber(this, target, gained, 0x7ac8ff)
       }
       if (skill.cures) target.cureStatuses()
       ;(skill.gives || []).forEach((name) => target.addStatus(name))
       target.updateBadges()
     })
+    if (!itemIndex[skill.name]) this.gainBurst(user, BURST.support)
     this.events.emit('Message', `${user.type} uses ${skill.name}!`)
   },
   // A fallen hero gets back up with part of their HP
@@ -587,9 +652,12 @@ export var BattleScene = new Phaser.Class({
       let side = this.heroes.includes(attacker) ? 'enemies' : 'heroes'
       message = `${attacker.type} uses ${skill.name} on all ${side}!`
     } else {
-      message = `${attacker.type} uses ${skill.name} on ${targets[0].type} for ${results[0]} damage!`
+      message = `${attacker.type} uses ${skill.name}: ${results[0]} damage!`
     }
-    if (notes.length) message += `\n${notes.slice(0, 2).join(' ')}`
+    // as many notes as fit on the second line
+    let second = notes.slice(0, 2).join(' ')
+    if (second.length > 46) second = notes[0]
+    if (second) message += `\n${second}`
     this.events.emit('Message', message)
   },
   // End battle, clean up data
@@ -613,6 +681,10 @@ export var BattleScene = new Phaser.Class({
   // Handle victory, give xp and loot and show victory scene
   endBattleVictory: function () {
     let totalXp = 0
+    // opens the stairs it guarded
+    if (this.enemies.some((enemy) => enemy.boss)) {
+      this.registry.set('bossFloor', this.registry.get('floor') || 1)
+    }
     let totalLoot = []
     // add enemies xp and loot to totals, every loot table entry has its own drop chance
     for (let i = 0; i < this.enemies.length; i++) {
@@ -668,13 +740,18 @@ export var BattleScene = new Phaser.Class({
       // heroes knocked out during a won battle get back up with 1 HP
       partyData[i].hp = Math.max(hero.hp, 1)
       partyData[i].maxHp = hero.maxHp
-      partyData[i].mp = hero.mp
+      // a won battle gives everyone a moment to gather their strength
+      partyData[i].mp = Math.min(
+        hero.maxMp,
+        hero.mp + Math.ceil(hero.maxMp * WIN_MP)
+      )
       partyData[i].maxMp = hero.maxMp
       partyData[i].level = hero.level
       partyData[i].damage = hero.damage
       partyData[i].magic = hero.magic
       partyData[i].speed = hero.speed
       partyData[i].xp = hero.xp
+      partyData[i].burst = hero.burst
       partyData[i].skills = hero.skills
     }
     this.registry.set('partyData', partyData)
@@ -701,6 +778,8 @@ const HP_RIGHT = 258
 const HP_W = 78
 const MP_RIGHT = 350
 const MP_W = 62
+// the Burst gauge, under the name
+const BURST_W = 40
 // the skill list's window
 const SKILLS_H = 86
 const SKILLS_TOP = 238 - SKILLS_H
@@ -863,14 +942,14 @@ let ListMenu = new Phaser.Class({
   remapList: function (entries) {
     this.menuItems.forEach((item) => item.detail.destroy())
     this.clear()
-    entries.forEach(({ name, detail, disabled }) => {
+    entries.forEach(({ name, detail, disabled, gold }) => {
       let item = this.addMenuItem(name)
       item.actionName = name
       item.detail = this.scene.add
         .gameText(
           LIST_RIGHT,
           0,
-          disabled ? 'pressstartg' : 'pressstartb',
+          gold ? 'pressstarty' : disabled ? 'pressstartg' : 'pressstartb',
           detail,
           8
         )
@@ -918,7 +997,11 @@ let ListMenu = new Phaser.Class({
     this.infoLines[2].setText(TARGET_NAMES[skill.target] || 'One foe')
     let kinds = attackKinds(hero, skill).map((kind) => KINDS[kind])
     this.infoLines[3].setText(
-      skill.type === 'support' ? 'Support' : kinds.join(', ') || 'Physical'
+      skill.burst
+        ? 'Burst'
+        : skill.type === 'support'
+          ? 'Support'
+          : kinds.join(', ') || 'Physical'
     )
   },
 })
@@ -959,6 +1042,9 @@ var ActionsMenu = new Phaser.Class({
     ;['Attack', 'Skills', 'Items', 'Defend'].forEach((name) =>
       this.addMenuItem(name)
     )
+    // a star beside Skills when the hero's Burst is ready
+    this.burstStar = scene.add.image(36, 14, 'icon-burst').setScale(1.3)
+    this.add(this.burstStar)
   },
   confirm: function () {
     this.scene.events.emit(
@@ -1024,7 +1110,10 @@ var PartyStatus = new Phaser.Class({
   refresh: function (force, turn = -1) {
     let state =
       this.rows
-        .map(({ hero }) => `${hero.hp}/${hero.mp}/${Icons.ofUnit(hero)}`)
+        .map(
+          ({ hero }) =>
+            `${hero.hp}/${hero.mp}/${hero.burst}/${Icons.ofUnit(hero)}`
+        )
         .join() + turn
     if (!force && state === this.state)
       return // statuses between the name and the gauges
@@ -1071,6 +1160,15 @@ var PartyStatus = new Phaser.Class({
         MP_W,
         hero.mp / hero.maxMp,
         [0xd0f0ff, 0x48a0f8, 0x1a3cae]
+      )
+      this.gauge(
+        PARTY_X + 25,
+        row.y + 6,
+        BURST_W,
+        hero.burst / 100,
+        hero.burst >= 100
+          ? [0xffffe0, 0xffe27a, 0xf0a020]
+          : [0xf0b860, 0xc07820, 0x7a3c10]
       )
     })
   },
@@ -1170,7 +1268,7 @@ export var UIScene = new Phaser.Class({
     this.menus = this.add.container()
 
     this.enemiesMenu = new EnemiesMenu(LEFT_X + 22, TEXT_Y, this)
-    this.heroesMenu = new HeroesMenu(PARTY_X + 22, TEXT_Y, this)
+    this.heroesMenu = new HeroesMenu(PARTY_X + 22, TEXT_Y - 1.6, this)
     this.partyStatus = new PartyStatus(this)
     this.actionsMenu = new ActionsMenu(LEFT_X + 22, TEXT_Y, this)
     this.skillsMenu = new ListMenu(LEFT_X + 22, SKILLS_TOP + 13, this)
@@ -1305,6 +1403,7 @@ export var UIScene = new Phaser.Class({
     this.turnHero = id
     this.heroesMenu.select(id)
     this.actionsMenu.select(0)
+    this.actionsMenu.burstStar.visible = this.actor().burst >= 100
     this.actionsMenu.visible = true
     this.skillsMenu.visible = false
     this.currentMenu = this.actionsMenu
@@ -1321,13 +1420,16 @@ export var UIScene = new Phaser.Class({
   },
   onSelectedSkills: function () {
     let hero = this.actor()
-    this.openList(
-      hero.skills.map((skill) => ({
-        name: skill.name,
-        detail: `${skill.mpCost} MP`,
-        disabled: hero.mp < skill.mpCost,
-      }))
-    )
+    let entries = hero.skills.map((skill) => ({
+      name: skill.name,
+      detail: `${skill.mpCost} MP`,
+      disabled: hero.mp < skill.mpCost,
+    }))
+    let burst = burstSkills[hero.type]
+    if (burst && hero.burst >= 100) {
+      entries.unshift({ name: burst.name, detail: 'BURST', gold: true })
+    }
+    this.openList(entries)
   },
   // Items that can be used in battle
   onSelectedItems: function () {

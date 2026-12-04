@@ -19,6 +19,10 @@ export const RESIST_FACTOR = 0.5
 export const CRIT_FACTOR = 1.5
 export const CRIT_CHANCE = 0.05
 
+// How much each thing a hero does fills their Burst gauge, which is full at 100. hurt is for losing all
+// their HP, smaller wounds give a part of it
+export const BURST = { hit: 5, weak: 7, stagger: 10, support: 5, hurt: 60 }
+
 // Statuses last for a number of the unit's own turns.
 // attack, taken and speed multiply damage dealt, damage taken and speed. drain and heal are the part
 // of the max HP lost or regained each turn. skip loses the turn

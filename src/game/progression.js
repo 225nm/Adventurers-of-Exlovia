@@ -4,14 +4,17 @@ import { enemiesIndex } from './units/enemies/enemiesIndex'
 
 // Enemies whose first floor is more than this many floors ago stop appearing
 const RETIRE_AFTER = 3
+// A boss guards the stairs on every floor this is a factor of, in this order
+const BOSS_EVERY = 5
+const BOSSES = ['ogreChief', 'archmage', 'elderDragon']
 
 export const Progression = {
   // Multipliers for an enemy's floor 1 stats, every floor makes enemies tougher
   enemyScaling: function (floor) {
     const depth = floor - 1
     return {
-      hp: 1 + 0.2 * depth,
-      damage: 1 + 0.12 * depth,
+      hp: 1 + 0.4 * depth + 0.022 * depth * depth,
+      damage: 1 + 0.15 * depth,
       speed: 1 + 0.05 * depth,
       xp: 1 + 0.25 * depth,
       defense: Math.floor(depth / 2),
@@ -30,6 +33,12 @@ export const Progression = {
     enemy.magicDefense += scale.defense
     enemy.xpDrop = Math.round(enemy.xpDrop * scale.xp)
     enemy.updateStatusBar()
+  },
+
+  // The boss guarding a floor's stairs, if it has one
+  bossOf: function (floor) {
+    if (floor % BOSS_EVERY) return null
+    return BOSSES[(floor / BOSS_EVERY - 1) % BOSSES.length]
   },
 
   // Enemy types that can appear on a floor. Weak early enemies retire as new ones arrive,

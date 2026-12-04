@@ -7,6 +7,9 @@ import { frostWisp } from './frostWisp'
 import { orangeDragon } from './orangeDragon'
 import { darkMage } from './darkMage'
 import { blueDragon } from './blueDragon'
+import { ogreChief } from './ogreChief'
+import { archmage } from './archmage'
+import { elderDragon } from './elderDragon'
 
 // individual exports
 export {
@@ -19,6 +22,9 @@ export {
   orangeDragon,
   darkMage,
   blueDragon,
+  ogreChief,
+  archmage,
+  elderDragon,
 }
 
 // list export, each enemy's minFloor decides where it starts appearing (see progression.js)
@@ -32,4 +38,7 @@ export const enemiesIndex = {
   orangeDragon,
   darkMage,
   blueDragon,
+  ogreChief,
+  archmage,
+  elderDragon,
 }

@@ -8,6 +8,7 @@ import {
   attackKinds,
 } from './combat'
 import { Icons } from './icons'
+import { Fx } from './fx'
 // base class for heroes and enemies
 export var Unit = new Phaser.Class({
   Extends: Phaser.GameObjects.Sprite,
@@ -68,6 +69,8 @@ export var Unit = new Phaser.Class({
 
     // HP gauge under enemies, heroes show their HP and MP in the battle's party window
     this.statusBar = scene.add.graphics().setDepth(50)
+    // gauges and icons stay crisp, out of the scene's lighting
+    Fx.toUi(scene, [this.statusBar])
     // soft shadow on the ground, kept under the unit by preUpdate
     this.shadow = scene.add.ellipse(x, y, 20, 5, 0x0a1a08, 0.4).setDepth(0.5)
     // flying enemies float above their shadow
@@ -118,7 +121,7 @@ export var Unit = new Phaser.Class({
     if (this.mp !== undefined) {
       return
     }
-    const width = 30
+    const width = this.gaugeWidth()
     const x = Math.round(this.x - width / 2)
     // just below the unit's feet (or its shadow), whatever its size
     const y = Math.round(
@@ -156,6 +159,9 @@ export var Unit = new Phaser.Class({
     g.fillRect(x, y, fill, 2.5)
     g.fillStyle(0xffffff, 0.5).fillRect(x + 0.3, y + 0.25, fill - 0.6, 0.35)
   },
+  gaugeWidth: function () {
+    return this.boss ? 70 : 30
+  },
   // Beside an enemy's HP gauge: its guard and weaknesses (a question mark until the party has found
   // them) below, and its statuses to the right
   updateBadges: function () {
@@ -182,13 +188,19 @@ export var Unit = new Phaser.Class({
     )
     found.forEach((name) => icon(name, (x += step), y))
     Icons.ofUnit(this).forEach((name, i) =>
-      icon(name, this.x + 20 + i * step, this.groundY + 4.2)
+      icon(
+        name,
+        this.x + this.gaugeWidth() / 2 + 5 + i * step,
+        this.groundY + 4.2
+      )
     )
+    Fx.toUi(this.scene, this.badges)
   },
   // Gives the unit a status, or renews it. Returns whether it took hold
   addStatus: function (name) {
     if (!this.living || this.wards.includes(name)) return false
-    this.statuses[name] = STATUSES[name].turns
+    // bosses have two turns a round
+    this.statuses[name] = STATUSES[name].turns * (this.boss ? 2 : 1)
     if (name === 'stagger' || name === 'stun') this.charging = null
     return true
   },
@@ -257,7 +269,11 @@ export var Unit = new Phaser.Class({
     let factor = this.hitFactor(target, kinds) * (crit ? CRIT_FACTOR : 1)
     let dealt = target.takeDamage(this.rawDamage(skill), type, factor)
     let staggered = false
-    if (weak && target.living && target.guard > 0) {
+    if (
+      (weak || (skill && skill.pierce)) &&
+      target.living &&
+      target.guard > 0
+    ) {
       target.guard = Math.max(0, target.guard - ((skill && skill.breaks) || 1))
       staggered = target.guard === 0 && target.addStatus('stagger')
     }
@@ -292,7 +308,8 @@ export var Unit = new Phaser.Class({
     return Math.round(stat * power)
   },
   // Damage this unit would deal to the target with a skill (or a basic attack), without dealing it.
-  // Uses the same formula as attack and takeDamage, so the preview matches a hit that isn't critical.
+  // Uses the same formula as attack and takeDamage, so the preview matches a hit that isn't critical
+  // (unless the skill always is).
   // Weaknesses the party hasn't found yet are left out
   previewDamage: function (target, skill) {
     let type = (skill && skill.type) || 'physical'
@@ -300,7 +317,11 @@ export var Unit = new Phaser.Class({
       target.tested.includes(kind)
     )
     let damage = target.reduceDamage(this.rawDamage(skill), type)
-    return Math.max(1, Math.round(damage * this.hitFactor(target, known)))
+    let crit = skill && skill.crit >= 100 ? CRIT_FACTOR : 1
+    return Math.max(
+      1,
+      Math.round(damage * this.hitFactor(target, known) * crit)
+    )
   },
   // armor reduces physical damage and robes reduce magic damage, but a hit always deals at least 1
   reduceDamage: function (damage, type) {
@@ -349,7 +370,8 @@ export var Unit = new Phaser.Class({
 // width of the ground shadow when the feet are narrower than the sprite
 // stats: { name, hp, damage, magic, speed, defense, magicDefense, xp, loot, skills, weak, resist, wards,
 // guard, boss }. weak and resist are kinds of attack (see combat.js), guard is how many weak hits it
-// takes to stagger the enemy. Bosses act twice a round
+// takes to stagger the enemy. Bosses act twice a round, and at half their HP they rage, which unlocks
+// their skills with rage
 // Stats are the floor 1 values, the battle scene scales them for deeper floors
 export var Enemy = new Phaser.Class({
   Extends: Unit,
@@ -383,6 +405,9 @@ export var Enemy = new Phaser.Class({
     this.wards = stats.wards || []
     this.guard = this.maxGuard = stats.guard || 2
     this.boss = !!stats.boss
+    // bosses: shown as the battle starts, and when they grow stronger at half their HP
+    this.intro = stats.intro
+    this.rage = stats.rage
   },
 })
 // Base player character class
@@ -411,6 +436,8 @@ export var PlayerCharacter = new Phaser.Class({
     this.xp = xp || 0
     this.level = level || 1
     this.maxHp = maxHp || hp
+    // full at 100, then the hero can use their signature move (see burstSkills.js)
+    this.burst = 0
     // under the feet, not the weapon and cloak reaching out on both sides
     this.shadowWidth = 36
 

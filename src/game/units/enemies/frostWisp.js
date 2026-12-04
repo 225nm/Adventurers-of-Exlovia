@@ -17,10 +17,10 @@ frostWisp.sprite = {
 }
 frostWisp.stats = {
   name: 'Frost Wisp',
-  hp: 30,
-  damage: 4,
+  hp: 75,
+  damage: 6,
   speed: 11,
-  magic: 10,
+  magic: 14,
   magicDefense: 6,
   xp: 15,
   weak: ['fire', 'blade'],

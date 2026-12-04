@@ -262,6 +262,8 @@ export let PartySelectScene = new Phaser.Class({
       this.picks.map((type) => Party.createHero(type, 1))
     )
     this.registry.set('floor', 1)
+    this.registry.set('bestiary', {})
+    this.registry.set('bossFloor', 0)
     this.scene.start('WorldScene')
   },
 })

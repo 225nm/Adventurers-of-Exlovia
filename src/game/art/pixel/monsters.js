@@ -384,9 +384,10 @@ export const goblinSprite = () => {
 }
 
 // A dark mage: a floating ragged robe, two eyes burning in the shadow of the hood, and a violet orb
-export const darkMageSprite = () => {
+// colors replaces ramps, for the bosses
+export const darkMageSprite = (colors) => {
   const p = new TonePainting(98, 92)
-  const { shadow, violet, brass } = RAMPS
+  const { shadow, violet, brass } = { ...RAMPS, ...colors }
   // the back of the robe, trailing in tatters
   p.form(
     shadow,
@@ -508,9 +509,12 @@ export const darkMageSprite = () => {
 }
 
 // An ogre: a broad warrior in a horned helmet, a great axe held across the body
-export const ogreSprite = () => {
+export const ogreSprite = (colors) => {
   const p = new TonePainting(136, 122, 10)
-  const { ogre, leather, brown, steel, brass, red, wood, cream } = RAMPS
+  const { ogre, leather, brown, steel, brass, red, wood, cream } = {
+    ...RAMPS,
+    ...colors,
+  }
   const boot = (x, light) => {
     p.form(
       leather,
@@ -820,3 +824,10 @@ const dragon = (scale, wing) => {
 }
 export const dragonOrangeSprite = () => dragon(RAMPS.scarlet, RAMPS.red)
 export const dragonBlueSprite = () => dragon(RAMPS.azure, RAMPS.purple)
+
+// The bosses are the same monsters in grander colors, shown larger
+export const bossOgreSprite = () =>
+  ogreSprite({ ogre: RAMPS.steel, red: RAMPS.purple, steel: RAMPS.brass })
+export const bossMageSprite = () =>
+  darkMageSprite({ shadow: RAMPS.red, violet: RAMPS.fire })
+export const bossDragonSprite = () => dragon(RAMPS.brass, RAMPS.red)

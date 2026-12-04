@@ -5,6 +5,7 @@ import { Progression } from '../progression'
 import { skillsIndex } from '../skills/skillsIndex'
 import { Ui } from '../ui'
 import { KINDS } from '../combat'
+import { burstSkills } from '../skills/burstSkills'
 
 // what the skills page calls each kind of target
 const TARGET_NAMES = {
@@ -83,7 +84,10 @@ export let StatsScene = new Phaser.Class({
   // Every skill of the hero's class, locked ones greyed out with the level they unlock at.
   // The highlighted skill's details are shown at the bottom of the page
   createSkillsPage: function () {
-    this.skills = skillsIndex[`${this.hero.type.toLowerCase()}Skills`] || []
+    this.skills = [
+      burstSkills[this.hero.type],
+      ...(skillsIndex[`${this.hero.type.toLowerCase()}Skills`] || []),
+    ].filter(Boolean)
     this.skillCursor = 0
     let page = this.add.container(0, 0)
 
@@ -93,6 +97,7 @@ export let StatsScene = new Phaser.Class({
       let color = learned ? '#ffffff' : '#7a86a8'
       let name = this.add.colorText(62, 0, skill.name, color).setOrigin(0, 0.5)
       let cost = learned ? `${skill.mpCost} MP` : `LV ${skill.levelReq}`
+      if (skill.burst) cost = 'BURST'
       let right = this.add.colorText(262, 0, cost, color).setOrigin(1, 0.5)
       page.add([name, right])
       return [name, right]
@@ -108,7 +113,7 @@ export let StatsScene = new Phaser.Class({
       .setMaxWidth(206)
       .setLineSpacing(4)
       .setCenterAlign()
-    this.skillPower = this.add.colorText(160, 185, '', '#9fb3d9')
+    this.skillPower = this.add.colorText(160, 183, '', '#9fb3d9')
     page.add([box, this.skillInfo, this.skillDescription, this.skillPower])
 
     this.updateSkillDetails()

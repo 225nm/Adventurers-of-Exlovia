@@ -16,10 +16,10 @@ blueDragon.sprite = {
 }
 blueDragon.stats = {
   name: 'B. Dragon',
-  hp: 110,
-  damage: 11,
+  hp: 275,
+  damage: 15,
   speed: 8,
-  magic: 12,
+  magic: 17,
   defense: 5,
   magicDefense: 2,
   xp: 45,

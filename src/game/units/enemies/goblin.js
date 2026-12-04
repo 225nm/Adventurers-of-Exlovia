@@ -17,8 +17,8 @@ goblin.sprite = {
 }
 goblin.stats = {
   name: 'Goblin',
-  hp: 32,
-  damage: 8,
+  hp: 80,
+  damage: 11,
   speed: 10,
   defense: 2,
   xp: 12,

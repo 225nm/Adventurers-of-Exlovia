@@ -115,6 +115,8 @@ const CREATURE_GLOWS = {
   'wisp-ice': { color: [0.45, 0.75, 1], radius: 40, intensity: 1 },
   'dark-mage': { color: [0.7, 0.4, 1], radius: 26, intensity: 0.7 },
   'dragon-orange': { color: [1, 0.6, 0.3], radius: 30, intensity: 0.4 },
+  'boss-mage': { color: [1, 0.45, 0.25], radius: 36, intensity: 0.7 },
+  'boss-dragon': { color: [1, 0.8, 0.4], radius: 40, intensity: 0.4 },
 }
 
 const toRgb = (hex) => [

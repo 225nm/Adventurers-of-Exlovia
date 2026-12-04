@@ -74,6 +74,32 @@ export const SONGS = {
     `,
   },
 
+  // A boss: heavier and more urgent than the usual battle, in a darker key
+  boss: {
+    bpm: 164,
+    loop: true,
+    lead: 'brass',
+    arp: 'pulse',
+    bass: 'drive',
+    pad: true,
+    drums: 'battle',
+    // prettier-ignore
+    chords: [
+      'Dm', 'Dm', 'Bb', 'A', 'Dm', 'Dm', 'Gm', 'A',
+      'Bb', 'C', 'Dm', 'Dm', 'Gm', 'Bb', 'A', 'A',
+    ],
+    melody: `
+      D5 1.5, A4 0.5, D5 0.5, E5 0.5, F5 1 | E5 0.5, F5 0.5, D5 1, A4 2 |
+      F5 1.5, D5 0.5, Bb4 1, D5 1 | C#5 1, E5 1, A5 2 |
+      D5 0.5, F5 0.5, A5 1, G5 0.5, F5 0.5, E5 1 | F5 1, D5 1, A4 2 |
+      G5 1, Bb5 1, A5 0.5, G5 0.5, D5 1 | E5 1, C#5 1, A4 2 |
+      D6 1.5, Bb5 0.5, F5 1, Bb5 1 | C6 1, G5 1, E5 1, C5 1 |
+      F5 0.5, E5 0.5, D5 1, A5 2 | A5 1, F5 1, D5 2 |
+      Bb5 1, G5 1, D5 1, G5 1 | F5 1, D5 1, Bb4 2 |
+      A5 1, E5 1, C#5 1, E5 1 | A5 2, - 2
+    `,
+  },
+
   // Slow, sad phrase when the party falls, plays once
   defeat: {
     bpm: 70,

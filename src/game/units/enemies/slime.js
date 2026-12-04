@@ -16,8 +16,8 @@ slime.sprite = {
 }
 slime.stats = {
   name: 'Slime',
-  hp: 18,
-  damage: 4,
+  hp: 45,
+  damage: 6,
   speed: 6,
   xp: 6,
   weak: ['fire', 'arrow'],

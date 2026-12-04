@@ -17,8 +17,8 @@ bat.sprite = {
 }
 bat.stats = {
   name: 'Bat',
-  hp: 14,
-  damage: 5,
+  hp: 35,
+  damage: 7,
   speed: 14,
   magicDefense: 1,
   xp: 6,

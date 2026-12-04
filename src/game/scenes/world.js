@@ -208,6 +208,8 @@ export var WorldScene = new Phaser.Class({
       this
     )
 
+    this.placeBoss()
+
     //--------------------------------------- user input --------------------------------------------
     this.cursors = this.input.keyboard.createCursorKeys()
 
@@ -261,6 +263,7 @@ export var WorldScene = new Phaser.Class({
     this.physics.add.collider(this.spawns, this.spawns)
     this.physics.add.collider(this.spawns, this.chests)
     this.physics.add.collider(this.spawns, this.stairs)
+    if (this.boss) this.physics.add.collider(this.spawns, this.boss.zone)
     // add collider
     this.physics.add.overlap(
       this.player,
@@ -283,6 +286,54 @@ export var WorldScene = new Phaser.Class({
 
     this.createAtmosphere()
     this.createFloorHud()
+  },
+
+  // On every fifth floor a boss stands at the stairs, which stay closed until it is beaten
+  placeBoss: function () {
+    this.boss = null
+    const type = Progression.bossOf(this.floor)
+    if (!type || (this.registry.get('bossFloor') || 0) >= this.floor) return
+    const { x, y } = this.stairs
+    // it stands right behind the stairs
+    this.boss = this.add.image(x, y, enemiesIndex[type].sprite.world)
+    this.boss.y = y - 4 - this.boss.displayHeight / 2
+    this.boss.setDepth(y - 4)
+    this.boss.enemyType = type
+    // and meets the party wherever they come from
+    this.boss.zone = this.add.zone(x, y - 8, 64, 48)
+    this.physics.add.existing(this.boss.zone, true)
+    this.physics.add.overlap(this.player, this.boss.zone, () => {
+      if (this.transitioning || this.invulnerable || this.descending) return
+      this.startEncounter(type)
+    })
+  },
+  // Back from beating the boss: it is gone and the way down is open
+  removeBoss: function () {
+    if (!this.boss || this.registry.get('bossFloor') !== this.floor) return
+    Fx.removeLight(this, this.boss.glow)
+    this.movingShadows = this.movingShadows.filter(({ target, shadow }) => {
+      if (target === this.boss) shadow.destroy()
+      return target !== this.boss
+    })
+    this.boss.zone.destroy()
+    this.boss.destroy()
+    this.boss = null
+    const message = this.add
+      .colorText(
+        this.stairs.x,
+        this.stairs.y - 20,
+        'The way is open!',
+        '#ffe27a'
+      )
+      .setDepth(HUD_DEPTH)
+    this.tweens.add({
+      targets: message,
+      y: message.y - 14,
+      alpha: 0,
+      delay: 1600,
+      duration: 800,
+      onComplete: () => message.destroy(),
+    })
   },
 
   // Shadows under everything that moves, the lights (the party's lantern on dark floors, the stairs'
@@ -313,6 +364,15 @@ export var WorldScene = new Phaser.Class({
     Fx.shadow(this, this.stairs.x, this.stairs.y + 6, 20).setDepth(
       SHADOW_DEPTH + 0.1
     )
+
+    if (this.boss) {
+      addShadow(this.boss, 44)
+      this.boss.glow = Fx.creatureGlow(
+        this,
+        this.boss,
+        enemiesIndex[this.boss.enemyType].sprite.texture
+      )
+    }
 
     if (mood.lantern) {
       this.lantern = Fx.addLight(this, {
@@ -450,6 +510,19 @@ export var WorldScene = new Phaser.Class({
       )
       this.registry.set('floorMessage', null)
     }
+    if (this.boss) {
+      parts.push(
+        this.add
+          .colorText(
+            HD.VIEW_W / 2,
+            message ? 141 : 125,
+            'A mighty foe guards the stairs',
+            '#ff8a6a'
+          )
+          .setScrollFactor(0)
+          .setDepth(HUD_DEPTH)
+      )
+    }
     this.tweens.add({
       targets: parts,
       alpha: 0,
@@ -500,6 +573,7 @@ export var WorldScene = new Phaser.Class({
     }
     this.fadeHud(true, 400)
     Music.play('overworld')
+    this.removeBoss()
 
     this.startGracePeriod()
   },
@@ -529,7 +603,6 @@ export var WorldScene = new Phaser.Class({
   onMeetEnemy: function (player, zone) {
     // ignore enemies touched while the transition plays or during the grace period after a battle
     if (this.transitioning || this.invulnerable || this.descending) return
-    this.transitioning = true
     const safeRadius = 80
     let newX
     let newY
@@ -547,8 +620,12 @@ export var WorldScene = new Phaser.Class({
     zone.x = newX
     zone.y = newY
 
-    // the touched enemy's type leads the battle
-    this.registry.set('encounter', zone.enemyType)
+    this.startEncounter(zone.enemyType)
+  },
+  // The transition into a battle led by this type of enemy
+  startEncounter: function (enemyType) {
+    this.transitioning = true
+    this.registry.set('encounter', enemyType)
 
     // SNES-style battle transition: flash, then the screen swirls and zooms into darkness
     Music.stop()
@@ -614,7 +691,7 @@ export var WorldScene = new Phaser.Class({
   // Going down the stairs: next floor with stronger enemies and better loot.
   // The party rests (recovers half their HP and MP), new heroes may join, and the game autosaves
   onTakeStairs: function (player, stairs) {
-    if (this.descending || this.transitioning) return
+    if (this.descending || this.transitioning || this.boss) return
     this.descending = true
 
     let floor = this.floor + 1

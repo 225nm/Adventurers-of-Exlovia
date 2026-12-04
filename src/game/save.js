@@ -40,6 +40,8 @@ export const saveSystem = {
       floor: registry.get('floor') || 1,
       // kinds of attack tried on each type of enemy
       bestiary: registry.get('bestiary') || {},
+      // the last floor whose boss has been beaten
+      bossFloor: registry.get('bossFloor') || 0,
     }
     if (partyData) {
       localStorage.setItem(save_key, JSON.stringify(fullSaveData))
@@ -60,6 +62,7 @@ export const saveSystem = {
       }
       registry.set('floor', jsonData.floor || 1)
       registry.set('bestiary', jsonData.bestiary || {})
+      registry.set('bossFloor', jsonData.bossFloor || 0)
     }
   },
   // Resets game data

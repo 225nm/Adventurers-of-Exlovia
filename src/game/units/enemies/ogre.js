@@ -17,8 +17,8 @@ ogre.sprite = {
 }
 ogre.stats = {
   name: 'Ogre',
-  hp: 40,
-  damage: 7,
+  hp: 100,
+  damage: 10,
   speed: 5,
   defense: 1,
   magicDefense: 3,

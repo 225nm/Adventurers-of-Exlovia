@@ -16,10 +16,10 @@ orangeDragon.sprite = {
 }
 orangeDragon.stats = {
   name: 'O. Dragon',
-  hp: 70,
-  damage: 9,
+  hp: 175,
+  damage: 13,
   speed: 7,
-  magic: 10,
+  magic: 14,
   defense: 4,
   magicDefense: 1,
   xp: 26,

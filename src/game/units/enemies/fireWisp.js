@@ -17,10 +17,10 @@ fireWisp.sprite = {
 }
 fireWisp.stats = {
   name: 'Fire Wisp',
-  hp: 24,
-  damage: 4,
+  hp: 60,
+  damage: 6,
   speed: 12,
-  magic: 9,
+  magic: 13,
   magicDefense: 6,
   xp: 12,
   weak: ['ice', 'blade'],

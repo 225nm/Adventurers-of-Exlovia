@@ -305,7 +305,7 @@ export const BattleAnimations = {
       .setDepth(55)
     this.later(scene, 300, () => emitter.stop())
     this.later(scene, 700, () => emitter.destroy())
-    Fx.flash(scene, 0x30004a, 0.25, 300)
+    if (element === ELEMENTS.dark) Fx.flash(scene, 0x30004a, 0.25, 300)
   },
 
   // Lightning: a jagged bolt cracks down from the sky onto the target
@@ -435,15 +435,17 @@ export const BattleAnimations = {
 
   // What was special about a hit, above its damage number
   callout: function (scene, target, hit) {
-    const [text, color] = hit.staggered
-      ? ['STAGGER!', '#ffe27a']
-      : hit.crit
-        ? ['CRITICAL!', '#ff8a5a']
-        : hit.weak
-          ? ['WEAK', '#ffb84a']
-          : hit.resisted
-            ? ['RESIST', '#9fb3d9']
-            : []
+    const [text, color] = hit.ready
+      ? ['BURST READY!', '#ffe27a']
+      : hit.staggered
+        ? ['STAGGER!', '#ffe27a']
+        : hit.crit
+          ? ['CRITICAL!', '#ff8a5a']
+          : hit.weak
+            ? ['WEAK', '#ffb84a']
+            : hit.resisted
+              ? ['RESIST', '#9fb3d9']
+              : []
     if (!text) return
     if (hit.staggered) {
       Sfx.stagger()
@@ -454,6 +456,7 @@ export const BattleAnimations = {
       .colorText(target.x, target.y - 24, text, color, hit.staggered ? 9 : 7)
       .setDepth(101)
       .setScale(0.4)
+    Fx.toUi(scene, [label])
     scene.tweens.add({
       targets: label,
       scale: 1,
@@ -468,6 +471,40 @@ export const BattleAnimations = {
       duration: 300,
       onComplete: () => label.destroy(),
     })
+  },
+
+  // Before a signature move: the field flashes gold, light gathers around the hero and the move's name
+  // sweeps past
+  burstIntro: function (scene, hero, skill, onComplete) {
+    const gold = { color: 0xffd060, tints: [0xffffff, 0xffe9a0, 0xffc040] }
+    Sfx.charge()
+    Fx.flash(scene, 0xffe9a0, 0.45, 350)
+    this.castCircle(scene, hero, gold)
+    this.vortex(scene, hero, gold)
+    this.burst(scene, hero, gold.color)
+    Fx.pulseLight(scene, hero.x, hero.y, gold.color, 140, 900)
+    const label = scene.add
+      .colorText(250, 70, skill.name, '#ffe27a', 18)
+      .setDepth(110)
+      .setAlpha(0)
+    Fx.toUi(scene, [label])
+    scene.tweens.add({
+      targets: label,
+      x: 176,
+      alpha: 1,
+      duration: 260,
+      ease: 'Cubic.easeOut',
+    })
+    scene.tweens.add({
+      targets: label,
+      x: 90,
+      alpha: 0,
+      delay: 640,
+      duration: 260,
+      ease: 'Cubic.easeIn',
+      onComplete: () => label.destroy(),
+    })
+    this.later(scene, 720, onComplete)
   },
 
   // Glowing ring at the caster's feet while a spell is cast, with motes rising around them
@@ -645,6 +682,7 @@ export const BattleAnimations = {
     const text = scene.add
       .colorText(target.x, target.y - 12, `${amount}`, css, big ? 12 : 8)
       .setDepth(100)
+    Fx.toUi(scene, [text])
 
     scene.tweens.add({
       targets: text,

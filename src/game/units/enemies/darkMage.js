@@ -17,10 +17,10 @@ darkMage.sprite = {
 }
 darkMage.stats = {
   name: 'Dark Mage',
-  hp: 50,
-  damage: 5,
+  hp: 125,
+  damage: 7,
   speed: 9,
-  magic: 13,
+  magic: 18,
   defense: 1,
   magicDefense: 5,
   xp: 30,

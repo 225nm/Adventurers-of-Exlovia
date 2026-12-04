@@ -13,12 +13,18 @@ import {
   ogreSprite,
   dragonOrangeSprite,
   dragonBlueSprite,
+  bossOgreSprite,
+  bossMageSprite,
+  bossDragonSprite,
 } from './monsters'
 
 // screen pixels per sprite pixel in battle, menus showing a battle sprite scale it from this
 export const BATTLE_PIXEL = 3
 // on the map: the leader and the monsters roaming it
 const MAP_PIXEL = 1
+// bosses are larger
+const BOSS_PIXEL = 4
+const BOSS_MAP_PIXEL = 2
 const TITLE_PIXEL = 6
 
 // The pixel sprites, by the texture keys they are made as and how many screen pixels each sprite
@@ -58,6 +64,18 @@ const SPRITES = [
   ].map(([key, make]) => ({
     make,
     keys: { [key]: BATTLE_PIXEL, [`${key}-mini`]: MAP_PIXEL },
+  })),
+  ...[
+    ['boss-ogre', bossOgreSprite],
+    ['boss-mage', bossMageSprite],
+    ['boss-dragon', bossDragonSprite],
+  ].map(([key, make]) => ({
+    make,
+    keys: {
+      [key]: BOSS_PIXEL,
+      [`${key}-mini`]: MAP_PIXEL,
+      [`${key}-map`]: BOSS_MAP_PIXEL,
+    },
   })),
 ]
 
