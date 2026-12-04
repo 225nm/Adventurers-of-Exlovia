@@ -49,8 +49,8 @@ const MOODS = [
     name: 'dusk',
     fromFloor: 5,
     look: {
-      ambient: 0.62,
-      ambientColor: [1, 0.72, 0.8],
+      ambient: 0.8,
+      ambientColor: [1.04, 0.82, 0.88],
       highlightTint: [0.06, 0.02, -0.01],
       shadowTint: [0.01, -0.01, 0.05],
       saturation: 1.05,
@@ -70,7 +70,7 @@ const MOODS = [
     name: 'night',
     fromFloor: 7,
     look: {
-      ambient: 0.36,
+      ambient: 0.44,
       ambientColor: [0.5, 0.6, 1.05],
       highlightTint: [0.02, 0.02, 0.0],
       shadowTint: [0.0, 0.0, 0.05],
@@ -82,16 +82,15 @@ const MOODS = [
     },
     clouds: 0,
     rays: 0,
-    motes: 'fireflies',
-    fireflies: 14,
+    motes: 'snow',
     lantern: 1,
   },
   {
     name: 'abyss',
     fromFloor: 10,
     look: {
-      ambient: 0.28,
-      ambientColor: [0.62, 0.42, 0.95],
+      ambient: 0.46,
+      ambientColor: [0.78, 0.62, 1.05],
       highlightTint: [0.03, 0.0, 0.04],
       shadowTint: [0.02, 0.0, 0.06],
       saturation: 0.95,
@@ -560,6 +559,36 @@ export const Fx = {
         tint: [0xfffbe0, 0xfff0a0, 0xffffff],
         frequency: 140,
         blendMode: Phaser.BlendModes.ADD,
+      })
+      .setScrollFactor(0)
+      .setDepth(depth)
+  },
+
+  // Snow drifting down
+  snow: function (scene, depth, area) {
+    if (!this.enabled(scene)) return null
+    const zone = area || { x: 0, y: 0, width: HD.VIEW_W, height: HD.VIEW_H }
+    return scene.add
+      .particles(0, 0, 'fx-mote', {
+        emitZone: {
+          type: 'random',
+          source: new Phaser.Geom.Rectangle(
+            zone.x - 10,
+            zone.y - 40,
+            zone.width + 80,
+            zone.height + 20
+          ),
+        },
+        lifespan: { min: 3000, max: 5000 },
+        speedX: { min: -16, max: -4 },
+        speedY: { min: 14, max: 26 },
+        scale: { min: 0.8, max: 2 },
+        alpha: {
+          onEmit: () => 0,
+          onUpdate: (p, key, t) => Math.sin(t * Math.PI) * 0.9,
+        },
+        tint: [0xffffff, 0xd8e8ff],
+        frequency: 36,
       })
       .setScrollFactor(0)
       .setDepth(depth)

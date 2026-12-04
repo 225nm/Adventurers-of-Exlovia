@@ -1,11 +1,10 @@
-import { createWorld } from './world'
+import { createTiles } from './tiles'
 import { createLogo } from './logo'
 
-// Tiles and the title logo are drawn in code at boot. Heroes and monsters are paintings (see
-// paintings/index.js), loaded by BootScene
+// The map's blank tiles and the title logo
 export const Art = {
   createAll: function (scene) {
-    createWorld(scene)
+    createTiles(scene)
     createLogo(scene)
   },
 }

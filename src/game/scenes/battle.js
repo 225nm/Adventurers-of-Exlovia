@@ -15,6 +15,7 @@ import { GameText } from '../text.js'
 import { HD } from '../hd.js'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
+import { Environment } from '../art/environment'
 
 // Where 1-3 units stand on each side: [x, y of their feet], kept above the menu windows at y 170.
 // Units further down the screen are closer and drawn in front, every other one steps forward
@@ -62,8 +63,11 @@ export var BattleScene = new Phaser.Class({
   create: function () {
     // change the background to green
     this.cameras.main.setBackgroundColor('#1a2a1a')
-    // field backdrop above the menus, created once and kept between battles
-    this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
+    // the battlefield, kept between battles and set to the floor's environment (createAtmosphere)
+    this.backdrop = this.add
+      .image(-HD.OFFSET_X, 0, '__DEFAULT')
+      .setOrigin(0, 0)
+      .setDepth(-10)
     // lighting, bloom and grading, set to the floor's mood at the start of each battle
     Fx.look(this)
 
@@ -78,14 +82,17 @@ export var BattleScene = new Phaser.Class({
   createAtmosphere: function () {
     ;(this.atmosphere || []).forEach((thing) => thing.destroy())
     this.atmosphere = []
-    if (!this.fxLook) return
     const mood = Fx.mood(this.registry.get('floor') || 1)
+    if (this.backdrop)
+      this.backdrop.setTexture(Environment.battlefield(this, mood))
+    if (!this.fxLook) return
     const ambient = mood.look.ambient ?? 1
     this.fxLook.settings = {
       ...this.fxLook.settings,
       ...mood.look,
       ambient: ambient + (1 - ambient) * 0.5,
-      tiltShift: 0,
+      // the woods and the sky are a little out of focus
+      tiltShift: 0.55,
     }
     // the backdrop's grass starts below its tree line
     const ground = { x: 0, y: 66, width: HD.VIEW_W, height: 104 }
@@ -98,8 +105,24 @@ export var BattleScene = new Phaser.Class({
     }
     // no thunder in battle, the fight has its own sounds
     if (mood.rain) add(Fx.rain(this, 33, ground))
-    // the backdrop is painted in daylight, its sky is repainted for the floor's time and weather
-    add(Scenery.battleSky(this, mood, 50, -9))
+    // the party's lantern on dark floors, startBattle clears it with the other lights
+    if (mood.lantern) {
+      const dark = 1 - this.fxLook.settings.ambient
+      for (const [x, radius, strength] of [
+        [262, 120, 1.5],
+        [84, 100, 0.8],
+      ])
+        Fx.addLight(this, {
+          x,
+          y: 122,
+          radius,
+          intensity: mood.lantern * dark * strength * 2.2,
+          color: [1, 0.82, 0.6],
+          flicker: true,
+        })
+    }
+    if (mood.motes === 'snow') add([Fx.snow(this, 32)])
+    add(Scenery.sunGlow(this, Environment.battleSun(mood), -9))
     this.atmosphere = this.atmosphere.filter(Boolean)
   },
   // Start the battle, initialize heroes and enemies based on saved data, and set up the turn order
