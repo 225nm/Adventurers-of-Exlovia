@@ -7,8 +7,8 @@ import { Party } from '../party.js'
 import { saveSystem } from '../save.js'
 import { enemiesIndex } from '../units/enemies/enemiesIndex.js'
 import { heroesIndex } from '../units/heroes/heroesIndex.js'
-import { seeded } from '../art/environment/canvas'
-import { Environment, MAP_PIXEL } from '../art/environment'
+import { seededRandom, DECORATION_KINDS } from '../art/world'
+import { paintGround } from '../art/ground'
 import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { HD } from '../hd'
@@ -19,10 +19,6 @@ const HUD_DEPTH = 10000
 // pollen, fireflies) floats over everything on the map
 const SHADOW_DEPTH = 0.5
 const AIR_DEPTH = HUD_DEPTH - 10
-// where the party arrives on a floor
-const START = { x: 56, y: 100 }
-// no enemies, chests or stairs this close to it
-const SPAWN_RADIUS = 120
 
 export var WorldScene = new Phaser.Class({
   Extends: Phaser.Scene,
@@ -44,30 +40,44 @@ export var WorldScene = new Phaser.Class({
     var grass = map.createLayer('Grass', tiles, 0, 0)
     var obstacles = map.createLayer('Obstacles', tiles, 0, 0)
 
-    // light and color of this depth of the dungeon: day on the first floors, night further down
+    // make all tiles in obstacles collidable
+    obstacles.setCollisionByExclusion([-1])
+
+    // the map only marks where grass and trees are: the grass is a meadow painted for each floor and
+    // the trees are drawn as taller sprites, so their crowns overlap and the player can walk behind them
     this.floor = this.registry.get('floor') || 1
+    // light and color of this depth of the dungeon: day on the first floors, night further down
     this.mood = Fx.mood(this.floor)
     Fx.look(this, this.mood.look)
-
-    // the map file only marks where grass and trees are. The rest of the landscape (cliffs, water,
-    // ruins, more woods) is planned for each floor and fills the obstacle layer, which blocks the way
-    // but is never shown: the ground is drawn as one picture and everything else stands on it
-    this.planLandscape(obstacles)
-    obstacles.setCollisionByExclusion([-1])
-    grass.setVisible(false)
-    obstacles.setVisible(false)
-
     // the static shadows (trees, bushes, rocks) are stamped into one layer, so where they overlap
     // they don't get darker than a single shadow
     this.groundShadows = this.add
       .renderTexture(0, 0, map.widthInPixels, map.heightInPixels)
       .setOrigin(0, 0)
       .setDepth(SHADOW_DEPTH)
-      .setAlpha(0.42)
-    this.layGround()
-    this.plantTrees()
-    this.placeLandmarks()
-    this.scatterDecorations()
+      .setAlpha(0.36)
+    grass.setVisible(false)
+    // the ground darkens into forest floor under the woods
+    const woods = []
+    obstacles.forEachTile((tile) => {
+      if (tile.index > 0) woods.push([tile.pixelX + 8, tile.pixelY + 8])
+    })
+    this.add
+      .image(
+        0,
+        0,
+        paintGround(
+          this,
+          map.widthInPixels,
+          map.heightInPixels,
+          this.floor,
+          woods
+        )
+      )
+      .setOrigin(0, 0)
+      .setDepth(-1)
+    this.plantTrees(obstacles)
+    this.scatterDecorations(obstacles)
 
     // Clean up old listeners
     this.input.keyboard.off('keydown-C')
@@ -101,18 +111,21 @@ export var WorldScene = new Phaser.Class({
       this.scene.launch('WorldMenuScene')
     })
 
-    // the party leader walks the map: a small copy of their battle sprite, facing right, flipped to
-    // walk left, with a little hop in each step (see walk)
+    // the party leader walks the map: a small copy of their battle painting, facing right, flipped
+    // to walk left, waddling as it goes (see walk)
     let leader = this.registry.get('partyData')[0].type
     this.player = this.physics.add.sprite(
-      START.x,
-      START.y,
+      50,
+      100,
       `map-${leader.toLowerCase()}`
     )
     // collide with the feet only, so the head can overlap trees above
     const { width, height } = this.player
     this.player.body.setSize(10, 6).setOffset((width - 10) / 2, height - 7)
     this.walkTime = 0
+
+    // Spawn radius where enemies will not spawn. In pixels.
+    const spawnRadius = 120
 
     // don't go out of the map
     this.physics.world.bounds.width = map.widthInPixels
@@ -134,10 +147,25 @@ export var WorldScene = new Phaser.Class({
     let chestAmount = Phaser.Math.RND.between(2, 4)
     // Spawn logic for chests
     for (let i = 0; i < chestAmount; i++) {
-      const { x, y } = this.findSpot()
-      let chest = this.add.sprite(x, y, 'chest').setDepth(y + 5)
+      let x, y, distance, isBlocked
+      do {
+        x = Phaser.Math.RND.between(20, this.physics.world.bounds.width - 20)
+        y = Phaser.Math.RND.between(20, this.physics.world.bounds.height - 20)
+        distance = Phaser.Math.Distance.Between(
+          x,
+          y,
+          this.player.x,
+          this.player.y
+        )
+
+        let tile = obstacles.getTileAtWorldXY(x, y)
+        isBlocked = tile !== null
+      } while (distance < spawnRadius || isBlocked)
+      // Load asset
+      let chest = this.add.sprite(x, y, 'chest').setDepth(y + 8)
       // chest contents get better on deeper floors
       chest.itemName = Loot.rollChest(this.floor)
+      chest.setScale(1)
       this.chests.add(chest)
     }
     // Chest collider physics
@@ -149,13 +177,29 @@ export var WorldScene = new Phaser.Class({
       this
     )
 
-    // Stairs, sunk into the ground so everything walks over their rim
-    const stairs = this.findSpot()
-    this.stairs = this.physics.add
-      .staticSprite(stairs.x, stairs.y, this.artKey('stairs'))
-      .setDepth(SHADOW_DEPTH + 0.2)
-    // only the steps lead down, not the rim
-    this.stairs.body.setSize(12, 8).setOffset(6, 8)
+    // Stairs
+    let stairs
+    // Spawn logic for stairs
+    let stairsX, stairsY, stairsDistance, isBlockedStairs
+    do {
+      stairsX = Phaser.Math.RND.between(
+        40,
+        this.physics.world.bounds.width - 40
+      )
+      stairsY = Phaser.Math.RND.between(
+        40,
+        this.physics.world.bounds.height - 40
+      )
+      stairsDistance = Phaser.Math.Distance.Between(
+        stairsX,
+        stairsY,
+        this.player.x,
+        this.player.y
+      )
+      let stairsTile = obstacles.getTileAtWorldXY(stairsX, stairsY)
+      isBlockedStairs = stairsTile !== null
+    } while (stairsDistance < spawnRadius || isBlockedStairs)
+    this.stairs = this.physics.add.staticSprite(stairsX, stairsY, 'stairs')
     this.physics.add.overlap(
       this.player,
       this.stairs,
@@ -174,7 +218,24 @@ export var WorldScene = new Phaser.Class({
     // more enemies roam deeper floors
     let enemyAmount = Math.min(8 + this.floor, 14)
     for (var i = 0; i < enemyAmount; i++) {
-      const { x, y } = this.findSpot()
+      let x
+      let y
+      let distance
+      let enemyBlocked
+      // check that enemies spawn minimum 120 pixels away from player spawn
+      // parameters are x, y, width, height
+      do {
+        x = Phaser.Math.RND.between(0, this.physics.world.bounds.width)
+        y = Phaser.Math.RND.between(0, this.physics.world.bounds.height)
+        distance = Phaser.Math.Distance.Between(
+          x,
+          y,
+          this.player.x,
+          this.player.y
+        )
+        let tile = obstacles.getTileAtWorldXY(x, y)
+        enemyBlocked = tile !== null
+      } while (distance < spawnRadius || enemyBlocked)
 
       // each roaming enemy shows the enemy type that leads the battle when touched
       let enemyType = Progression.pickEnemy(this.floor)
@@ -183,11 +244,6 @@ export var WorldScene = new Phaser.Class({
       enemy.enemyType = enemyType
       enemy.setScale(sprite.worldScale || 1)
       enemy.flipX = !!sprite.flipX
-      // they touch with their feet, like the leader
-      const reach = Math.min(enemy.width * 0.7, 20)
-      enemy.body
-        .setSize(reach, 10)
-        .setOffset((enemy.width - reach) / 2, enemy.height - 10)
 
       enemy.setCollideWorldBounds(true)
       enemy.setBounce(1)
@@ -240,16 +296,19 @@ export var WorldScene = new Phaser.Class({
       this.movingShadows.push({ target, shadow, lift })
       return shadow
     }
-    addShadow(this.player, 18)
+    addShadow(this.player, 13)
     this.spawns.getChildren().forEach((enemy) => {
       const hover = enemiesIndex[enemy.enemyType].sprite.hover
       addShadow(enemy, Math.max(10, enemy.displayWidth * 0.8), hover ? 5 : 0)
     })
     this.chests.getChildren().forEach((chest) => {
-      chest.shadow = Fx.shadow(this, chest.x + 1, chest.y + 4, 20).setDepth(
+      chest.shadow = Fx.shadow(this, chest.x + 1, chest.y + 7, 18).setDepth(
         SHADOW_DEPTH + 0.1
       )
     })
+    Fx.shadow(this, this.stairs.x, this.stairs.y + 6, 20).setDepth(
+      SHADOW_DEPTH + 0.1
+    )
 
     if (mood.lantern) {
       this.lantern = Fx.addLight(this, {
@@ -293,30 +352,6 @@ export var WorldScene = new Phaser.Class({
       })
     }
 
-    // lampposts along the path are lit once it gets dark
-    this.lamps.forEach((lamp) => {
-      Fx.addLight(this, {
-        x: lamp.x,
-        y: lamp.y - 14,
-        radius: 60,
-        intensity: 0.2 + dark * 1.1,
-        color: [1, 0.74, 0.4],
-        flicker: true,
-        priority: 0.5,
-      })
-    })
-    if (dark > 0.2) {
-      this.crystals.forEach((crystal) => {
-        Fx.addLight(this, {
-          x: crystal.x,
-          y: crystal.y - 6,
-          radius: 34,
-          intensity: 0.8,
-          color: [0.35, 0.95, 0.9],
-        })
-      })
-    }
-
     // wisps and the like glow in the dark
     this.spawns.getChildren().forEach((enemy) => {
       Fx.creatureGlow(this, enemy, enemiesIndex[enemy.enemyType].sprite.texture)
@@ -328,7 +363,6 @@ export var WorldScene = new Phaser.Class({
     if (mood.motes === 'fireflies') {
       Fx.fireflies(this, mood.fireflies, AIR_DEPTH + 2, mood.fireflyColor)
     }
-    if (mood.motes === 'snow') Fx.snow(this, AIR_DEPTH + 2)
     if (mood.rain) Fx.rain(this, AIR_DEPTH + 3, null, () => Sfx.thunder())
 
     // little puffs of dust kicked up by the leader's feet while walking
@@ -378,7 +412,7 @@ export var WorldScene = new Phaser.Class({
     if (this.dustTimer > 0) return
     this.dustTimer = 170
     this.dust.setDepth(this.player.depth - 0.5)
-    this.dust.explode(2, this.player.x, this.player.y + 14)
+    this.dust.explode(2, this.player.x, this.player.y + 11)
   },
 
   // Floor number in the corner, and a banner announcing the floor when it starts
@@ -488,8 +522,22 @@ export var WorldScene = new Phaser.Class({
     // ignore enemies touched while the transition plays or during the grace period after a battle
     if (this.transitioning || this.invulnerable || this.descending) return
     this.transitioning = true
-    const spot = this.findSpot(80)
-    zone.setPosition(spot.x, spot.y)
+    const safeRadius = 80
+    let newX
+    let newY
+    let distanceRespawn
+    do {
+      newX = Phaser.Math.RND.between(0, this.physics.world.bounds.width)
+      newY = Phaser.Math.RND.between(0, this.physics.world.bounds.height)
+      distanceRespawn = Phaser.Math.Distance.Between(
+        newX,
+        newY,
+        player.x,
+        player.y
+      )
+    } while (distanceRespawn < safeRadius)
+    zone.x = newX
+    zone.y = newY
 
     // the touched enemy's type leads the battle
     this.registry.set('encounter', zone.enemyType)
@@ -602,21 +650,23 @@ export var WorldScene = new Phaser.Class({
     const viewW = cam.width / zoom
     const viewH = cam.height / zoom
     const { width, height } = this.physics.world.bounds
-    // in whole screen pixels, or the pixel art shimmers while walking
-    const scroll = (center, view, size) =>
-      Math.round(
-        Phaser.Math.Clamp(center - view / 2, 0, Math.max(0, size - view)) * zoom
-      ) / zoom
     cam.setScroll(
-      scroll(this.player.x, viewW, width),
-      scroll(this.player.y - 4, viewH, height)
+      Phaser.Math.Clamp(
+        this.player.x - viewW / 2,
+        0,
+        Math.max(0, width - viewW)
+      ),
+      Phaser.Math.Clamp(
+        this.player.y - 4 - viewH / 2,
+        0,
+        Math.max(0, height - viewH)
+      )
     )
   },
   update: function (time, delta) {
     this.followCamera()
     // nearer things (further down the map) are drawn in front
-    this.player.setDepth(this.player.y + 14)
-    this.clearView()
+    this.player.setDepth(this.player.y + 12)
     // shadows stay under the feet of whatever moves, flyers' shadows a little further down
     this.movingShadows.forEach(({ target, shadow, lift }) => {
       shadow.setPosition(
@@ -652,148 +702,35 @@ export var WorldScene = new Phaser.Class({
     else if (this.cursors.right.isDown) this.player.flipX = false
     this.walk(velocity.x || velocity.y ? delta : 0)
   },
-  // Plans this floor's landscape around the map file's trees and fills the obstacle layer with it
-  planLandscape: function (obstacles) {
-    const grid = []
-    obstacles.forEachTile((tile) => {
-      grid[tile.y] = grid[tile.y] || []
-      grid[tile.y][tile.x] = Math.max(0, tile.index)
-    })
-    this.plan = Environment.plan(this.floor, grid, [
-      Math.floor(START.x / 16),
-      Math.floor((START.y + 12) / 16),
-    ])
-    grid.forEach((row, y) =>
-      row.forEach((index, x) => {
-        if (index) obstacles.putTileAt(index, x, y)
-      })
-    )
-    // open ground that can be walked to, for whatever is placed on the map
-    this.openTiles = []
-    this.plan.reach.forEach((row, y) =>
-      row.forEach((open, x) => {
-        // not behind a tree, its crown would hide it
-        const hidden = [1, 2].some((d) =>
-          [-1, 0, 1].some((i) => grid[y + d] && grid[y + d][x + i] > 0)
-        )
-        if (open && !hidden) this.openTiles.push([x, y])
-      })
-    )
-    this.spots = []
-  },
-
-  // A free spot on open ground for a chest, the stairs or an enemy, at least distance away from the
-  // leader. Every spot is only given out once
-  findSpot: function (distance = SPAWN_RADIUS) {
-    const from = this.player
-    const far = this.openTiles
-      .map(([x, y]) => ({ x: x * 16 + 8, y: y * 16 + 8 }))
-      .filter(
-        (spot) =>
-          Phaser.Math.Distance.Between(spot.x, spot.y, from.x, from.y) >
-          distance
-      )
-    const free = far.filter(
-      (spot) => !this.spots.some((s) => s.x === spot.x && s.y === spot.y)
-    )
-    const spot = Phaser.Utils.Array.GetRandom(free.length ? free : far)
-    this.spots.push(spot)
-    return spot
-  },
-
-  // The texture key of one of the things of this floor's biome
-  artKey: function (art, pick = 0) {
-    return Environment.key(this, this.mood.name, art, pick)
-  },
-
-  // The ground, drawn for each floor, and the light moving over its water
-  layGround: function () {
-    Environment.createBiome(this, this.mood.name)
-    const { ground, water } = Environment.createGround(
-      this,
-      this.plan,
-      this.mood.name,
-      this.floor
-    )
-    this.add.image(0, 0, ground).setOrigin(0, 0).setDepth(-2)
-    const surface = this.add.image(0, 0, water[0]).setOrigin(0, 0).setDepth(-1)
-    let frame = 0
-    this.time.addEvent({
-      delay: 150,
-      loop: true,
-      callback: () => {
-        frame = (frame + 1) % water.length
-        surface.setTexture(water[frame])
-      },
-    })
-  },
-
-  // Stands something on the ground: its feet at x, y, lined up with the ground's pixels
-  stand: function (x, y, key, shadow = 0) {
-    const thing = this.add
-      .image(Environment.snap(x), Environment.snap(y), key)
-      .setOrigin(0.5, 1)
-      .setDepth(y)
-    // the sun is to the upper left, so shadows fall to the lower right
-    if (shadow) this.stampShadow(x + 3, y - 1, thing.width * shadow)
-    return thing
-  },
-
-  // A tree on every tree tile, nudged and mirrored at random so a wood doesn't look like a grid. The
-  // trees are bigger than a tile, so the crowns of a wood close into one canopy
-  plantTrees: function () {
-    const kinds = { 2: 'tree-pine', 4: 'tree-round', 5: 'tree-dark', 6: 'bush' }
-    const random = seeded(this.floor * 104729)
-    this.trees = []
-    const plant = (x, y, kind, shadow) => {
-      const tree = this.stand(
-        x + (random() - 0.5) * 5,
-        y + random() * 2,
-        this.artKey(kind, random()),
-        shadow
-      ).setFlipX(random() < 0.3)
-      this.trees.push(Fx.sway(this, tree))
+  // Hides the tree tiles (they still block the way) and stands a tree sprite on each one, nudged,
+  // sized and mirrored at random so a wood doesn't look like a grid. The tree paintings are made a
+  // little bigger than a tile, so the crowns of a wood close into one canopy
+  plantTrees: function (layer) {
+    const kinds = {
+      2: 'tree-pine',
+      4: 'tree-round',
+      5: 'tree-dark',
+      6: 'tree-round',
     }
-    this.plan.grid.forEach((row, y) =>
-      row.forEach((tile, x) => {
-        if (kinds[tile]) plant(x * 16 + 8, y * 16 + 14, kinds[tile], 1.15)
-      })
-    )
-    // a few on top of the cliffs, where there is room for them
-    this.plan.cliff.forEach((depth, x) => {
-      const onStream = Math.abs(x - this.plan.fall) < 2
-      if (depth > 2 && !onStream && random() < 0.6)
-        plant(x * 16 + 8, 12, 'tree-pine', 0)
+    const random = seededRandom(this.floor * 104729)
+    layer.setVisible(false)
+    layer.forEachTile((tile) => {
+      const key = kinds[tile.index]
+      if (!key) return
+      const x = tile.pixelX + 8 + Math.round((random() - 0.5) * 4)
+      const y = tile.pixelY + 15 + Math.round(random() * 2)
+      const tree = Fx.sway(
+        this,
+        this.add
+          .image(x, y, key)
+          .setOrigin(0.5, 1)
+          .setDepth(y)
+          .setScale(0.74 + random() * 0.26)
+          .setFlipX(random() < 0.5)
+      )
+      // the sun is to the upper left, so shadows fall to the lower right
+      this.stampShadow(x + 4, y, tree.displayWidth * 1.3)
     })
-  },
-
-  // Trees and pillars in front of the leader turn see-through, so they never get lost in the woods
-  clearView: function () {
-    const { x, y, depth } = this.player
-    this.trees.forEach((tree) => {
-      const covers =
-        tree.depth > depth &&
-        Math.abs(tree.x - x) < tree.width * 0.5 + 3 &&
-        tree.y - tree.height < y + 8
-      const alpha = covers ? 0.2 : 1
-      if (tree.alpha !== alpha)
-        tree.alpha =
-          Math.abs(tree.alpha - alpha) < 0.05
-            ? alpha
-            : tree.alpha + (alpha - tree.alpha) * 0.15
-    })
-  },
-
-  // The ruins' pillars and the lampposts along the path
-  placeLandmarks: function () {
-    const random = seeded(this.floor * 31337)
-    this.plan.pillars.forEach(([x, y]) => {
-      const key = this.artKey('pillar', random())
-      this.trees.push(this.stand(x * 16 + 8, y * 16 + 14, key, 1.3))
-    })
-    this.lamps = this.plan.lamps.map(([x, y]) =>
-      this.stand(x * 16 + 8, y * 16 + 11, this.artKey('lamp'), 1.2)
-    )
   },
 
   // Adds a soft ground shadow to the static shadow layer
@@ -804,70 +741,30 @@ export var WorldScene = new Phaser.Class({
     })
   },
 
-  // Long grass, flowers, bushes, rocks and the like, growing in clusters on open ground, and lilies
-  // on the water. They are only scenery, nothing collides with them
-  scatterDecorations: function () {
-    const random = seeded(this.floor * 15485863)
-    const { grid, path, ruins } = this.plan
-    // how often each kind is picked, and how many grow together
-    const kinds = [
-      ['grass', 12, 7],
-      ['flowers', 8, 5],
-      ['bush', 4, 2],
-      ['rock', 4, 2],
-      ['mushrooms', 2, 2],
-      ['stump', 1, 1],
-      ['crystal', 6, 2],
-    ].filter(([art]) => this.artKey(art))
-    const total = kinds.reduce((sum, [, weight]) => sum + weight, 0)
-    const trodden = path.flat()
-    const { width, height } = this.groundShadows
-    this.crystals = []
-    const isWater = (x, y) => grid[y] && grid[y][x] === 1
-    const grow = (art, x, y) => {
-      const tx = Math.floor(x / 16)
-      const ty = Math.floor(y / 16)
-      if (x < 4 || y < 4 || x > width - 4 || y > height - 2) return
-      const key = this.artKey(art, random())
-      const near = [-1, 0, 1].flatMap((j) =>
-        [-1, 0, 1].map((i) => isWater(tx + i, ty + j))
-      )
-      if (isWater(tx, ty)) {
-        // lilies keep away from the shore and the falls
-        if (near.every(Boolean) && ty > 4)
-          this.stand(x, y, this.artKey('lily', random())).setDepth(0)
-        return
-      }
-      const flat = art === 'grass' || art === 'flowers'
-      if (grid[ty][tx] || (!flat && near.some(Boolean))) return
-      if (trodden.some(([px, py]) => px === tx && py === ty)) return
+  // Bushes, rocks, flowers and tufts on open grass, away from the trees. They are only scenery,
+  // nothing collides with them
+  scatterDecorations: function (obstacles) {
+    const random = seededRandom(this.floor * 15485863)
+    const total = DECORATION_KINDS.reduce((sum, [, weight]) => sum + weight, 0)
+    const { widthInPixels, heightInPixels } = obstacles.tilemap
+    for (let i = 0; i < 70; i++) {
+      const x = 8 + Math.floor(random() * (widthInPixels - 16))
+      const y = 8 + Math.floor(random() * (heightInPixels - 16))
       if (
-        ruins &&
-        tx >= ruins.x &&
-        ty >= ruins.y &&
-        tx < ruins.x + ruins.w &&
-        ty < ruins.y + ruins.h
-      )
-        return
-      const thing = this.stand(x, y, key, flat ? 0 : 1.1)
-      if (art === 'crystal') this.crystals.push(thing)
-      // plants move in the wind
-      if (flat || art === 'bush') Fx.sway(this, thing)
-    }
-    for (let i = 0; i < 95; i++) {
-      const x = random() * width
-      const y = random() * height
-      let roll = random() * total
-      const [art, , together] = kinds.find(([, weight]) => (roll -= weight) < 0)
-      const count = Math.ceil(random() * together)
-      for (let k = 0; k < count; k++) {
-        const spread = k ? 9 + count * 2.5 : 0
-        grow(
-          art,
-          x + (random() - 0.5) * spread * 2,
-          y + (random() - 0.5) * spread * 1.2
-        )
+        obstacles.getTileAtWorldXY(x, y) ||
+        obstacles.getTileAtWorldXY(x, y + 8)
+      ) {
+        continue
       }
+      let roll = random() * total
+      const [key] = DECORATION_KINDS.find(([, weight]) => (roll -= weight) < 0)
+      const deco = this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y)
+      // plants move in the wind, rocks and mushrooms stay still
+      if (['deco-tuft', 'deco-flowers', 'deco-bush'].includes(key)) {
+        Fx.sway(this, deco)
+      }
+      // flat things (tufts, flowers) don't cast a visible shadow
+      if (deco.height >= 8) this.stampShadow(x + 1, y - 1, deco.width * 1.1)
     }
   },
 
@@ -877,7 +774,7 @@ export var WorldScene = new Phaser.Class({
   walk: function (delta) {
     const player = this.player
     // one sprite pixel on the map, in layout units
-    const pixel = MAP_PIXEL / HD.ZOOM
+    const pixel = 2 / HD.ZOOM
     let hop = 0
     if (delta) {
       this.walkTime += delta

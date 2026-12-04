@@ -8,10 +8,10 @@ const LEFT = -HD.OFFSET_X
 const ADD = Phaser.BlendModes.ADD
 
 // where the moon sits on the title backdrop (title-bg), shared by the title and party selection
-const TITLE_MOON = { x: 276, y: 96 }
+const TITLE_MOON = { x: 280, y: 95 }
 
-// Bigger pieces of scenery built from the effects: the title backdrop's moonlit night, and the light
-// in the battle backdrop's sky
+// Bigger pieces of scenery built from the effects: the title backdrop's moonlit night, and the
+// battle backdrop's sky in each floor's mood
 export const Scenery = {
   // The title backdrop's night: bloom on the moon and lit windows, a halo around the moon, low
   // banks of mist drifting past the castle, and now and then a shooting star
@@ -100,25 +100,149 @@ export const Scenery = {
     })
   },
 
-  // The light around the sun or moon on a battle backdrop ({ x, y, r, color }), breathing slowly.
-  // Returns the objects it made, so a reused scene can clear them
-  sunGlow: function (scene, sun, depth) {
-    if (!sun || !Fx.enabled(scene)) return []
-    const glow = scene.add
-      .image(sun.x, sun.y, 'fx-glow')
-      .setScale(sun.r / 5)
-      .setTint(sun.color)
-      .setAlpha(0.35)
-      .setBlendMode(ADD)
-      .setDepth(depth)
-    scene.tweens.add({
-      targets: glow,
-      alpha: 0.5,
-      duration: 2600,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    })
-    return [glow]
+  // Repaints the battle backdrop's sky for a floor's mood: a gradient laid over the painted sky
+  // that fades out toward the horizon (horizonY), plus whatever is up there: the low sun at dusk,
+  // the moon and stars at night, strange stars in the abyss, storm clouds in the rain. Returns the
+  // objects it made, so a reused scene can clear them. Needs WebGL (Graphics gradients)
+  battleSky: function (scene, mood, horizonY, depth) {
+    const sky = mood.rain ? SKIES.rain : SKIES[mood.name]
+    if (!sky || !Fx.enabled(scene)) return []
+    const made = []
+    const g = scene.add.graphics().setDepth(depth)
+    // the painted sky shows through less near the top, the horizon color fades to nothing
+    g.fillGradientStyle(
+      sky.top,
+      sky.top,
+      sky.horizon,
+      sky.horizon,
+      sky.alpha,
+      sky.alpha,
+      sky.alpha * 0.55,
+      sky.alpha * 0.55
+    )
+    g.fillRect(LEFT, 0, HD.VIEW_W, Math.round(horizonY * 0.55))
+    g.fillGradientStyle(
+      sky.horizon,
+      sky.horizon,
+      sky.horizon,
+      sky.horizon,
+      sky.alpha * 0.55,
+      sky.alpha * 0.55,
+      0,
+      0
+    )
+    g.fillRect(
+      LEFT,
+      Math.round(horizonY * 0.55),
+      HD.VIEW_W,
+      horizonY - Math.round(horizonY * 0.55)
+    )
+    made.push(g)
+
+    if (sky.sun) {
+      // a big soft sun sinking behind the mountains
+      const sun = scene.add
+        .image(sky.sun.x, sky.sun.y, 'fx-glow')
+        .setScale(2.4, 1.6)
+        .setTint(sky.sun.color)
+        .setAlpha(0.75)
+        .setBlendMode(ADD)
+        .setDepth(depth)
+      const core = scene.add
+        .image(sky.sun.x, sky.sun.y + 2, 'fx-glow')
+        .setScale(0.5)
+        .setTint(0xfff0c0)
+        .setBlendMode(ADD)
+        .setDepth(depth)
+      made.push(sun, core)
+    }
+    if (sky.stars) {
+      for (let i = 0; i < sky.stars; i++) {
+        const star = scene.add
+          .rectangle(
+            LEFT + Math.random() * HD.VIEW_W,
+            Phaser.Math.Between(2, Math.round(horizonY * 0.45)),
+            1,
+            1,
+            Phaser.Utils.Array.GetRandom(sky.starColors)
+          )
+          .setBlendMode(ADD)
+          .setDepth(depth)
+          .setAlpha(0.4 + Math.random() * 0.6)
+        scene.tweens.add({
+          targets: star,
+          alpha: 0.15,
+          duration: Phaser.Math.Between(700, 1800),
+          yoyo: true,
+          repeat: -1,
+          delay: Math.random() * 2000,
+        })
+        made.push(star)
+      }
+    }
+    if (sky.moon) {
+      const halo = scene.add
+        .image(sky.moon.x, sky.moon.y, 'fx-glow')
+        .setScale(1.6)
+        .setTint(sky.moon.color)
+        .setAlpha(0.35)
+        .setBlendMode(ADD)
+        .setDepth(depth)
+      // a full moon, added on so it shines through the night's darkness, with a few grey seas
+      const disc = scene.add
+        .circle(sky.moon.x, sky.moon.y, 6, sky.moon.color)
+        .setBlendMode(ADD)
+        .setDepth(depth)
+      const seas = [
+        [-2, -2, 2],
+        [2, 1, 1.5],
+        [-1, 3, 1],
+      ].map(([dx, dy, r]) =>
+        scene.add
+          .circle(sky.moon.x + dx, sky.moon.y + dy, r, 0x8a8470, 0.5)
+          .setDepth(depth)
+      )
+      made.push(halo, disc, ...seas)
+    }
+    if (sky.storm) {
+      // dark clouds rolling past over the painted ones
+      const clouds = Scenery.mist(scene, 14, 0.5, 0.004, 0x3a4050)
+      if (clouds) {
+        clouds
+          .setBlendMode(Phaser.BlendModes.MULTIPLY)
+          .setScale(1, 0.8)
+          .setDepth(depth)
+        made.push(clouds)
+      }
+    }
+    return made
   },
+}
+
+// The battle sky of each mood. top and horizon are the gradient's colors, alpha how much it
+// covers the painted daytime sky
+const SKIES = {
+  afternoon: { top: 0x5a8ad8, horizon: 0xffc070, alpha: 0.45 },
+  dusk: {
+    top: 0x3a2a6a,
+    horizon: 0xff8a5a,
+    alpha: 0.82,
+    sun: { x: 236, y: 40, color: 0xff7a3a },
+  },
+  night: {
+    top: 0x060a24,
+    horizon: 0x2a3670,
+    alpha: 0.9,
+    stars: 34,
+    starColors: [0xffffff, 0xd8e4ff, 0xfff0c0],
+    moon: { x: 272, y: 14, color: 0xfff4d0 },
+  },
+  abyss: {
+    top: 0x12041e,
+    horizon: 0x5a2470,
+    alpha: 0.92,
+    stars: 26,
+    starColors: [0xe0a0ff, 0xff90d0, 0xa0c0ff],
+  },
+  rain: { top: 0x3a4250, horizon: 0x8a92a4, alpha: 0.78, storm: true },
 }

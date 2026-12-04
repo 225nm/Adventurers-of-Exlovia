@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 
 // Most point lights a camera can show at once, the nearest/brightest are picked each frame
-export const MAX_LIGHTS = 16
+export const MAX_LIGHTS = 8
 
 // The game's "look": one full screen pass over a camera's picture that adds
 //  - lighting: an ambient level and color (dark on deep floors) plus point lights, falling off in
