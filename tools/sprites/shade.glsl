@@ -1,6 +1,6 @@
 Mat material(vec4 h,vec3 p,inout vec3 n);
 vec3 nrm(vec3 p){vec2 e=vec2(1,-1)*.0007;return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
-float shadow(vec3 p,vec3 l){float r=1.,t=.02;for(int i=0;i<50;i++){float d=map(p+l*t).x;r=min(r,.5+.5*d/(.035*t+.004));if(r<0.)break;t+=clamp(d*.8,.006,.08);if(t>1.6)break;}r=sat(r);return r*r*(3.-2.*r);}
+float shadow(vec3 p,vec3 l){float r=1.,t=.012+.016*hash(gl_FragCoord.xy);for(int i=0;i<50;i++){float d=map(p+l*t).x;r=min(r,.5+.5*d/(.035*t+.004));if(r<0.)break;t+=clamp(d*.8,.006,.08);if(t>1.6)break;}r=sat(r);return r*r*(3.-2.*r);}
 float occ(vec3 p,vec3 n){float o=0.,s=1.;for(int i=0;i<6;i++){float h=.008+.032*float(i);o+=(h-map(p+n*h).x)*s;s*=.78;}return sat(1.-2.6*o);}
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y*uView.z+uView.xy;

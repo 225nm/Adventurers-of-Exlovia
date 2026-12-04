@@ -61,13 +61,16 @@ vec4 map(vec3 p){
   float hr=ell(e-vec3(0,.030,-.010),vec3(.108,.128,.122));
   hr=smax(hr,e.z-.066-.030*sin(e.x*60.)+.9*max(.072-e.y,0.),.008);
   U(hr*.8,6.,vec2(e.x,e.y));
-  // a few strands over the forehead
-  for(int i=0;i<4;i++){float x=-.055+.033*float(i);
-    U(cap(e,vec3(x,.112,.068),vec3(x+.020,.058,.112-abs(x)*.35),.021,.005),6.,vec2(e.x,e.y));}
+  // a scarf over the nose and mouth
+  float sc=headShape(e*vec3(1,1,1))-.010-.003*sin(e.y*95.+e.x*e.x*420.);
+  sc=max(sc,e.y+.004-.10*abs(e.x));
+  U(max(sc,-e.z-.02)*.75,4.,vec2(9,0));
+  // hair swept across the forehead
+  U(min(tress(e,vec3(-.055,.110,.070),vec3(.000,.085,.125),vec3(.070,.030,.092),.026),tress(e,vec3(-.030,.112,.070),vec3(-.070,.080,.105),vec3(-.086,.020,.070),.022)),6.,vec2(e.x,e.y));
   float hood=ell(e-vec3(0,.022,-.020),vec3(.146,.170,.158));
   hood=smin(hood,cap(e,vec3(0,.09,-.11),vec3(0,.02,-.245),.070,.018),.09);
   hood=smin(hood,ell(e-vec3(0,-.13,-.020),vec3(.125,.070,.120)),.05);
-  float fr=e.z-.052-.25*(e.y-.06)+.30*max(-e.y-.05,0.);
+  float fr=e.z-.074-.42*(e.y-.06)+.30*max(-e.y-.05,0.);
   float shell=max(hood,-(hood+.016));
   float hole=length(vec3(e.x/.104,(e.y-.006)/.138,0.))-1.;
   shell=smax(shell,-max(hole*.11,-e.z+.00),.010);
@@ -123,8 +126,13 @@ vec4 map(vec3 p){
 Mat material(vec4 h,vec3 p,inout vec3 n){
   float m=h.y;Mat o=Mat(vec3(.5),0.,.1,0.);
   float g1=fbm(p.xy*9.+p.z*7.),g2=fbm(p.yz*23.+p.x*17.);
-  if(m<1.5){o=Mat(vec3(.90,.66,.50),0.,.08,.20);
-    if(h.z<5.){vec3 e=face(p);o.c=facePaint(e,vec3(.90,.66,.50),vec3(.25,.52,.22),vec3(.26,.14,.08),vec3(.70,.40,.34));}}
+  if(m<1.5){o=Mat(vec3(.84,.60,.46),0.,.03,.12);
+    if(h.z<5.){vec3 e=face(p);vec3 sk=vec3(.84,.60,.46);
+      // narrowed eyes: a dark line with a little color under it
+      vec2 q=vec2(abs(e.x)-.042,e.y-.014);
+      float ln=q.y+q.x*q.x*14.-q.x*.10;
+      if(e.z>.02&&abs(q.x)<.021){if(abs(ln)<.0052)sk=vec3(.10,.06,.06);else if(ln<0.&&ln>-.0125&&abs(q.x+.002)<.0085)sk=vec3(.16,.30,.14);}
+      o.c=sk;}}
   else if(m<2.5)o=Mat(vec3(.95,.68,.30)*(.78+.36*g2),1.,.55,0.);
   else if(m<3.5){o=Mat(vec3(.17,.43,.20)*(.78+.40*g1),0.,.04,0.);
     if(h.z<.030&&h.z>.012)o.c=vec3(.62,.66,.30);}

@@ -3,7 +3,7 @@
 float lock(vec3 p,vec3 a,vec3 b,vec3 c,vec3 d,float r0,float r1,float r2){
   return smin(smin(cap(p,a,b,r0,r1),cap(p,b,c,r1,r2),.02),cap(p,c,d,r2,.008),.02);
 }
-#define HATTILT -.20
+#define HATTILT .30
 void sleeve(vec3 p,vec3 sh,vec3 el,vec3 ha,vec3 grip,float s){
   U(cap(p,sh,el,.058,.050),3.,vec2(1,0));
   vec3 w=loc(p,el,ha,vec3(0,0,1));float L=length(ha-el);
@@ -76,9 +76,17 @@ vec4 map(vec3 p){
   U(mt*.6,7.,vec2(mh,ma));
   U(tor((m-vec3(0,.004,0))*vec3(1,1,1.2),.062,.012),2.);
   U(ell(c-vec3(0,.115,.150),vec3(.022,.028,.014)),9.,vec2(1));U(ell(c-vec3(0,.115,.144),vec3(.030,.036,.013)),2.);
+  // a high collar, open at the front
+  vec3 kq=c-vec3(0,.215,.002);float ka=atan(kq.x,kq.z);
+  float kr=length(kq.xz*vec2(1.,1.08))-(.074+max(kq.y+.03,0.)*.42);
+  float kt=.052-.050*exp(-ka*ka*2.6);
+  U(max(abs(kr)-.009,max(-kq.y-.035,kq.y-kt))*.7,7.,vec2(kt-kq.y+.012,ka));
   // head
   vec3 e=face(p);
   U(headShape(e)*.9,1.,e.xy);
+  vec3 t=e-vec3(0,.070,-.010);t.yz=rot(HATTILT)*t.yz;
+  float ra=length(t.xz);float ta=atan(t.x,t.z);
+  float wave=.020*sin(ta*2.+.6)+.012*sin(ta*3.-1.)-.10*ra*ra*1.2;
   // hair: a cap around the head, locks by the face, and a long mane down the back
   float strand=sin(atan(e.x,e.z+.01-max(-e.y,0.)*.3)*22.+sin(e.y*14.)*.9)*.0018;
   float hc=ell(e-vec3(0,.018,-.020),vec3(.116,.140,.124));
@@ -86,17 +94,18 @@ vec4 map(vec3 p){
   float sl=9.;
   vec3 ex=vec3(abs(e.x),e.yz);
   float sd=sin(ph-1.)*.006*sign(e.x);
-  sl=lock(ex,vec3(.090,.065,.036),vec3(.106,-.03,.034),vec3(.104+sd,-.10,.044),vec3(.112+sd,-.20,.064),.019,.021,.018);
+  sl=tress(ex,vec3(.094,.050,.036),vec3(.126,-.10,.050),vec3(.102+sd,-.28,.095),.029);
+  sl=smin(sl,tress(ex,vec3(.080,.050,.066),vec3(.098,-.06,.098),vec3(.070+sd,-.20,.100),.027),.012);
+  sl=smin(sl,tress(ex,vec3(.056,.050,.092),vec3(.074,-.01,.118),vec3(.066,-.095,.092),.019),.010);
   float bk=9.;
   for(int i=0;i<5;i++){float f=float(i)-2.;
     float sw=sin(ph-.8*abs(f))*.016;
     bk=smin(bk,lock(e,vec3(f*.030,.03,-.090),vec3(f*.052,-.16,-.175+.008*f*f),vec3(f*.062+sw,-.36,-.265+.010*f*f-J[21].y*.5),vec3(f*.050+sw*2.,-.62+.035*abs(f),-.300-J[21].y),.052,.058,.048),.022);}
   float hair=smin(smin(hc,sl,.018),bk,.03)+strand;
+  // nothing sticks up through the hat
+  hair=smax(hair,t.y-wave*smoothstep(.08,.26,ra)*1.3+.004,.006);
   U(hair*.7,6.,vec2(e.x,e.y));
   // hat: a wide soft brim and a tall crown that flops back
-  vec3 t=e-vec3(0,.092,-.022);t.yz=rot(HATTILT)*t.yz;
-  float ra=length(t.xz);float ta=atan(t.x,t.z);
-  float wave=.020*sin(ta*2.+.6)+.012*sin(ta*3.-1.)-.10*ra*ra*1.2;
   float brim=max(abs(t.y-wave*smoothstep(.08,.26,ra)*1.3)-.0085,ra-.235);
   U(smax(brim,ra-.235,.006)*.62,4.,vec2(.235-ra,t.y-wave));
   float cr=9.;vec3 A=vec3(0,0,0),prev=A;float pr=.120;
@@ -129,8 +138,14 @@ vec4 map(vec3 p){
 Mat material(vec4 h,vec3 p,inout vec3 n){
   float m=h.y;Mat o=Mat(vec3(.5),0.,.1,0.);
   float g1=fbm(p.xy*9.+p.z*7.),g2=fbm(p.yz*23.+p.x*17.);
-  if(m<1.5){o=Mat(vec3(.98,.76,.62),0.,.08,.22);
-    if(h.z<5.){vec3 e=face(p);o.c=facePaint(e,vec3(.98,.76,.62),vec3(.16,.50,.55),vec3(.62,.42,.18),vec3(.80,.32,.34));}}
+  if(m<1.5){o=Mat(vec3(1.,.79,.66),0.,.03,.34);
+    if(h.z<5.){vec3 e=face(p);vec3 sk=vec3(1.,.79,.66);
+      float x=abs(e.x);
+      sk=mix(sk,vec3(.98,.58,.50),.45*exp(-dot(vec2(x-.056,e.y+.040),vec2(x-.056,e.y+.040))*1500.));
+      // a small calm mouth, the hat hides the rest
+      if(e.z>.03&&x<.017&&abs(e.y+.073-x*x*9.)<.0034)sk=vec3(.62,.28,.26);
+      sk*=mix(vec3(.50,.36,.42),vec3(1),smoothstep(-.012,-.058,e.y+e.z*.10-.010));
+      o.c=sk;}}
   else if(m<2.5)o=Mat(vec3(1.,.70,.26)*(.78+.36*g2),1.,.6,0.);
   else if(m<3.5){o=Mat(vec3(.14,.24,.60)*(.80+.36*g1),0.,.05,0.);
     if(h.z<.046&&h.z>.012)o=Mat(vec3(.95,.72,.32),.4,.3,0.);}

@@ -33,32 +33,19 @@ vec2 turnTo(vec2 v,vec3 dir){vec2 d=normalize(dir.xz);return vec2(v.x*d.y-v.y*d.
 vec3 face(vec3 p){vec3 e=p-J[3];e.xz=turnTo(e.xz,J[18]);e.yz=rot(-J[18].y)*e.yz;return e/1.12;}
 // foot space: the sole on y 0, toes along +z, tipped by toe around the ball of the foot
 vec3 foot3(vec3 p,vec3 an,vec3 f,float toe){vec3 q=p-vec3(an.x,an.y-.09,an.z);q.xz=turnTo(q.xz,f);q.yz-=vec2(.09,0);q.yz=rot(toe)*q.yz;q.yz+=vec2(.09,0);return q;}
-// a head with a small nose and chin, e from face()
+// a head with a hint of a nose, e from face(). Realistic features look uncanny at this size, so the
+// heroes' eyes are hidden or barely drawn
 float headShape(vec3 e){
-  float d=smin(ell(e-vec3(0,.020,-.008),vec3(.096,.118,.112)),ell(e-vec3(0,-.062,.026),vec3(.062,.066,.070)),.055);
-  d=smin(d,cap(e,vec3(0,.004,.098),vec3(0,-.030,.116),.007,.013),.022);
-  d=smin(d,ell(e-vec3(0,-.066,.088),vec3(.022,.012,.012)),.014);
-  return smin(d,ell(e-vec3(0,-.104,.068),vec3(.022,.018,.020)),.026);
+  float d=smin(ell(e-vec3(0,.020,-.008),vec3(.096,.118,.112)),ell(e-vec3(0,-.058,.024),vec3(.066,.064,.072)),.07);
+  return smin(d,cap(e,vec3(0,-.012,.100),vec3(0,-.026,.108),.006,.009),.026);
 }
-// painted features on that head: the skin color at e
-vec3 facePaint(vec3 e,vec3 skin,vec3 iris,vec3 brow,vec3 lips){
-  vec3 c=skin;float x=abs(e.x),y=e.y;
-  if(e.z<.02)return c;
-  c=mix(c,skin*vec3(1.06,.80,.76),.55*exp(-dot(vec2(x-.058,y+.036),vec2(x-.058,y+.036))*1400.));
-  vec2 q=vec2(x-.043,y-.004);
-  float open=length(q/vec2(.0235,.0155))-1.;
-  if(open<0.){c=vec3(.95,.95,.97);
-    float ir=length(q-vec2(-.002,0));
-    if(ir<.0130)c=iris;if(ir<.0065)c=vec3(.05,.04,.08);
-    if(length(q-vec2(-.006,.006))<.0040)c=vec3(1.3);
-    if(q.y>.0085)c*=.55;}
-  // lash line, thicker toward the outside
-  float lash=abs(length((q-vec2(0,-.002))/vec2(.0255,.0185))-1.)*.02;
-  if(q.y>.001&&lash<.0042+.10*max(q.x,0.))c=vec3(.13,.07,.09);
-  if(abs(y-.040+abs(x-.040)*abs(x-.040)*6.)<.0052&&x>.018&&x<.070)c=brow;
-  float ly=y+.066-e.x*e.x*4.;
-  if(abs(ly)<.0085-x*.28&&x<.026)c=lips*(ly>0.?.82:1.);
-  return c;
+// a lock of hair or a ribbon: a curve from a to c, bending toward b, that ends in a point
+float tress(vec3 p,vec3 a,vec3 b,vec3 c,float r){
+  float d=9.;vec3 q=a;float r0=r*.75;
+  for(int i=1;i<=8;i++){float t=float(i)/8.;
+    vec3 n=mix(mix(a,b,t),mix(b,c,t),t);float r1=r*(.75+.9*t-1.62*t*t);
+    d=smin(d,cap(p,q,n,r0,max(r1,.002)),.004);q=n;r0=max(r1,.002);}
+  return d;
 }
 // a closed hand around a grip that runs along g
 float fist(vec3 p,vec3 ha,vec3 el,vec3 g){

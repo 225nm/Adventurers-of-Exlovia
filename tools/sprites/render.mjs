@@ -1,7 +1,7 @@
 // Renders the hero models to the sprite sheets the game loads (public/assets/heroes).
 //   node tools/sprites/render.mjs                     every sheet
 //   node tools/sprites/render.mjs warrior             one hero's sheets
-//   node tools/sprites/render.mjs warrior out.png 900 [pose]   one large picture to look at
+//   node tools/sprites/render.mjs warrior out.png 900 [pose] [head]   one large picture to look at
 // Needs Google Chrome (set CHROME to its path if it isn't found), which runs the shaders
 import fs from 'node:fs'
 import os from 'node:os'
@@ -226,7 +226,7 @@ const titlePicture = async (hero, file) => {
 }
 
 try {
-  const [only, out, height, pose = 'idle0'] = process.argv.slice(2)
+  const [only, out, height, pose = 'idle0', part] = process.argv.slice(2)
   if (out) {
     const h = +height || 900
     const w = Math.round((h * BATTLE_SHEET.w) / BATTLE_SHEET.h)
@@ -240,6 +240,8 @@ try {
         sheetH: h,
         ss: 2,
         line: h / 500,
+        // the head up close
+        ...(part === 'head' && { view: [0.06, 1.66, 0.72], line: h / 400 }),
       })
     )
     await save(out)
