@@ -37,9 +37,9 @@ const HERO_SLOTS = {
     [286, 154],
   ],
   3: [
-    [222, 112],
-    [270, 134],
-    [318, 158],
+    [236, 106],
+    [286, 132],
+    [248, 160],
   ],
 }
 // Stands a unit on its slot: feet on the ground line (flying enemies a little above it), nearer units

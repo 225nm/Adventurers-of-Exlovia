@@ -1,7 +1,6 @@
 import Phaser from 'phaser'
 import { Sfx } from './audio/sfx'
 import { Fx } from './fx'
-import { Heroes, SHOT_DELAY } from './art/heroes'
 
 // Attack and skill animations for the battle scene, drawn with glows, particles, lights and tweens
 // so no extra assets are needed. Every animation calls onImpact(target) once per target at the
@@ -67,7 +66,6 @@ export const BattleAnimations = {
 
     if (type === 'magic') {
       const element = elementOf(skill)
-      Heroes.act(attacker, 'cast')
       this.castCircle(scene, attacker, element)
       Sfx.cast()
       targets.forEach((target) => {
@@ -78,15 +76,9 @@ export const BattleAnimations = {
         }
       })
     } else if (attacker.ranged) {
-      const shoot = () => {
-        Sfx.arrow()
-        targets.forEach((target) => this.arrow(scene, attacker, target, impact))
-      }
-      // the bow is drawn before the arrow flies
-      if (Heroes.act(attacker, 'attack')) this.later(scene, SHOT_DELAY, shoot)
-      else shoot()
+      Sfx.arrow()
+      targets.forEach((target) => this.arrow(scene, attacker, target, impact))
     } else {
-      Heroes.act(attacker, 'attack')
       // skills slash in yellow so they stand out from basic attacks
       this.lunge(scene, attacker, targets, skill ? 0xf8ff38 : 0xffffff, impact)
     }
@@ -529,7 +521,6 @@ export const BattleAnimations = {
 
   // Target flashes white when hit. Never moves the unit, because the HP bar is drawn at its position
   flash: function (scene, target) {
-    Heroes.act(target, 'hit')
     Fx.hitFlash(scene, target)
   },
 

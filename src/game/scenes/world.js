@@ -9,7 +9,6 @@ import { enemiesIndex } from '../units/enemies/enemiesIndex.js'
 import { heroesIndex } from '../units/heroes/heroesIndex.js'
 import { seededRandom, DECORATION_KINDS } from '../art/world'
 import { paintGround } from '../art/ground'
-import { Heroes } from '../art/heroes'
 import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { HD } from '../hd'
@@ -112,7 +111,8 @@ export var WorldScene = new Phaser.Class({
       this.scene.launch('WorldMenuScene')
     })
 
-    // the party leader walks the map (see walk)
+    // the party leader walks the map: a small copy of their battle painting, facing right, flipped
+    // to walk left, waddling as it goes (see walk)
     let leader = this.registry.get('partyData')[0].type
     this.player = this.physics.add.sprite(
       50,
@@ -122,7 +122,7 @@ export var WorldScene = new Phaser.Class({
     // collide with the feet only, so the head can overlap trees above
     const { width, height } = this.player
     this.player.body.setSize(10, 6).setOffset((width - 10) / 2, height - 7)
-    this.facing = 'down'
+    this.walkTime = 0
 
     // Spawn radius where enemies will not spawn. In pixels.
     const spawnRadius = 120
@@ -546,7 +546,7 @@ export var WorldScene = new Phaser.Class({
     Music.stop()
     Sfx.encounter()
     this.player.body.setVelocity(0)
-    this.walk(false)
+    this.walk(0)
 
     const cam = this.cameras.main
     Fx.flash(this, 0xffffff, 0.9, 180)
@@ -697,7 +697,10 @@ export var WorldScene = new Phaser.Class({
     const velocity = this.player.body.velocity
     if (velocity.x || velocity.y) this.kickDust(delta)
 
-    this.walk(!!(velocity.x || velocity.y))
+    // face the way they walk, and waddle while moving
+    if (this.cursors.left.isDown) this.player.flipX = true
+    else if (this.cursors.right.isDown) this.player.flipX = false
+    this.walk(velocity.x || velocity.y ? delta : 0)
   },
   // Hides the tree tiles (they still block the way) and stands a tree sprite on each one, nudged,
   // sized and mirrored at random so a wood doesn't look like a grid. The tree paintings are made a
@@ -765,16 +768,22 @@ export var WorldScene = new Phaser.Class({
     }
   },
 
-  // The leader walks the way the arrow keys point, or stands facing the way they last went
-  walk: function (moving) {
-    const { left, right, up, down } = this.cursors
-    if (moving) {
-      if (left.isDown || right.isDown) this.facing = 'side'
-      else if (up.isDown) this.facing = 'up'
-      else if (down.isDown) this.facing = 'down'
-      // the pictures from the side face right
-      this.player.flipX = this.facing === 'side' && left.isDown
+  // The leader's walk: a little hop in each step. The sprite is pixel art, so it is lifted by whole
+  // sprite pixels instead of tilted or squashed, and the collision body stays on the ground. delta
+  // is the time since the last frame while walking, 0 to settle back to standing
+  walk: function (delta) {
+    const player = this.player
+    // one sprite pixel on the map, in layout units
+    const pixel = 2 / HD.ZOOM
+    let hop = 0
+    if (delta) {
+      this.walkTime += delta
+      hop = Math.round(Math.abs(Math.sin(this.walkTime / 75)) * 2) * pixel
+    } else {
+      this.walkTime = 0
     }
-    Heroes.walk(this.player, this.facing, moving)
+    if (this.playerFeet === undefined) this.playerFeet = player.body.offset.y
+    player.setOrigin(0.5, 0.5 + hop / player.height)
+    player.body.offset.y = this.playerFeet + hop
   },
 })

@@ -1,5 +1,8 @@
 import Phaser from 'phaser'
 import { hdTexture, HD } from '../../hd'
+import { warriorSprite } from './warrior'
+import { mageSprite } from './mage'
+import { rangerSprite } from './ranger'
 import {
   slimeSprite,
   batSprite,
@@ -12,15 +15,35 @@ import {
   dragonBlueSprite,
 } from './monsters'
 
-// screen pixels per sprite pixel in battle
-const BATTLE_PIXEL = 6
-// on the map
+// screen pixels per sprite pixel in battle, menus showing a battle sprite scale it from this
+export const BATTLE_PIXEL = 6
+// on the map: the leader and the monsters roaming it
 const MAP_PIXEL = 2
 
 // The pixel sprites, by the texture keys they are made as and how many screen pixels each sprite
 // pixel takes there. Whole numbers keep every pixel the same size on the 1920x1080 screen. Keys
 // made here replace the paintings of the same name (see paintings/index.js)
 const SPRITES = [
+  {
+    make: warriorSprite,
+    keys: {
+      'battler-warrior': BATTLE_PIXEL,
+      'map-warrior': MAP_PIXEL,
+      'title-knight': 10,
+    },
+  },
+  {
+    make: mageSprite,
+    keys: {
+      'battler-mage': BATTLE_PIXEL,
+      'map-mage': MAP_PIXEL,
+      'title-mage': 10,
+    },
+  },
+  {
+    make: rangerSprite,
+    keys: { 'battler-ranger': BATTLE_PIXEL, 'map-ranger': MAP_PIXEL },
+  },
   ...[
     ['slime', slimeSprite],
     ['bat', batSprite],
