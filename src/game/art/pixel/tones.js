@@ -20,17 +20,24 @@ export const RAMPS = {
   leather: '1c1210 3c2418 613c22 8a5a32 b07c48 d0a268 ecca94',
   wood: '241210 4a2616 74401e 9c5e2c c48440 e2aa60 f6d498',
   brass: '34200f 62401a 946524 c79036 e8bc56 f9e08a fff8d0',
-  slime: '06281e 0c4630 146942 1f8f54 45b868 86dc8a d4f8c0',
+  slime: '051014 0b2a2a 124a3a 23763f 55a845 a6d65c f2fbbe',
   fire: '6e1208 a82a0c d8501a f4822a fcb444 fee07c fffbe0',
   ice: '123a78 1e5ca8 3486d2 5cb2ee 94d6fa c8effe ffffff',
   violet: '180a24 2c1440 452262 633488 8650b0 b07cd4 dcb4f4',
   shadow: '0c0814 181024 271a3a 3a2854 523a72 725494 9c80bc',
-  goblin: '14200c 26400f 3e6218 5c8624 80aa36 a8cc58 d4ec94',
+  goblin: '090c14 17241f 2f4526 56692d 8b963e c4c468 f3ecae',
   ogre: '2c1410 4e2519 783c26 a05a38 c47e52 e0a678 f4ceA6',
   scarlet: '30080c 5c1210 922414 c4431c e4702c f6a24c fcd48c',
   azure: '0a1438 14265e 1e4090 2e62bc 4e8cdc 86b8f2 c8e4fe',
   cream: '3c2a1c 6a4c30 987650 c09e70 deC294 f0dcb4 fcf2da',
   crystal: '0c2a50 145088 1f82bc 40b2e0 7cd8f4 b8f0fc f4ffff',
+  tooth: '1c1a18 4a4630 827a4c b4ac70 dcd69c f4f0c8 fffff0',
+  gum: '0a0612 260a1e 4a1230 7c2444 b04a5a d88a84 f4c8b4',
+  drowned: '0b2a2a 123c34 1f5440 3c7048 6a9058 a0b478 d0d8a0',
+  rag: '0e0610 2c0c16 521420 7c2226 a63c30 cc6a4c eca884',
+  rust: '0c0a14 221d2a 43363c 6c5450 9a7f70 c9b8a4 f6f0e0',
+  bone: '1a1214 43322c 7a6248 ad9670 d6c49a f0e6c4 fffdf0',
+  ochre: '140810 38180f 6b3717 9f6127 cc9347 ecc67c fdf0c8',
 }
 Object.keys(RAMPS).forEach((name) => {
   RAMPS[name] = RAMPS[name].split(' ').map((color) => `#${color}`)
@@ -195,6 +202,23 @@ export class TonePainting {
           Math.abs(q.t - at) < width ? t + change : t,
         light + (amt * q.lit) / r
       )
+    })
+  }
+
+  // A muscle, bone or tooth: a strip that bulges toward the viewer, from near black at its edges to a
+  // highlight on its crest. Laid side by side they make sculpted anatomy. light scales the tones
+  muscle(ramp, joints, radii, { light = 1, shadow = 0.26, hard = 1.5 } = {}) {
+    const line = curve(points(joints))
+    this.lay(ramp, shadow, line, Math.max(...radii), (x, y) => {
+      const q = nearest(line, x, y)
+      const s = q.t * (radii.length - 1)
+      const i = Math.min(Math.floor(s), radii.length - 2)
+      const r = radii[i] + (radii[i + 1] - radii[i]) * (s - i)
+      if (q.d > r) return null
+      const front = Math.sqrt(1 - (q.d / r) ** 2)
+      const crest = 0.78 + 0.22 * Math.sin(Math.PI * q.t)
+      const lit = clamp((0.6 * q.lit) / r + 0.74 * front)
+      return 0.06 + 0.9 * light * crest * lit ** hard
     })
   }
 

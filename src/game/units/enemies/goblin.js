@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { Enemy } from '../../units'
-// Goblin: spear fighter with sturdy armor
+// Goblin: hunched stalker with a notched blade
 export let goblin = new Phaser.Class({
   Extends: Enemy,
   initialize: function goblin(scene, x, y) {
@@ -27,5 +27,5 @@ goblin.stats = {
     { item: 'Iron Sword', chance: 0.06 },
     { item: 'Hunting Bow', chance: 0.06 },
   ],
-  skills: [{ name: 'Spear Thrust', power: 1.7, type: 'physical' }],
+  skills: [{ name: 'Rusty Slash', power: 1.7, type: 'physical' }],
 }
