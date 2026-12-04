@@ -244,6 +244,10 @@ export var WorldScene = new Phaser.Class({
       enemy.enemyType = enemyType
       enemy.setScale(sprite.worldScale || 1)
       enemy.flipX = !!sprite.flipX
+      // touched at the body near the ground, not at the wings or weapons around it
+      enemy.body
+        .setSize(enemy.width * 0.7, enemy.height * 0.6)
+        .setOffset(enemy.width * 0.15, enemy.height * 0.4)
 
       enemy.setCollideWorldBounds(true)
       enemy.setBounce(1)

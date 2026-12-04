@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { Music } from '../audio/music'
 import { Sfx } from '../audio/sfx'
 import { Fx } from '../fx'
-import { HERO_PIXEL } from '../art/pixel'
+import { BATTLE_PIXEL } from '../art/pixel'
 
 // Shown when every hero has fallen. Returns to the title screen, where Continue loads the last save
 export let GameOverScene = new Phaser.Class({
@@ -84,7 +84,7 @@ export let GameOverScene = new Phaser.Class({
         .setAngle(i % 2 ? 90 : -90)
         // the weapon points up, not into the ground
         .setFlipX(i % 2 === 1)
-        .setScale(2 / HERO_PIXEL)
+        .setScale(2 / BATTLE_PIXEL)
       if (Fx.enabled(this)) body.preFX.addColorMatrix().grayscale(0.6)
       body.setAlpha(0.95)
     })

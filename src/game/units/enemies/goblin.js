@@ -13,6 +13,7 @@ goblin.sprite = {
   world: 'goblin-mini',
   scale: 1,
   worldScale: 1,
+  shadow: 30,
 }
 goblin.stats = {
   name: 'Goblin',

@@ -186,7 +186,8 @@ export var Unit = new Phaser.Class({
 })
 
 // Base enemy class, built from an enemy file's sprite and stats data
-// sprite: { texture, frame, scale, flipX, hover }, hover for flying enemies
+// sprite: { texture, frame, scale, flipX, hover, shadow }, hover for flying enemies, shadow is the
+// width of the ground shadow when the feet are narrower than the sprite
 // stats: { name, hp, damage, magic, speed, defense, magicDefense, xp, loot, skills }
 // Stats are the floor 1 values, the battle scene scales them for deeper floors
 export var Enemy = new Phaser.Class({
@@ -207,6 +208,7 @@ export var Enemy = new Phaser.Class({
     this.setScale(sprite.scale || 1)
     this.flipX = !!sprite.flipX
     this.hovering = !!sprite.hover
+    this.shadowWidth = sprite.shadow
     this.magic = stats.magic || 0
     this.speed = stats.speed || 10
     this.defense = stats.defense || 0

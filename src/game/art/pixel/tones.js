@@ -20,6 +20,16 @@ export const RAMPS = {
   leather: '1c1210 3c2418 613c22 8a5a32 b07c48 d0a268 ecca94',
   wood: '241210 4a2616 74401e 9c5e2c c48440 e2aa60 f6d498',
   brass: '34200f 62401a 946524 c79036 e8bc56 f9e08a fff8d0',
+  slime: '06281e 0c4630 146942 1f8f54 45b868 86dc8a d4f8c0',
+  fire: '6e1208 a82a0c d8501a f4822a fcb444 fee07c fffbe0',
+  ice: '123a78 1e5ca8 3486d2 5cb2ee 94d6fa c8effe ffffff',
+  violet: '180a24 2c1440 452262 633488 8650b0 b07cd4 dcb4f4',
+  shadow: '0c0814 181024 271a3a 3a2854 523a72 725494 9c80bc',
+  goblin: '14200c 26400f 3e6218 5c8624 80aa36 a8cc58 d4ec94',
+  ogre: '2c1410 4e2519 783c26 a05a38 c47e52 e0a678 f4ceA6',
+  scarlet: '30080c 5c1210 922414 c4431c e4702c f6a24c fcd48c',
+  azure: '0a1438 14265e 1e4090 2e62bc 4e8cdc 86b8f2 c8e4fe',
+  cream: '3c2a1c 6a4c30 987650 c09e70 deC294 f0dcb4 fcf2da',
   crystal: '0c2a50 145088 1f82bc 40b2e0 7cd8f4 b8f0fc f4ffff',
 }
 Object.keys(RAMPS).forEach((name) => {
@@ -73,23 +83,28 @@ const inside = (pts, x, y) => {
 // The nearest point on a line: its distance d, how far along the line it is (t), and how much the
 // side facing away from it is lit, times d
 const nearest = (line, x, y) => {
-  let best = { d: Infinity }
+  let best = Infinity
+  let t = 0
+  let lit = 0
+  // plain numbers only, this runs for every pixel of every part
   for (let i = 0; i < line.length - 1; i++) {
-    const [ax, ay] = line[i]
-    const dx = line[i + 1][0] - ax
-    const dy = line[i + 1][1] - ay
-    const along = clamp(
-      ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-6)
-    )
-    const px = x - ax - dx * along
-    const py = y - ay - dy * along
-    const d = Math.hypot(px, py)
-    if (d < best.d) {
-      const lit = px * LIGHT[0] + py * LIGHT[1]
-      best = { d, t: (i + along) / (line.length - 1), lit }
+    const a = line[i]
+    const b = line[i + 1]
+    const dx = b[0] - a[0]
+    const dy = b[1] - a[1]
+    let along =
+      ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1e-6)
+    along = along < 0 ? 0 : along > 1 ? 1 : along
+    const px = x - a[0] - dx * along
+    const py = y - a[1] - dy * along
+    const d = px * px + py * py
+    if (d < best) {
+      best = d
+      t = i + along
+      lit = px * LIGHT[0] + py * LIGHT[1]
     }
   }
-  return best
+  return { d: Math.sqrt(best), t: t / (line.length - 1), lit }
 }
 
 export class TonePainting {
@@ -99,28 +114,35 @@ export class TonePainting {
     this.h = h
     this.dy = dy
     this.px = new Array(w * h).fill(null)
+    // glowing creatures have no dark outline
+    this.glowing = false
   }
 
   // Lays a part over what is there, shadowing it along the part's edge. tone(x, y) gives the part's
   // tone, or null outside it. The part lies within reach of the line
   lay(ramp, shadow, line, reach, tone) {
-    const { w, h } = this
+    const { w, h, px, dy } = this
     const xs = line.map(([x]) => x)
-    const ys = line.map(([, y]) => y)
-    const [left, right] = [Math.min(...xs) - reach, Math.max(...xs) + reach]
-    const [top, bottom] = [Math.min(...ys) - reach, Math.max(...ys) + reach]
-    const part = this.px.map((_, i) => {
-      const x = (i % w) + 0.5
-      const y = Math.floor(i / w) + 0.5 - this.dy
-      if (x < left || x > right || y < top || y > bottom) return null
-      return tone(x, y)
+    const ys = line.map(([, y]) => y + dy)
+    const part = new Map()
+    // runs over the pixels around the part, with some margin for its shadow
+    const around = (visit) => {
+      const right = Math.min(w - 1, Math.ceil(Math.max(...xs) + reach) + 2)
+      const bottom = Math.min(h - 1, Math.ceil(Math.max(...ys) + reach) + 2)
+      const left = Math.max(0, Math.floor(Math.min(...xs) - reach) - 2)
+      const top = Math.max(0, Math.floor(Math.min(...ys) - reach) - 2)
+      for (let y = top; y <= bottom; y++) {
+        for (let x = left; x <= right; x++) visit(x, y, y * w + x)
+      }
+    }
+    around((x, y, i) => {
+      const t = tone(x + 0.5, y + 0.5 - dy)
+      if (t !== null) part.set(i, t)
     })
-    const covers = (x, y) =>
-      x >= 0 && y >= 0 && x < w && y < h && part[y * w + x] !== null
-    this.px.forEach((under, i) => {
-      if (!under || part[i] !== null) return
-      const x = i % w
-      const y = Math.floor(i / w)
+    const covers = (x, y) => x >= 0 && x < w && part.has(y * w + x)
+    around((x, y, i) => {
+      const under = px[i]
+      if (!under || part.has(i)) return
       if (covers(x, y - 1) || covers(x - 1, y)) under.t -= shadow * 1.5
       else if (covers(x + 1, y) || covers(x, y + 1)) under.t -= shadow * 0.8
       else if (covers(x, y - 2) || covers(x - 1, y - 1)) {
@@ -128,7 +150,7 @@ export class TonePainting {
       }
     })
     part.forEach((t, i) => {
-      if (t !== null) this.px[i] = { ramp, t }
+      px[i] = { ramp, t }
     })
   }
 
@@ -136,6 +158,7 @@ export class TonePainting {
   // folds are [tone change, width, points]. smooth: false keeps its corners
   form(ramp, text, options = {}) {
     const { light = 0.6, round = 3, amt = 0.3, smooth = true } = options
+    const { shadow = 0.22 } = options
     const pts = points(text)
     const shape = smooth ? curve([...pts, pts[0]], 6) : pts
     const edge = [...shape, shape[0]]
@@ -144,7 +167,7 @@ export class TonePainting {
       width,
       line: curve(points(line)),
     }))
-    this.lay(ramp, 0.22, shape, 0, (x, y) => {
+    this.lay(ramp, shadow, shape, 0, (x, y) => {
       if (!inside(shape, x, y)) return null
       const e = nearest(edge, x, y)
       let t = light - (amt * clamp(1 - e.d / round) * e.lit) / (e.d || 1)
@@ -247,6 +270,7 @@ export class TonePainting {
       const lit = gone(x - 1, y) || gone(x, y - 1)
       let t = p.t
       if (p.trim) t = shaded ? Math.max(0.36, t - 0.15) : t
+      else if (this.glowing) t = shaded || lit ? Math.min(t, 0.4) : t
       else if (shaded) t = Math.min(t - 0.35, 0.12)
       else if (lit) t = Math.min(t - 0.25, 0.3)
       const last = p.ramp.length - 1
