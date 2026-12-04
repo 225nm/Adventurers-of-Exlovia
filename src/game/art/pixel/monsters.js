@@ -12,111 +12,62 @@ const mirror = (text, middle) =>
     })
     .join(' ')
 
-// A slime: a wave of ooze about to break, with what is left of an earlier meal sunk inside it
+// A slime: a wave of jelly with a swept back crest, sharp eyes and the crystal core that keeps it alive
 export const slimeSprite = () => {
-  const p = new TonePainting(90, 64, 4)
-  const { slime, drowned, gum, tooth } = RAMPS
-  const flow = (l, r, light = 0.85, shadow = 0.12) =>
-    p.muscle(slime, l, r, { light, shadow })
-  // the pool it drags itself out of, with a feeler creeping ahead
-  flow('3,57 18,54 44,55 70,55 86,57', [1, 4, 5, 3.4, 1], 0.6)
-  flow('66,55 74,53 80,55 87,57', [3, 2.4, 2, 0.8], 0.9)
-  flow('2,57 10,55 20,55', [0.8, 2, 2], 0.8)
-  // the body, a wave about to break
+  const p = new TonePainting(80, 64, 4)
+  const { slime } = RAMPS
+  // a wave of jelly rearing up, its crest swept back into points
   p.form(
     slime,
-    '7,56 10,46 17,39 20,29 26,18 36,9 48,5 60,8 68,16 70,26 66,38 68,48 74,56 40,58',
+    '4,55 5,50 1,43 10,46 16,43 18,35 22,29 10,28 22,23 29,19 19,12 31,12 37,10 33,1 45,7 55,16 61,27 64,40 69,45 77,42 74,50 76,55 56,57 24,57',
     {
-      light: 0.44,
-      round: 13,
-      amt: 0.34,
+      smooth: false,
+      light: 0.5,
+      round: 12,
+      amt: 0.36,
       folds: [
-        [-0.14, 4, '30,22 24,34 26,50'],
-        [0.3, 3, '34,12 24,24 19,38'],
-        [0.2, 3, '17,42 13,48 11,54'],
-        [-0.14, 3, '44,44 40,50 42,56'],
-        [-0.16, 4, '56,44 54,50 58,56'],
-        [0.24, 2.4, '48,46 47,50 49,55'],
-        [0.2, 2.4, '64,42 63,48 67,54'],
+        [0.26, 5, '62,44 56,51 42,54'],
+        [0.3, 2.6, '21,44 24,34 31,25'],
+        [0.24, 2, '38,5 46,12 52,20'],
+        [-0.2, 2, '24,13 34,16 40,24'],
+        [-0.2, 2, '16,27 26,26 32,30'],
+        [0.18, 2, '28,14 36,16 43,22'],
+        [-0.16, 2.4, '22,46 19,51 20,55'],
       ],
     }
   )
-  // what is left of an earlier meal
-  p.form(
-    drowned,
-    '24,37 26,32 31,30 36,32 38,37 37,41 35,43 34,47 29,47 28,43 24,42',
-    { light: 0.5, round: 5, amt: 0.4, shadow: 0.1 }
-  )
-  p.form([slime[0]], '29,37 32,36 33,39 31,41 29,40', { shadow: 0 })
-  p.form([slime[0]], '35,36 37,36 37,39 35,40', { shadow: 0 })
-  p.dot(drowned, 0.05, '34,42 34,41 30,45 32,45 32,46')
-  p.limb(drowned, '20,50 30,52', [1, 1], { light: 0.5 })
-  p.limb(drowned, '36,50 33,54', [0.9, 0.9], { light: 0.4 })
-  // the maw, dripping
-  p.form([gum[0]], '43,26 50,22 63,22 70,26 69,34 64,40 54,42 46,38 42,32', {})
-  p.form(gum, '48,34 56,32 64,34 63,38 55,40 49,38', {
-    light: 0.3,
+  // the core that keeps it alive
+  p.form(RAMPS.crystal, '31,38 36,43 34,50 29,52 25,46 27,40', {
+    smooth: false,
+    light: 0.44,
     round: 3,
-    amt: 0.3,
-    shadow: 0,
+    amt: 0.4,
+    shadow: 0.14,
   })
-  ;[
-    [47, 39, 35, 1.3],
-    [51, 41, 38, 0.9],
-    [57, 42, 35, 1.5],
-    [62, 41, 38, 0.9],
-    [66, 38, 33, 1.3],
-  ].forEach(([x, y, to, r]) =>
-    p.muscle(tooth, `${x},${y} ${x + 0.6},${to}`, [r, 0.4], {
-      light: 0.85,
-      hard: 0.8,
-    })
-  )
-  flow('41,30 44,39 54,44 65,42 71,34', [1.6, 2.6, 2.6, 2.4, 1.4], 0.95)
-  // heavy brow folding over it
-  flow('36,22 44,17 56,16 66,20 72,27', [3, 6, 6.6, 5, 2], 0.8)
-  ;[
-    [46, 23, 29, 1],
-    [50, 22, 32, 1.5],
-    [55, 22, 26, 0.9],
-    [60, 23, 27, 1],
-    [65, 24, 32, 1.4],
-  ].forEach(([x, y, to, r]) =>
-    p.muscle(tooth, `${x},${y} ${x + 0.6},${to}`, [r, 0.4], {
-      light: 0.85,
-      hard: 0.8,
-    })
-  )
-  // drips from the lip
-  ;[
-    ['42,24 42,29 43,34', 1.6],
-    ['69,26 70,31 70,37', 1.3],
-    ['58,21 58,24', 1.6],
-    ['20,38 19,43 20,46', 1.8],
-    ['38,43 38,49', 1.5],
-    ['60,43 60,49', 1.6],
-    ['51,43 52,46', 1.3],
-  ].forEach(([l, r]) => flow(l, [r * 0.7, r * 0.7, r], 1.05))
-  // sunken eyes, pinched by wrinkles
-  p.form([slime[0]], '46,12 54,14 56,18 50,17', { smooth: false, shadow: 0 })
-  p.form([slime[0]], '60,18 62,14 68,14 67,18', { smooth: false, shadow: 0 })
-  flow('42,12 49,11 57,16', [1, 2, 1], 1)
-  flow('59,16 64,12 69,14', [1, 1.6, 0.8], 1)
-  p.tone(-0.3, 0.9, '56,12 57,9')
-  p.tone(-0.3, 0.9, '59,12 60,9')
-  p.color('#f4ffb0', '51,15 52,15 53,16 54,17 62,16 63,16 61,17')
-  p.color('#d8401c', '53,16 62,17')
-  // wet light
+  p.line(RAMPS.crystal, 0.8, '30,40 28,46 30,50')
+  // blade-sharp eyes
+  p.form([slime[0]], '38,29 45,32 49,36 47,39 42,38 39,34', {
+    smooth: false,
+    shadow: 0.1,
+  })
+  p.form([slime[0]], '62,30 57,32 53,36 54,39 58,38 61,34', {
+    smooth: false,
+    shadow: 0.1,
+  })
+  p.color('#fff4b0', '41,33 42,33 42,34 43,34 44,35 59,33 58,33 58,34 57,35')
+  p.color('#f4b428', '43,35 44,36 45,36 45,37 43,36 44,37 57,36 56,36 56,37')
+  // wet shine, bubbles
   p.color(
-    '#f2fbbe',
-    '28,17 29,16 30,15 31,14 27,19 26,20 33,12 18,38 18,39 46,8 47,8 48,8 49,8 14,46 74,53 75,53'
+    '#f4fff0',
+    '23,33 22,34 22,35 21,36 24,32 25,31 21,37 40,7 41,8 42,9 43,10'
   )
-  p.color('#a6d65c', '45,8 50,8 51,9 32,13 25,22 24,23')
-  // bubbles under the skin
-  ;['23,28', '28,26', '15,51'].forEach((c) =>
-    flow(`${c} ${c}.1`, [1.7, 1.7], 1)
+  ;['20,48', '39,48', '50,46', '47,50'].forEach((c, i) =>
+    p.limb(slime, `${c} ${c}.1`, [i % 2 ? 1.5 : 2, i % 2 ? 1.5 : 2], {
+      light: 0.62,
+      amt: 0.3,
+    })
   )
-  return p.sprite(44)
+  return p.sprite(39)
 }
 
 // A bat with spread wings: long fingers through a thin membrane, a furry body and big ears
@@ -257,139 +208,190 @@ const wisp = (ramp, dark) => {
 export const wispFireSprite = () => wisp(RAMPS.fire, '#5a1008')
 export const wispIceSprite = () => wisp(RAMPS.ice, '#10285c')
 
-// A goblin: a hunched, sinewy stalker with bone spines, hooked claws and a notched blade
+// A goblin: a hooded bandit with a scarf over its face and a dagger in each hand
 export const goblinSprite = () => {
-  const p = new TonePainting(104, 84, 8)
-  const { goblin, ochre, bone, rust, rag } = RAMPS
-  const claw = (l, w = 1.5, light = 1) =>
-    p.muscle(bone, l, [w, w * 0.8, 0.4], { light, hard: 1 })
-  // far arm reaching out with hooked claws
-  p.muscle(goblin, '58,32 66,38 70,45', [4.6, 4.4, 3], { light: 0.62 })
-  p.muscle(goblin, '69,45 75,47 82,44', [3, 3.4, 2.4], { light: 0.75 })
-  p.muscle(goblin, '81,44 84,43 86,43', [3, 2.8, 2], { light: 0.75 })
-  ;['85,41 88,38 92,38', '86,43 91,42 95,44', '85,45 89,47 91,50'].forEach(
-    (l) => p.muscle(goblin, l, [1.9, 1.8, 1.2], { light: 0.85 })
-  )
-  ;['91,37 95,38 97,42', '94,43 97,46 97,50', '90,49 92,52 90,55'].forEach(
-    (l) => claw(l, 1.6, 0.95)
-  )
-  // far leg
-  p.muscle(goblin, '48,48 58,50 62,55', [5.5, 5, 3], { light: 0.6 })
-  p.muscle(goblin, '62,54 58,60 56,66', [3, 2.6, 1.8], { light: 0.6 })
-  p.muscle(goblin, '55,66 60,68 65,70', [2.2, 2, 1.6], { light: 0.65 })
-  ;['64,69 67,70 69,72', '61,70 63,71 64,73'].forEach((l) => claw(l, 1.2, 0.85))
-  // hips and belly
-  p.muscle(goblin, '46,40 40,46 36,50', [8, 8, 6], { light: 0.75 })
-  p.form([goblin[0]], '50,28 62,28 60,40 50,42', { smooth: false, shadow: 0 })
-  // ribs and back
-  p.muscle(ochre, '58,34 54,42 46,49', [6, 6, 4], { light: 0.75 })
-  ;['60,36 56,39 50,38', '58,40 54,43 48,42', '55,44 51,47 45,46'].forEach(
-    (l) => p.muscle(ochre, l, [1.6, 2.2, 1.4], { light: 0.95 })
-  )
-  p.muscle(goblin, '58,26 48,25 40,32 35,42', [7, 8, 7, 5], { light: 0.85 })
-  ;['52,26 46,31 46,38', '46,28 41,34 41,42', '40,33 37,39 37,46'].forEach(
-    (l) => p.muscle(goblin, l, [2.4, 3.2, 1.6], { light: 0.95 })
-  )
-  // spines down the back
-  ;[
-    '54,20 50,14 46,11',
-    '48,20 43,15 38,14',
-    '42,24 36,20 31,20',
-    '37,30 31,27 26,29',
-    '34,37 28,36 24,39',
-    '32,43 27,44 24,47',
-  ].forEach((l) => p.muscle(bone, l, [2, 1.4, 0.4], { light: 0.85, hard: 1 }))
-  // near leg
-  p.muscle(goblin, '38,48 46,51 50,57', [6.6, 6, 3.4], { light: 0.95 })
-  p.muscle(goblin, '38,52 44,56 49,58', [2.6, 3, 1.8], { light: 1 })
-  p.muscle(goblin, '50,57 44,61 38,65', [3.4, 3.2, 1.9], { light: 0.95 })
-  p.muscle(goblin, '37,65 42,69 49,71', [2.5, 2.4, 1.9], { light: 1 })
-  ;['48,70 52,70 54,73', '45,71 48,72 49,74', '37,66 34,67 33,70'].forEach(
-    (l) => claw(l, 1.4)
-  )
-  // rags
+  const p = new TonePainting(104, 84, 10)
+  const { goblin, hood, leather, brown, red, steel, brass } = RAMPS
+  const foot = (x, light) => {
+    p.form(
+      brown,
+      `${x},64 ${x + 5},64 ${x + 8},67 ${x + 12},69 ${x + 12},71 ${x - 1},71 ${x - 1},67`,
+      { smooth: false, light, round: 2, amt: 0.24 }
+    )
+    p.tone(-0.22, 0.9, `${x + 5},66 ${x + 6},70`)
+  }
+  const dagger = (blade, shine, guard, light) => {
+    p.form(steel, blade, { smooth: false, light, round: 1, amt: 0.1 })
+    p.tone(0.4, 1.2, shine)
+    p.limb(brass, guard, [1.3, 1.3], { light: 0.6 })
+  }
+  // scarf tails
   p.form(
-    rag,
-    '34,44 46,47 54,46 55,53 51,51 50,59 46,53 43,61 40,54 36,60 35,53 30,56 32,48',
+    red,
+    '40,32 32,29 25,30 17,27 8,29 13,32 10,36 19,35 26,37 34,36 41,37',
     {
       smooth: false,
       light: 0.42,
-      round: 3,
+      round: 2,
+      amt: 0.2,
       folds: [
-        [-0.25, 1.4, '40,48 42,58'],
-        [0.2, 1.4, '37,47 37,57'],
-        [0.2, 1.3, '47,49 49,57'],
+        [0.2, 1.3, '37,32 26,33 14,31'],
+        [-0.18, 1.2, '38,35 27,35 16,34'],
       ],
     }
   )
-  p.line(bone, 0.5, '33,44 40,46 46,47 54,46')
-  // near arm, with a notched blade held low behind
-  p.form(
-    rust,
-    '25,52 20,50 12,52 5,58 1,67 7,63 8,66 12,61 15,63 17,59 23,58',
-    { smooth: false, light: 0.5, round: 2.4, amt: 0.34 }
+  // far arm, dagger thrust ahead
+  dagger(
+    '66,38 76,33 88,32 79,39 68,42',
+    '68,39 77,35 85,33',
+    '65,36 68,43',
+    0.52
   )
-  p.line(rust, 0.92, '20,51 13,53 7,58 3,64')
-  p.limb(RAMPS.wood, '30,52 22,55', [1.6, 1.6], { light: 0.4 })
-  p.muscle(goblin, '48,28 41,33 36,40', [5.6, 5, 3], { light: 1 })
-  p.muscle(goblin, '46,31 41,36 37,41', [2, 2.4, 1.4], { light: 0.85 })
-  p.muscle(goblin, '36,39 33,46 30,51', [3.4, 3.4, 2], { light: 1 })
-  p.muscle(goblin, '29,50 28,54 26,56', [2.4, 2.2, 1.4], { light: 1 })
-  ;['31,52 29,55 26,54', '29,50 26,52 25,54'].forEach((l) =>
-    p.muscle(goblin, l, [1.4, 1.3, 1], { light: 1.05 })
-  )
-  // neck and shoulder
-  p.muscle(goblin, '50,24 58,25 64,26', [6, 5.4, 4.4], { light: 0.8 })
-  // head: far ear, open jaws, skull
-  p.form(goblin, '64,14 57,7 48,0 55,2 66,6 70,12', {
+  p.limb(goblin, '50,33 57,39 63,40', [3, 2.8, 2.3], { light: 0.38 })
+  p.limb(leather, '57,39 62,40', [3, 2.6], { light: 0.4 })
+  p.limb(goblin, '64,40 65,39', [2.5, 2.3], { light: 0.48 })
+  // legs, braced to spring
+  p.limb(brown, '45,47 56,51', [4.8, 3.8], { light: 0.34 })
+  p.limb(leather, '56,51 58,57 55,64', [3.6, 3.2, 2.6], {
+    light: 0.36,
+    bands: [
+      [0.55, 0.04, -0.2],
+      [0.75, 0.04, -0.2],
+    ],
+  })
+  foot(52, 0.4)
+  p.limb(brown, '39,47 29,53', [5.2, 4], { light: 0.44 })
+  p.limb(leather, '29,53 26,59 22,64', [3.8, 3.4, 2.7], {
+    light: 0.48,
+    bands: [
+      [0.4, 0.04, -0.2],
+      [0.6, 0.04, -0.2],
+      [0.8, 0.04, -0.2],
+    ],
+  })
+  foot(19, 0.5)
+  // sash
+  p.form(red, '36,44 50,43 52,48 50,55 46,50 42,58 39,51 33,54 33,48', {
     smooth: false,
-    light: 0.2,
+    light: 0.44,
+    round: 2,
+    amt: 0.2,
+    folds: [
+      [-0.2, 1.3, '40,46 39,52'],
+      [0.2, 1.3, '43,46 43,55'],
+      [-0.18, 1.2, '47,45 48,51'],
+    ],
+  })
+  // jerkin
+  p.form(goblin, '40,29 52,30 53,36 48,40 42,36', { light: 0.46, round: 3 })
+  p.form(leather, '35,32 41,29 46,36 52,33 53,38 51,44 36,45 34,38', {
+    smooth: false,
+    light: 0.48,
+    round: 4,
+    amt: 0.26,
+    folds: [
+      [-0.22, 1.1, '46,36 46,44'],
+      [0.2, 1.8, '39,34 39,42'],
+    ],
+  })
+  p.line(brass, 0.55, '41,30 46,36 52,34')
+  p.form(brown, '35,42 52,41 52,45 35,46', {
+    smooth: false,
+    light: 0.4,
     round: 2,
   })
-  p.form([goblin[0]], '62,24 74,22 84,23 83,28 76,32 66,32', { smooth: false })
-  p.form(rag, '66,28 73,28 78,28 75,30 68,30', {
+  p.form(brass, '45,41 49,41 49,46 45,46', {
     smooth: false,
-    light: 0.35,
-    shadow: 0,
+    light: 0.6,
+    round: 2,
   })
-  p.muscle(goblin, '60,26 64,32 72,34 80,30', [4, 3.4, 2.8, 1.8], {
-    light: 0.85,
-  })
-  p.muscle(goblin, '70,35 75,34 79,32', [1.4, 1.6, 1], { light: 0.9 })
-  ;['79,31 81,25', '75,31 75,29', '72,32 71,28', '68,31 68,30'].forEach(
-    (l, i) =>
-      p.muscle(bone, l, [i ? 1.1 : 1.6, 0.4], { light: i ? 0.8 : 1, hard: 0.8 })
+  // near arm, the other dagger held back
+  dagger(
+    '26,46 17,49 5,57 17,56 28,50',
+    '24,47 17,51 9,55',
+    '25,44 29,51',
+    0.56
   )
-  p.muscle(goblin, '58,22 64,15 72,15 78,19', [6, 6.4, 5, 3.4], { light: 0.75 })
-  p.muscle(goblin, '67,23 75,21 85,21', [3, 2.8, 1.8], { light: 0.9 })
-  ;['84,22 85,25', '78,23 77,28', '74,23 74,25', '71,24 70,26'].forEach(
-    (l, i) =>
-      p.muscle(bone, l, [i === 1 ? 1.5 : 1, 0.4], { light: 0.9, hard: 0.8 })
-  )
-  // cheek, sunken eye, brow and hooked nose
-  p.muscle(goblin, '62,19 65,23 64,29', [2.4, 2.6, 1.6], { light: 0.95 })
-  p.form([goblin[0]], '69,16 78,17 78,20 71,20', { smooth: false, shadow: 0 })
-  p.muscle(goblin, '63,12 70,13 78,18', [1.8, 2.4, 1.6], { light: 1.05 })
-  p.muscle(goblin, '78,17 83,17 86,21', [1.8, 2, 1.2], { light: 1.1 })
-  p.tone(-0.4, 1, '61,11 65,10 69,10')
-  p.tone(-0.35, 0.9, '78,21 81,20')
-  p.dot(goblin, 0.02, '84,21')
-  p.color('#ff5a1e', '74,18 75,18 76,19')
-  p.color('#ffe07a', '75,18')
-  // near ear, torn
-  p.form(goblin, '64,20 55,12 46,8 36,1 40,8 38,9 45,14 44,16 52,20 60,25', {
-    smooth: false,
+  p.limb(goblin, '37,34 30,39', [3.6, 3.2], { light: 0.56 })
+  p.limb(leather, '30,39 30,45', [3.3, 2.8], {
     light: 0.5,
-    round: 3,
-    amt: 0.4,
+    bands: [[0.5, 0.12, -0.2]],
   })
-  p.form(rag, '61,20 54,15 45,10 49,15 56,20', {
+  p.limb(goblin, '30,47 28,48', [2.8, 2.5], { light: 0.56 })
+  p.dot(goblin, 0.25, '28,48 29,50')
+  // shoulder guard
+  p.form(steel, '31,35 33,31 38,30 42,33 41,38 36,39 32,38', {
+    light: 0.5,
+    round: 4,
+    amt: 0.28,
+    folds: [[0.28, 1.6, '34,34 37,32']],
+  })
+  p.line(brass, 0.6, '32,37 37,38 41,36')
+  // the hood's collar
+  p.form(hood, '34,31 44,28 54,31 57,35 52,40 44,41 36,37', {
+    light: 0.42,
+    round: 3,
+    amt: 0.26,
+  })
+  // shadowed face
+  p.form(goblin, '45,15 56,14 61,18 62,23 60,29 54,32 47,30', {
+    light: 0.6,
+    round: 4,
+    amt: 0.2,
+  })
+  p.tone(-0.34, 3, '46,16 54,16 62,18')
+  p.tone(-0.2, 2.6, '46,18 47,26')
+  // scarf pulled up over the nose
+  p.form(red, '45,26 51,25 58,25 63,24 65,27 62,31 59,34 52,36 45,34 42,30', {
+    light: 0.5,
+    round: 4,
+    amt: 0.28,
+    folds: [
+      [-0.2, 1, '46,30 54,31 62,28'],
+      [0.2, 1.2, '47,27 55,27 62,26'],
+      [-0.18, 1, '48,34 55,34 60,31'],
+    ],
+  })
+  // hood, its point falling back
+  p.form(
+    hood,
+    '64,21 62,13 56,8 48,6 41,8 35,12 29,12 19,9 24,16 32,21 34,27 39,32 45,33 47,28 46,22 49,18 56,18',
+    {
+      light: 0.5,
+      round: 5,
+      amt: 0.32,
+      folds: [
+        [0.2, 2, '55,9 47,8 39,12'],
+        [-0.22, 1.5, '45,15 40,21 41,30'],
+        [-0.16, 1.3, '39,13 33,15 26,12'],
+        [0.16, 1.3, '43,18 42,27'],
+      ],
+    }
+  )
+  p.tone(0.22, 1.1, '63,20 56,17 49,17 46,21 46,28')
+  // blade-sharp eyes in the hood's shadow
+  p.color(
+    '#14101c',
+    '47,19 48,19 49,19 50,20 51,20 52,20 53,21 54,21 55,21 56,22'
+  )
+  p.color('#14101c', '48,20 49,20 53,20 54,20 59,21 60,21 61,20')
+  p.color('#fff4b0', '49,21 50,21 50,22 51,21')
+  p.color('#f4b428', '52,21 51,22 52,22 52,23 54,22 54,23 60,22')
+  p.color('#2a1408', '53,22 53,23')
+  // ear swept back through it, with a ring
+  p.form(goblin, '45,21 37,17 28,16 16,18 24,22 32,26 39,28 44,27', {
     smooth: false,
-    light: 0.24,
+    light: 0.6,
+    round: 3,
+    amt: 0.28,
+  })
+  p.form(goblin, '42,22 36,20 27,19 33,23 39,25', {
+    smooth: false,
+    light: 0.3,
     round: 2,
     shadow: 0,
   })
-  return p.sprite(48)
+  return p.sprite(40)
 }
 
 // A dark mage: a floating ragged robe, two eyes burning in the shadow of the hood, and a violet orb
