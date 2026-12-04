@@ -38,6 +38,7 @@ export let Warrior = new Phaser.Class({
     )
     //this.skills = [...warriorSkills]
     this.checkSkills()
+    this.weaponKind = 'blade'
     this.flipX = true
     this.magic = Warrior.baseStats.magic
     this.speed = Warrior.baseStats.speed
@@ -68,5 +69,5 @@ Warrior.baseStats = {
   magic: 2,
   speed: 8,
   skills: warriorSkills.filter((s) => s.levelReq <= 1),
-  equipment: { weapon: null, armor: null },
+  equipment: { weapon: null, armor: null, accessory: null },
 }

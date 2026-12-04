@@ -15,6 +15,9 @@ import { GameText } from '../text.js'
 import { HD } from '../hd.js'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
+import { STATUSES, KINDS, attackKinds, itemAction } from '../combat'
+import { Icons } from '../icons'
+import { itemIndex } from '../items/itemIndex'
 
 // Where 1-3 units stand on each side: [x, y of their feet], kept above the menu windows at y 170.
 // Units further down the screen are closer and drawn in front, every other one steps forward
@@ -27,7 +30,7 @@ const ENEMY_SLOTS = {
   3: [
     [42, 108],
     [118, 130],
-    [58, 160],
+    [58, 157],
   ],
 }
 const HERO_SLOTS = {
@@ -143,6 +146,13 @@ export var BattleScene = new Phaser.Class({
       hero.speedBonus = Equipment.getBonus(partyData[i], 'speed')
       hero.defense = Equipment.getBonus(partyData[i], 'defense')
       hero.magicDefense = Equipment.getBonus(partyData[i], 'magicDefense')
+      hero.crit = Equipment.getBonus(partyData[i], 'crit')
+      hero.regen = Equipment.getBonus(partyData[i], 'regen')
+      hero.mpRegen = Equipment.getBonus(partyData[i], 'mpRegen')
+      hero.resist = Equipment.getTraits(partyData[i], 'resist')
+      hero.wards = Equipment.getTraits(partyData[i], 'wards')
+      hero.weaponElement = Equipment.getTraits(partyData[i], 'element')[0]
+      hero.weaponInflict = Equipment.getTraits(partyData[i], 'inflict')[0]
       if (hero.checkSkills) {
         hero.checkSkills()
       }
@@ -156,7 +166,11 @@ export var BattleScene = new Phaser.Class({
     this.enemies = []
     let floor = this.registry.get('floor') || 1
     let encounter = this.registry.get('encounter')
-    let enemyAmount = Progression.enemyCount(floor)
+    let boss = enemiesIndex[encounter] && enemiesIndex[encounter].boss
+    let enemyAmount = boss ? 1 : Progression.enemyCount(floor)
+    // what the party knows about each type of enemy, kept between battles
+    let bestiary = this.registry.get('bestiary') || {}
+    this.registry.set('bestiary', bestiary)
 
     for (let i = 0; i < enemyAmount; i++) {
       let type =
@@ -167,6 +181,7 @@ export var BattleScene = new Phaser.Class({
       placeUnit(enemy, ENEMY_SLOTS[enemyAmount][i])
       enemy.startHover()
       Progression.scaleEnemy(enemy, floor)
+      enemy.tested = bestiary[type] = bestiary[type] || []
       this.add.existing(enemy)
       // wisps and the like light up the field around them
       enemy.glow = Fx.creatureGlow(this, enemy, enemy.texture.key, 1.6)
@@ -177,6 +192,7 @@ export var BattleScene = new Phaser.Class({
 
     this.index = -1 // currently active unit
     this.turnQueue = [] // units still to act this round, fastest first
+    this.round = 0
 
     this.scene.run('UIScene')
     this.enterUnits()
@@ -206,6 +222,7 @@ export var BattleScene = new Phaser.Class({
         onComplete: () => {
           if (!unit.statusBar || !unit.scene) return
           unit.updateStatusBar()
+          unit.updateBadges()
           this.tweens.add({ targets: unit.statusBar, alpha: 1, duration: 200 })
         },
       })
@@ -213,7 +230,15 @@ export var BattleScene = new Phaser.Class({
     this.heroes.forEach((hero, i) => enter(hero, i, 70))
     this.enemies.forEach((enemy, i) => enter(enemy, i, -50))
   },
-  // Handle the logic for the next turn, including checking for end conditions, determining the active unit, and executing enemy actions
+  // Schedules the next turn, once the current action has played out
+  endTurn: function (delay) {
+    this.time.addEvent({
+      delay,
+      callback: this.nextTurn,
+      callbackScope: this,
+    })
+  },
+  // Checks whether the battle is over, then starts the turn of the next unit in line
   nextTurn: function () {
     // if we have victory or game over
     if (this.checkEndBattle()) {
@@ -229,60 +254,130 @@ export var BattleScene = new Phaser.Class({
     do {
       if (this.turnQueue.length === 0) {
         this.turnQueue = this.turnOrder()
+        this.round++
       }
       unit = this.turnQueue.shift()
     } while (!unit.living)
     // currently active unit
     this.index = this.units.indexOf(unit)
-    // if its player hero
-    if (this.heroes.includes(this.units[this.index])) {
-      // we need the player to select action and then enemy
+    // poison, stuns and the like come first
+    let turn = unit.startTurn()
+    let shown = this.showTurnStart(unit, turn)
+    if (!unit.living || turn.skip) {
+      this.endTurn(1100)
+    } else if (shown) {
+      this.time.delayedCall(550, () => this.takeTurn(unit))
+    } else {
+      this.takeTurn(unit)
+    }
+  },
+  // Applies what the unit's statuses did at the start of its turn, returns whether there was anything
+  // to see
+  showTurnStart: function (unit, { drain, heal, mp, skip }) {
+    if (skip) {
+      let name = unit.statuses.stagger !== undefined ? 'stagger' : 'stun'
+      this.events.emit('Message', `${unit.type} ${STATUSES[name].verb}!`)
+    }
+    let healed = heal || mp ? unit.heal(heal, mp) : 0
+    if (healed) BattleAnimations.damageNumber(this, unit, healed, 0x8dff7a)
+    if (drain) {
+      unit.loseHp(drain)
+      BattleAnimations.damageNumber(this, unit, drain, 0xd08cff)
+      Sfx.hit()
+      if (!unit.living) BattleAnimations.death(this, unit)
+      else BattleAnimations.flash(this, unit)
+    }
+    unit.updateBadges()
+    return !!(drain || healed)
+  },
+  // Heroes wait for the player's choice, enemies act on their own
+  takeTurn: function (unit) {
+    if (this.heroes.includes(unit)) {
       this.events.emit('PlayerSelect', this.index)
     } else {
-      // else if its enemy unit
-      // pick random living hero to be attacked
-      var r
-      do {
-        r = Math.floor(Math.random() * this.heroes.length)
-      } while (!this.heroes[r].living)
-      let enemy = this.units[this.index]
-      let victim = this.heroes[r]
-
-      // Skill logic for enemies, percentage chance to use a skill instead of a normal attack
-      let skill = null
-      const useSkillChance = 0.33
-      if (
-        enemy.skills &&
-        enemy.skills.length > 0 &&
-        Math.random() < useSkillChance
-      ) {
-        skill = enemy.skills[Math.floor(Math.random() * enemy.skills.length)]
-      }
-      // ENEMY AOE logic
-      let targets =
-        skill && skill.target === 'all'
-          ? this.heroes.filter((hero) => hero.living)
-          : [victim]
-      this.performAction(enemy, targets, skill)
-
-      // add timer for the next turn, so will have smooth gameplay
-      this.time.addEvent({
-        delay: 2000,
-        callback: this.nextTurn,
-        callbackScope: this,
-      })
+      this.enemyTurn(unit)
     }
+  },
+  enemyTurn: function (enemy) {
+    let skill = this.chooseEnemySkill(enemy)
+    // strong attacks are prepared a turn ahead, so the party can brace or break the enemy's guard
+    if (skill && skill.charge && enemy.charging !== skill) {
+      enemy.charging = skill
+      enemy.chargeRound = this.round
+      enemy.updateBadges()
+      BattleAnimations.charge(this, enemy, skill)
+      this.events.emit('Message', `${enemy.type} ${skill.charge}`)
+      this.endTurn(1700)
+      return
+    }
+    if (skill && skill === enemy.charging) {
+      enemy.charging = null
+      enemy.updateBadges()
+    }
+    let heroes = this.heroes.filter((hero) => hero.living)
+    let targets
+    if (skill && skill.type === 'support') {
+      targets = this.enemySupportTargets(enemy, skill)
+    } else if (skill && skill.target === 'all') {
+      targets = heroes
+    } else {
+      let provoking = heroes.filter((h) => h.statuses.provoke !== undefined)
+      targets = [
+        Phaser.Utils.Array.GetRandom(provoking.length ? provoking : heroes),
+      ]
+    }
+    this.performAction(enemy, targets, skill)
+    this.endTurn(2000)
+  },
+  // The skill an enemy uses this turn, null for a basic attack
+  chooseEnemySkill: function (enemy) {
+    if (enemy.charging) {
+      // bosses act twice a round, what they prepare comes in the next one at the earliest
+      return this.round > enemy.chargeRound ? enemy.charging : null
+    }
+    if (Math.random() > (enemy.boss ? 0.6 : 0.35)) return null
+    let usable = enemy.skills.filter(
+      (skill) =>
+        skill.type !== 'support' ||
+        this.enemySupportTargets(enemy, skill).length > 0
+    )
+    return usable.length ? Phaser.Utils.Array.GetRandom(usable) : null
+  },
+  // Enemies that need a support skill: the most wounded one for healing, those without its status
+  enemySupportTargets: function (enemy, skill) {
+    let allies = this.enemies.filter((e) => e.living)
+    if (skill.target === 'self') allies = [enemy]
+    if (skill.gives) {
+      return allies.filter((e) => e.statuses[skill.gives[0]] === undefined)
+    }
+    return allies
+      .filter((e) => e.hp < e.maxHp * 0.6)
+      .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)
+      .slice(0, 1)
   },
   // Order for a round: fastest first, with a small random roll so similar speeds can swap places
   turnOrder: function () {
-    return this.units
-      .filter((unit) => unit.living)
-      .map((unit) => ({
-        unit,
-        roll: unit.speed + unit.speedBonus + Math.random() * 3,
-      }))
-      .sort((a, b) => b.roll - a.roll)
-      .map((entry) => entry.unit)
+    return (
+      this.units
+        .filter((unit) => unit.living)
+        // bosses act twice, the second time towards the end of the round
+        .flatMap((unit) =>
+          unit.boss
+            ? [
+                [unit, 1],
+                [unit, 0.4],
+              ]
+            : [[unit, 1]]
+        )
+        .map(([unit, part]) => ({
+          unit,
+          roll:
+            (unit.speed + unit.speedBonus) * unit.statusFactor('speed') * part +
+            Math.random() * 3,
+        }))
+        .sort((a, b) => b.roll - a.roll)
+        .map((entry) => entry.unit)
+    )
   },
   // check for game over or victory
   checkEndBattle: function () {
@@ -302,44 +397,72 @@ export var BattleScene = new Phaser.Class({
     }
     return gameOver
   },
-  // when the player has selected the enemy to be attacked
+  // The hero's skill or the party's item with this name, as a skill. Null for a basic attack
+  findAction: function (hero, name) {
+    return (
+      hero.skills.find((s) => s.name === name) ||
+      (itemIndex[name] ? itemAction(itemIndex[name]) : null)
+    )
+  },
+  // Everyone an action of the party hits. index is the enemy or hero the player picked
+  targetsOf: function (hero, skill, index) {
+    let living = (units) => units.filter((unit) => unit.living)
+    switch (skill && skill.target) {
+      case 'all':
+        return living(this.enemies)
+      case 'party':
+        return living(this.heroes)
+      case 'self':
+        return [hero]
+      case 'ally':
+      case 'fallen':
+        return [this.heroes[index]]
+      default:
+        return [this.enemies[index]]
+    }
+  },
+  // when the player has chosen what the hero does and to whom: action is attack, defend or the name of
+  // a skill or item
   receivePlayerSelection: function (action, target) {
     this.time.removeAllEvents()
     let attacker = this.units[this.index]
-    // AoE attacks target all living enemies
-    let targets =
-      target === 'all'
-        ? this.enemies.filter((enemy) => enemy.living)
-        : [this.enemies[target]]
 
-    if (action == 'attack') {
-      this.performAction(attacker, targets, null)
-    } else {
-      let skill = attacker.skills.find((s) => s.name === action)
-
-      if (skill) {
-        let mpCost = skill.mpCost || 0
-        if (attacker.mp < mpCost) {
-          this.events.emit('noMana')
-          return
-        }
-        // Deduct mana before the animation, the attacker's bars must not redraw mid-dash
-        attacker.mp -= mpCost
-        attacker.updateStatusBar()
-
-        this.performAction(attacker, targets, skill)
-      }
+    if (action === 'defend') {
+      attacker.addStatus('defend')
+      // a moment to catch one's breath
+      let mp = Math.min(
+        2 + Math.round(attacker.maxMp * 0.06),
+        attacker.maxMp - attacker.mp
+      )
+      attacker.heal(0, mp)
+      BattleAnimations.guard(this, attacker)
+      this.events.emit(
+        'Message',
+        `${attacker.type} defends${mp > 0 ? ` and recovers ${mp} MP` : ''}`
+      )
+      this.endTurn(900)
+      return
     }
-    // next turn in x/1000 seconds
-    this.time.addEvent({
-      delay: 1000,
-      callback: this.nextTurn,
-      callbackScope: this,
-    })
+
+    let skill = action === 'attack' ? null : this.findAction(attacker, action)
+    if (skill && attacker.mp < (skill.mpCost || 0)) {
+      this.events.emit('noMana')
+      return
+    }
+    if (skill && itemIndex[action]) {
+      this.game.inventory.removeItem(action, 1)
+    } else if (skill) {
+      // Deduct mana before the animation, the attacker's bars must not redraw mid-dash
+      attacker.mp -= skill.mpCost || 0
+      attacker.updateStatusBar()
+    }
+    this.performAction(attacker, this.targetsOf(attacker, skill, target), skill)
+    this.endTurn(1300)
   },
   // Yellow numbers above the targets showing the damage the attacker's skill (null = basic attack) would deal
   showDamagePreview: function (attacker, skill, targets) {
     this.clearDamagePreview()
+    if (skill && skill.type === 'support') return
     this.previewLabels = targets
       .filter((target) => target.living)
       .map((target) =>
@@ -388,24 +511,74 @@ export var BattleScene = new Phaser.Class({
   // Plays the attack animation and deals damage to each target when the hit lands, skill is null for basic attacks
   performAction: function (attacker, targets, skill) {
     this.clearDamagePreview()
+    if (skill && skill.type === 'support') {
+      this.performSupport(attacker, targets, skill)
+      return
+    }
     let color = BattleAnimations.colorFor(skill)
     let results = []
+    // statuses and broken guards, shown on the message's second line
+    let notes = []
 
     BattleAnimations.play(this, attacker, targets, skill, (target) => {
       let dealt = attacker.attack(target, skill)
-      BattleAnimations.damageNumber(this, target, dealt, color)
+      let hit = attacker.lastHit || {}
+      BattleAnimations.damageNumber(this, target, dealt, color, hit.crit)
+      BattleAnimations.callout(this, target, hit)
       if (!target.living) {
         BattleAnimations.death(this, target)
+      } else {
+        if (hit.staggered) notes.push(`${target.type} is staggered!`)
+        let note = this.inflictStatus(attacker, target, skill)
+        if (note) notes.push(note)
       }
+      target.updateBadges()
       results.push(dealt)
       // report once every target has been hit
       if (results.length === targets.length) {
-        this.reportAction(attacker, targets, skill, results)
+        this.reportAction(attacker, targets, skill, results, notes)
       }
     })
   },
+  // Rolls for the status an attack can leave behind, returns what to tell the player if it took hold
+  inflictStatus: function (attacker, target, skill) {
+    let inflict = skill ? skill.inflict : attacker.weaponInflict
+    if (!inflict || Math.random() > inflict.chance) return null
+    if (!target.addStatus(inflict.status)) return null
+    return `${target.type} ${STATUSES[inflict.status].verb}!`
+  },
+  // Healing, boosts and revivals: the light reaches each target, then they take effect
+  performSupport: function (user, targets, skill) {
+    BattleAnimations.support(this, user, targets, skill, (target) => {
+      if (skill.revive && !target.living) this.revive(target, skill.revive)
+      let part = (share, max) => Math.ceil((share || 0) * max)
+      let hp =
+        (skill.healValue || 0) +
+        part(skill.healPart, target.maxHp) +
+        Math.round((skill.heal || 0) * (user.magic + user.magicBonus))
+      let mp = (skill.manaValue || 0) + part(skill.manaPart, target.maxMp || 0)
+      let before = target.mp
+      let healed = target.heal(hp, mp)
+      if (hp) BattleAnimations.damageNumber(this, target, healed, 0x8dff7a)
+      else if (mp) {
+        let gained = target.mp - before
+        BattleAnimations.damageNumber(this, target, gained, 0x7ac8ff)
+      }
+      if (skill.cures) target.cureStatuses()
+      ;(skill.gives || []).forEach((name) => target.addStatus(name))
+      target.updateBadges()
+    })
+    this.events.emit('Message', `${user.type} uses ${skill.name}!`)
+  },
+  // A fallen hero gets back up with part of their HP
+  revive: function (hero, part) {
+    hero.living = true
+    hero.hp = Math.ceil(hero.maxHp * part)
+    hero.setVisible(true).setAlpha(1).setScale(hero.scaleX)
+    this.events.emit('Revived', this.heroes.indexOf(hero))
+  },
   // Shows the battle message for a finished action
-  reportAction: function (attacker, targets, skill, results) {
+  reportAction: function (attacker, targets, skill, results, notes = []) {
     let message
     if (!skill) {
       message = `${attacker.type} attacks ${targets[0].type} for ${results[0]} damage`
@@ -416,6 +589,7 @@ export var BattleScene = new Phaser.Class({
     } else {
       message = `${attacker.type} uses ${skill.name} on ${targets[0].type} for ${results[0]} damage!`
     }
+    if (notes.length) message += `\n${notes.slice(0, 2).join(' ')}`
     this.events.emit('Message', message)
   },
   // End battle, clean up data
@@ -530,6 +704,19 @@ const MP_W = 62
 // the skill list's window
 const SKILLS_H = 86
 const SKILLS_TOP = 238 - SKILLS_H
+// rows the list shows at once, the rest scrolls
+const LIST_ROWS = 6
+const LIST_ROW = 12
+// right edge of the MP costs and item counts, from the list's left edge
+const LIST_RIGHT = 150
+// what the battle menus call each kind of target
+const TARGET_NAMES = {
+  all: 'All foes',
+  party: 'Whole party',
+  self: 'Self',
+  ally: 'One ally',
+  fallen: 'Fallen ally',
+}
 
 // Base menu item class
 var MenuItem = new Phaser.Class({
@@ -636,28 +823,14 @@ var Menu = new Phaser.Class({
     }
     this.menuItemIndex = 0
   },
-
-  // Remap skills for the skills menu based on the selected hero's skills, the ones the hero can't
-  // afford are greyed out
-  remapSkills: function (skills, mp) {
-    this.clear()
-    for (let i = 0; i < skills.length; i++) {
-      let skill = skills[i]
-      // name and MP cost in two columns, the font is monospaced
-      let skillMenuItem = this.addMenuItem(
-        skill.name.padEnd(12) + ' ' + String(skill.mpCost).padStart(2)
-      )
-      skillMenuItem.skillName = skill.name
-      skillMenuItem.setDisabled(mp < skill.mpCost)
-    }
-  },
 })
-// Menu for selecting skills, inherits from base Menu class. Its window covers the whole bottom of the
-// screen, with the hero's MP and what the highlighted skill hits on the right
-let SkillsMenu = new Phaser.Class({
+// List of skills or items to pick from, inherits from base Menu class. Its window covers the whole bottom
+// of the screen, with details of the highlighted entry on the right. Long lists scroll
+let ListMenu = new Phaser.Class({
   Extends: Menu,
-  initialize: function SkillsMenu(x, y, scene) {
-    Menu.call(this, x, y, scene, 12)
+  initialize: function ListMenu(x, y, scene) {
+    Menu.call(this, x, y, scene, LIST_ROW)
+    this.top = 0
     this.add(
       Ui.window(
         scene,
@@ -667,6 +840,12 @@ let SkillsMenu = new Phaser.Class({
         SKILLS_H
       )
     )
+    // small arrows where the list goes on
+    this.arrows = [
+      scene.add.triangle(LIST_RIGHT + 12, 2, 0, 4, 3, 0, 6, 4, 0xffe27a),
+      scene.add.triangle(LIST_RIGHT + 12, 60, 0, 0, 3, 4, 6, 0, 0xffe27a),
+    ]
+    this.add(this.arrows)
     this.infoLines = [
       'pressstarty',
       'pressstartb',
@@ -680,17 +859,67 @@ let SkillsMenu = new Phaser.Class({
       return line
     })
   },
+  // entries: [{ name, detail, disabled }], detail is the MP cost or how many there are
+  remapList: function (entries) {
+    this.menuItems.forEach((item) => item.detail.destroy())
+    this.clear()
+    entries.forEach(({ name, detail, disabled }) => {
+      let item = this.addMenuItem(name)
+      item.actionName = name
+      item.detail = this.scene.add
+        .gameText(
+          LIST_RIGHT,
+          0,
+          disabled ? 'pressstartg' : 'pressstartb',
+          detail,
+          8
+        )
+        .setOrigin(1, 0.5)
+      this.add(item.detail)
+      item.setDisabled(disabled)
+    })
+    this.top = 0
+    this.scrollToSelection()
+  },
+  scrollToSelection: function () {
+    let last = Math.max(0, this.menuItems.length - LIST_ROWS)
+    this.top = Math.min(this.top, last, this.menuItemIndex)
+    this.top = Math.max(this.top, this.menuItemIndex - LIST_ROWS + 1)
+    this.menuItems.forEach((item, i) => {
+      let row = i - this.top
+      let shown = row >= 0 && row < LIST_ROWS
+      item.setVisible(shown).y = row * LIST_ROW
+      item.detail.setVisible(shown).y = row * LIST_ROW
+    })
+    this.arrows[0].visible = this.top > 0
+    this.arrows[1].visible = this.top < last
+  },
+  select: function (index) {
+    Menu.prototype.select.call(this, index)
+    this.scrollToSelection()
+  },
+  moveSelectionUp: function () {
+    Menu.prototype.moveSelectionUp.call(this)
+    this.scrollToSelection()
+  },
+  moveSelectionDown: function () {
+    Menu.prototype.moveSelectionDown.call(this)
+    this.scrollToSelection()
+  },
 
   confirm: function () {
-    let skillName = this.menuItems[this.menuItemIndex].skillName
-    this.scene.events.emit('SkillSelected', skillName)
+    let item = this.menuItems[this.menuItemIndex]
+    this.scene.events.emit('ListSelected', item.actionName)
   },
 
   showInfo: function (hero, skill) {
     this.infoLines[0].setText(hero.type)
     this.infoLines[1].setText(`MP ${hero.mp}/${hero.maxMp}`)
-    this.infoLines[2].setText(skill.target === 'all' ? 'All foes' : 'One foe')
-    this.infoLines[3].setText(skill.type === 'magic' ? 'Magic' : 'Physical')
+    this.infoLines[2].setText(TARGET_NAMES[skill.target] || 'One foe')
+    let kinds = attackKinds(hero, skill).map((kind) => KINDS[kind])
+    this.infoLines[3].setText(
+      skill.type === 'support' ? 'Support' : kinds.join(', ') || 'Physical'
+    )
   },
 })
 // Menu for selecting heroes, inherits from base Menu class. Shows the party in the party window,
@@ -710,23 +939,33 @@ var HeroesMenu = new Phaser.Class({
       }
     })
   },
+  // Which heroes can be picked: those standing, or only the fallen ones for a revival
+  allow: function (heroes, fallen) {
+    heroes.forEach((hero, i) => {
+      this.menuItems[i].active = fallen ? !hero.living : hero.living
+    })
+  },
+  confirm: function () {
+    this.scene.events.emit('Ally', this.menuItemIndex)
+  },
 })
 // Menu for selecting actions, inherits from base Menu class. Its window opens over the enemy list
 var ActionsMenu = new Phaser.Class({
   Extends: Menu,
 
   initialize: function ActionsMenu(x, y, scene) {
-    Menu.call(this, x, y, scene)
-    this.add(Ui.window(scene, LEFT_X - x, UI_TOP - y, LEFT_W, UI_H))
-    this.addMenuItem('Attack')
-    this.addMenuItem('Skills')
+    Menu.call(this, x, y - 1, scene, 14)
+    this.add(Ui.window(scene, LEFT_X - x, UI_TOP - y + 1, LEFT_W, UI_H))
+    ;['Attack', 'Skills', 'Items', 'Defend'].forEach((name) =>
+      this.addMenuItem(name)
+    )
   },
   confirm: function () {
-    if (this.menuItemIndex == 0) {
-      this.scene.events.emit('SelectedAction')
-    } else if (this.menuItemIndex == 1) {
-      this.scene.events.emit('SelectedSkills')
-    }
+    this.scene.events.emit(
+      ['SelectedAction', 'SelectedSkills', 'SelectedItems', 'SelectedDefend'][
+        this.menuItemIndex
+      ]
+    )
   },
 })
 // Menu for selecting enemies, inherits from base Menu class
@@ -784,8 +1023,20 @@ var PartyStatus = new Phaser.Class({
   // Called every frame, only redraws when a number has changed
   refresh: function (force, turn = -1) {
     let state =
-      this.rows.map((row) => `${row.hero.hp}/${row.hero.mp}`).join() + turn
-    if (!force && state === this.state) return
+      this.rows
+        .map(({ hero }) => `${hero.hp}/${hero.mp}/${Icons.ofUnit(hero)}`)
+        .join() + turn
+    if (!force && state === this.state)
+      return // statuses between the name and the gauges
+    ;(this.icons || []).forEach((icon) => icon.destroy())
+    this.icons = this.rows.flatMap((row) =>
+      Icons.ofUnit(row.hero)
+        .slice(0, 3)
+        .map((name, i) =>
+          this.scene.add.image(160 + i * 6.6, row.y, `icon-${name}`)
+        )
+    )
+    this.add(this.icons)
     let active = this.rows[turn]
     this.turnBand.setVisible(!!active)
     if (active) this.turnBand.y = active.y + 2
@@ -849,6 +1100,59 @@ var PartyStatus = new Phaser.Class({
   },
 })
 
+// The units still to act this round, at the left edge of the screen: the one acting on top
+const ORDER_X = LEFT_X + 1
+const ORDER_W = 25
+const ORDER_H = 17
+// where the head is across a monster's sprite, for its picture here
+const HEADS = { 'dragon-orange': 0.8, 'dragon-blue': 0.8, 'boss-dragon': 0.8 }
+var TurnOrder = new Phaser.Class({
+  Extends: Phaser.GameObjects.Container,
+
+  initialize: function TurnOrder(scene) {
+    Phaser.GameObjects.Container.call(this, scene, 0, 0)
+  },
+  refresh: function (battle) {
+    let acting = battle.units[battle.index]
+    let units = [acting, ...(battle.turnQueue || [])].filter(
+      (unit) => unit && unit.living
+    )
+    let state = units.map((unit) => battle.units.indexOf(unit)).join()
+    if (state === this.state) return
+    this.state = state
+    this.removeAll(true)
+    units.forEach((unit, i) => this.addUnit(battle, unit, i))
+  },
+  addUnit: function (battle, unit, i) {
+    let hero = battle.heroes.includes(unit)
+    let y = 6 + i * (ORDER_H + 2)
+    let plate = this.scene.add.graphics()
+    plate
+      .fillStyle(hero ? 0x16265e : 0x4a1424, 0.78)
+      .fillRoundedRect(ORDER_X, y, ORDER_W, ORDER_H, 2)
+    plate
+      .lineStyle(i ? 0.4 : 0.9, i ? 0xc9a65a : 0xffe27a, i ? 0.7 : 1)
+      .strokeRoundedRect(ORDER_X, y, ORDER_W, ORDER_H, 2)
+    // the head and shoulders of the small map sprite
+    let key = unit.texture.key
+    let image = this.scene.add
+      .image(0, 0, hero ? key.replace('battler', 'map') : `${key}-mini`)
+      .setOrigin(0, 0)
+    let w = ORDER_W - 2
+    let h = ORDER_H - 2
+    let left = Phaser.Math.Clamp(
+      image.width * (HEADS[key] || (hero ? 0.5 : 0.62)) - w / 2,
+      Math.min(0, (image.width - w) / 2),
+      Math.max(0, image.width - w)
+    )
+    let top = Math.min(0, image.height - h)
+    image
+      .setCrop(Math.max(0, left), 0, w, h)
+      .setPosition(ORDER_X + 1 - left, y + 1 - top)
+    this.add([plate, image])
+  },
+})
+
 // ------------------------------ UI SCENE ----------------------------
 // UI scene to handle menus and player input during battle
 export var UIScene = new Phaser.Class({
@@ -869,7 +1173,10 @@ export var UIScene = new Phaser.Class({
     this.heroesMenu = new HeroesMenu(PARTY_X + 22, TEXT_Y, this)
     this.partyStatus = new PartyStatus(this)
     this.actionsMenu = new ActionsMenu(LEFT_X + 22, TEXT_Y, this)
-    this.skillsMenu = new SkillsMenu(LEFT_X + 22, SKILLS_TOP + 14, this)
+    this.skillsMenu = new ListMenu(LEFT_X + 22, SKILLS_TOP + 13, this)
+    // the hero whose turn it is, while the player picks their action
+    this.turnHero = -1
+    this.turnOrder = new TurnOrder(this)
     // the command list opens when a hero's turn comes
     this.actionsMenu.visible = false
     this.skillsMenu.visible = false
@@ -882,6 +1189,7 @@ export var UIScene = new Phaser.Class({
       this.partyStatus,
       this.actionsMenu,
       this.skillsMenu,
+      this.turnOrder,
     ])
     // hand cursor beside the highlighted entry of the menu in use
     this.pointer = Ui.pointer(this).setVisible(false)
@@ -911,14 +1219,23 @@ export var UIScene = new Phaser.Class({
     this.events.on('SelectedAction', this.onSelectedAction, this)
     this.events.off('SelectedSkills')
     this.events.on('SelectedSkills', this.onSelectedSkills, this)
-    this.events.off('SkillSelected')
-    this.events.on('SkillSelected', this.onSkillSelected, this)
+    this.events.off('SelectedItems')
+    this.events.on('SelectedItems', this.onSelectedItems, this)
+    this.events.off('SelectedDefend')
+    this.events.on('SelectedDefend', () => this.act('defend'), this)
+    this.events.off('ListSelected')
+    this.events.on('ListSelected', this.onListSelected, this)
+    this.events.off('Ally')
+    this.events.on('Ally', this.onAlly, this)
 
     this.events.off('Enemy')
     this.events.on('Enemy', this.onEnemy, this)
 
     this.battleScene.events.off('noMana')
     this.battleScene.events.on('noMana', this.onNoMana, this)
+
+    this.battleScene.events.off('Revived')
+    this.battleScene.events.on('Revived', this.onRevived, this)
 
     this.sys.events.on('wake', this.createMenu, this)
 
@@ -934,9 +1251,10 @@ export var UIScene = new Phaser.Class({
   // Keeps the party window's numbers current and moves the hand cursor to the highlighted entry
   update: function (time) {
     let battle = this.battleScene
-    let turn = this.heroesMenu.selected ? this.heroesMenu.menuItemIndex : -1
+    let turn = this.turnHero
     let hero = battle.heroes[turn]
     this.partyStatus.refresh(false, turn)
+    this.turnOrder.refresh(battle)
     // the windows are glass: hide the lists under an open command or skill window
     this.enemiesMenu.visible =
       !this.actionsMenu.visible && !this.skillsMenu.visible
@@ -958,21 +1276,33 @@ export var UIScene = new Phaser.Class({
     this.pointer.setVisible(!!item)
     if (item) this.pointer.pointAt(menu.x + item.x, menu.y + item.y)
   },
-  // Handle enemy selection and emit the selected action and target to the battle scene, then reset menus if not using a skill that targets all enemies
-  onEnemy: function (index) {
+  // The hero choosing an action
+  actor: function () {
+    return this.battleScene.heroes[this.turnHero]
+  },
+  // Closes the menus and sends the choice to the battle
+  act: function (action, target) {
     this.clearPreview()
-    let action = this.selectedAction || 'attack'
-    this.battleScene.receivePlayerSelection(action, index)
-    if (this.currentMenu !== this.skillsMenu) {
-      this.currentMenu = null
-      this.selectedAction = null
-      this.heroesMenu.deselect()
-      this.actionsMenu.deselect()
-      this.enemiesMenu.deselect()
-    }
+    this.currentMenu = null
+    this.selectedAction = null
+    this.actionsMenu.visible = false
+    this.skillsMenu.visible = false
+    this.heroesMenu.allow(this.battleScene.heroes)
+    this.heroesMenu.deselect()
+    this.actionsMenu.deselect()
+    this.enemiesMenu.deselect()
+    this.turnHero = -1
+    this.battleScene.receivePlayerSelection(action, target)
+  },
+  onEnemy: function (index) {
+    this.act(this.selectedAction || 'attack', index)
+  },
+  onAlly: function (index) {
+    this.act(this.selectedAction, index)
   },
   // Handle player selection of a hero, show action menu
   onPlayerSelect: function (id) {
+    this.turnHero = id
     this.heroesMenu.select(id)
     this.actionsMenu.select(0)
     this.actionsMenu.visible = true
@@ -989,23 +1319,44 @@ export var UIScene = new Phaser.Class({
     this.enemiesMenu.select(0)
     this.showTargetPreview()
   },
-  // Handle skills selection, show skills menu
   onSelectedSkills: function () {
-    let currentHero = this.battleScene.heroes[this.heroesMenu.menuItemIndex]
-    this.skillsMenu.remapSkills(currentHero.skills, currentHero.mp)
+    let hero = this.actor()
+    this.openList(
+      hero.skills.map((skill) => ({
+        name: skill.name,
+        detail: `${skill.mpCost} MP`,
+        disabled: hero.mp < skill.mpCost,
+      }))
+    )
+  },
+  // Items that can be used in battle
+  onSelectedItems: function () {
+    let items = this.game.inventory.items.filter(({ name }) => {
+      let item = itemIndex[name]
+      return item && !item.slot && item.use !== 'world'
+    })
+    if (!items.length) {
+      Sfx.error()
+      this.message.showMessage('No items to use')
+      return
+    }
+    this.openList(items.map(({ name, qty }) => ({ name, detail: `x${qty}` })))
+  },
+  openList: function (entries) {
+    this.skillsMenu.remapList(entries)
     this.actionsMenu.visible = false
     this.skillsMenu.visible = true
     this.skillsMenu.previousMenu = this.actionsMenu
     this.currentMenu = this.skillsMenu
     this.skillsMenu.select(0)
-    this.showSkillInfo()
+    this.showListInfo()
   },
-  // Shows the highlighted skill's description in the message box at the top
-  showSkillInfo: function () {
-    let hero = this.battleScene.heroes[this.heroesMenu.menuItemIndex]
+  // Shows the highlighted skill's or item's description in the message box at the top
+  showListInfo: function () {
+    let hero = this.actor()
     let item = this.skillsMenu.menuItems[this.skillsMenu.menuItemIndex]
     let skill =
-      hero && item && hero.skills.find((s) => s.name === item.skillName)
+      hero && item && this.battleScene.findAction(hero, item.actionName)
     if (skill) {
       this.message.showInfo(skill.description || skill.name)
       this.skillsMenu.showInfo(hero, skill)
@@ -1020,7 +1371,7 @@ export var UIScene = new Phaser.Class({
     let target = battle.enemies[this.enemiesMenu.menuItemIndex]
     if (!attacker || !target) return
     let skill = this.selectedAction
-      ? attacker.skills.find((s) => s.name === this.selectedAction)
+      ? battle.findAction(attacker, this.selectedAction)
       : null
     battle.showDamagePreview(attacker, skill, [target])
     battle.setTargetBlink(target)
@@ -1029,42 +1380,70 @@ export var UIScene = new Phaser.Class({
       `${target.type}  HP ${target.hp}/${target.maxHp}\n${name}: ${attacker.previewDamage(target, skill)} damage`
     )
   },
+  // While picking an ally: who it is and what the skill or item does
+  showAllyInfo: function () {
+    let hero = this.battleScene.heroes[this.heroesMenu.menuItemIndex]
+    let skill = this.battleScene.findAction(this.actor(), this.selectedAction)
+    this.message.showInfo(
+      `${hero.type}  HP ${hero.hp}/${hero.maxHp}\n${skill.description}`
+    )
+    this.battleScene.setTargetBlink(hero)
+  },
   // Removes damage numbers and the info text when the player leaves target or skill selection
   clearPreview: function () {
     this.battleScene.clearDamagePreview()
     this.message.hideMessage()
   },
-  // Handle skill targetting
-  onSkillSelected: function (skillName) {
+  // A skill or item was picked: ask for its target, unless it needs none
+  onListSelected: function (name) {
+    let battle = this.battleScene
+    let hero = this.actor()
+    let skill = battle.findAction(hero, name)
+    if (hero.mp < (skill.mpCost || 0)) {
+      Sfx.error()
+      this.message.showMessage('Not enough MP!')
+      return
+    }
+    let fallen = skill.target === 'fallen'
+    if (fallen && battle.heroes.every((h) => h.living)) {
+      Sfx.error()
+      this.message.showMessage('No one has fallen')
+      return
+    }
+    if (['all', 'party', 'self'].includes(skill.target)) {
+      this.act(name)
+      return
+    }
     this.clearPreview()
-    let currentHero = this.battleScene.heroes[this.heroesMenu.menuItemIndex]
-    let skill = currentHero.skills.find((s) => s.name === skillName)
-
-    if (skill && skill.target === 'all') {
-      this.currentMenu = null
-      this.skillsMenu.visible = false
-      this.actionsMenu.visible = false
-      this.battleScene.receivePlayerSelection(skillName, 'all')
+    this.selectedAction = name
+    this.skillsMenu.visible = false
+    this.actionsMenu.visible = false
+    if (fallen || skill.target === 'ally') {
+      this.heroesMenu.deselect()
+      this.heroesMenu.allow(battle.heroes, fallen)
+      this.heroesMenu.previousMenu = this.skillsMenu
+      this.currentMenu = this.heroesMenu
+      this.heroesMenu.select(fallen ? 0 : this.turnHero)
+      this.showAllyInfo()
     } else {
-      this.selectedAction = skillName
-      this.skillsMenu.visible = false
-      this.actionsMenu.visible = false
       this.enemiesMenu.previousMenu = this.skillsMenu
       this.currentMenu = this.enemiesMenu
       this.enemiesMenu.select(0)
       this.showTargetPreview()
     }
   },
-  // Handle case when player tries to use a skill without enough mana
+  // The battle refused a skill the hero can't afford
   onNoMana: function () {
     Sfx.error()
     this.battleScene.events.emit('Message', 'Not enough MP!')
-    this.enemiesMenu.deselect()
-    this.selectedAction = null
-    this.actionsMenu.visible = false
-    this.skillsMenu.visible = true
-    this.currentMenu = this.skillsMenu
-    this.currentMenu.selected = true
+    this.onPlayerSelect(this.battleScene.index)
+  },
+  // A revived hero's name lights up again in the party window
+  onRevived: function (index) {
+    let item = this.heroesMenu.menuItems[index]
+    this.battleScene.heroes[index].setMenuItem(item)
+    item.active = true
+    item.setDisabled(false)
   },
   remapHeroes: function () {
     var heroes = this.battleScene.heroes
@@ -1082,8 +1461,9 @@ export var UIScene = new Phaser.Class({
         Sfx.cursor()
         if (event.code === 'ArrowUp') this.currentMenu.moveSelectionUp()
         else this.currentMenu.moveSelectionDown()
-        if (this.currentMenu === this.skillsMenu) this.showSkillInfo()
+        if (this.currentMenu === this.skillsMenu) this.showListInfo()
         if (this.currentMenu === this.enemiesMenu) this.showTargetPreview()
+        if (this.currentMenu === this.heroesMenu) this.showAllyInfo()
       } else if (
         event.code === 'ArrowRight' ||
         event.code === 'KeyX' ||
@@ -1104,15 +1484,21 @@ export var UIScene = new Phaser.Class({
   // Handle going back in the menu, return to previous menu or deselect if already in action menu
   menuBack: function () {
     if (this.currentMenu && this.currentMenu.previousMenu) {
+      let previous = this.currentMenu.previousMenu
       this.currentMenu.deselect()
       this.clearPreview()
-      this.currentMenu = this.currentMenu.previousMenu
-      this.currentMenu.select(0)
+      if (this.currentMenu === this.heroesMenu) {
+        // the party window marks the hero whose turn it is again
+        this.heroesMenu.allow(this.battleScene.heroes)
+        this.heroesMenu.select(this.turnHero)
+      }
+      this.currentMenu = previous
+      this.currentMenu.select(this.currentMenu.menuItemIndex)
       // only the window of the menu in use is open
       this.actionsMenu.visible = this.currentMenu === this.actionsMenu
       this.skillsMenu.visible = this.currentMenu === this.skillsMenu
       // back from picking a target: show the skill's description again
-      if (this.currentMenu === this.skillsMenu) this.showSkillInfo()
+      if (this.currentMenu === this.skillsMenu) this.showListInfo()
     }
   },
 })

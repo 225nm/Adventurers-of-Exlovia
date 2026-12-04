@@ -1,5 +1,7 @@
 // power multiplies the user's attack (physical skills) or magic (magic skills),
-// so skills grow stronger as the hero levels up and finds better equipment
+// so skills grow stronger as the hero levels up and finds better equipment.
+// Optional: inflict { status, chance }, breaks (guard lost by a weak hit, usually 1), crit (extra chance
+// in percent). Support skills: gives (statuses), heal, healPart, cures, revive. See combat.js
 export const warriorSkills = [
   {
     name: 'Heavy Strike',
@@ -8,6 +10,15 @@ export const warriorSkills = [
     mpCost: 4,
     levelReq: 1,
     type: 'physical',
+  },
+  {
+    name: 'Provoke',
+    description: 'Draw every attack, and brace',
+    mpCost: 4,
+    levelReq: 2,
+    target: 'self',
+    type: 'support',
+    gives: ['provoke'],
   },
   {
     name: 'Whirlwind',
@@ -19,6 +30,16 @@ export const warriorSkills = [
     type: 'physical',
   },
   {
+    name: 'Shatter',
+    description: 'Breaks guard and exposes a foe',
+    power: 1.3,
+    mpCost: 8,
+    levelReq: 4,
+    type: 'physical',
+    breaks: 2,
+    inflict: { status: 'expose', chance: 0.9 },
+  },
+  {
     name: 'Cleave',
     description: 'A mighty strike that splits armor',
     power: 2.4,
@@ -27,12 +48,31 @@ export const warriorSkills = [
     type: 'physical',
   },
   {
+    name: 'War Cry',
+    description: 'The party hits harder for a while',
+    mpCost: 14,
+    levelReq: 6,
+    target: 'party',
+    type: 'support',
+    gives: ['power'],
+  },
+  {
     name: 'Quake',
-    description: 'Shake the earth under all foes',
+    description: 'Shake all foes, may stun them',
     power: 1.8,
     mpCost: 16,
     levelReq: 8,
     target: 'all',
     type: 'physical',
+    inflict: { status: 'stun', chance: 0.2 },
+  },
+  {
+    name: 'Dragonfall',
+    description: 'Leap high and break any guard',
+    power: 3.6,
+    mpCost: 26,
+    levelReq: 11,
+    type: 'physical',
+    breaks: 3,
   },
 ]

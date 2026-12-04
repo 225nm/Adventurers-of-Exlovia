@@ -23,9 +23,20 @@ ogre.stats = {
   defense: 1,
   magicDefense: 3,
   xp: 14,
+  weak: ['arrow', 'fire'],
+  resist: [],
+  guard: 3,
   loot: [
     { item: 'Potion', chance: 0.3 },
     { item: 'Leather Armor', chance: 0.05 },
   ],
-  skills: [{ name: 'Smash', power: 1.8, type: 'physical' }],
+  skills: [
+    {
+      name: 'Smash',
+      power: 2.4,
+      type: 'physical',
+      charge: 'raises its axe high...',
+      inflict: { status: 'stun', chance: 0.3 },
+    },
+  ],
 }

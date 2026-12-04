@@ -39,6 +39,13 @@ const ELEMENTS = {
     rise: 20,
     tints: [0xe0b0ff, 0xa060f0, 0x5a1e9a],
   },
+  light: {
+    color: 0xffe9a8,
+    spark: 'spark-white',
+    sound: 'magicHit',
+    rise: -40,
+    tints: [0xffffff, 0xfff4c8, 0xffd870],
+  },
 }
 const DEFAULT_ELEMENT = {
   color: 0xc77dff,
@@ -386,6 +393,83 @@ export const BattleAnimations = {
     })
   },
 
+  // Support skills and items: the user calls on them, then light rises around each target. Green heals,
+  // gold strengthens
+  support: function (scene, user, targets, skill, onImpact) {
+    const boost = skill.gives && !skill.heal
+    const element = boost
+      ? { color: 0xffd060, tints: [0xffffff, 0xffe9a0, 0xffc040] }
+      : { color: 0x7dff9a, tints: [0xffffff, 0xc8ffd0, 0x70f090] }
+    this.castCircle(scene, user, element)
+    Sfx.cast()
+    this.later(scene, 320, () => {
+      if (boost) Sfx.boost()
+      else Sfx.heal()
+      targets.forEach((target) => {
+        // a fallen hero stands up in the light
+        onImpact(target)
+        this.castCircle(scene, target, element)
+        this.burst(scene, target, element.color)
+        this.sparks(scene, target, 'spark-white', 10, -60)
+      })
+    })
+  },
+
+  // A raised guard: a pale blue ring closes around the hero
+  guard: function (scene, unit) {
+    Sfx.boost()
+    this.castCircle(scene, unit, {
+      color: 0x8fc4ff,
+      tints: [0xffffff, 0xb0d8ff],
+    })
+  },
+
+  // An enemy gathers strength for a big attack: light is drawn into it
+  charge: function (scene, enemy, skill) {
+    const element = elementOf(skill)
+    Sfx.charge()
+    this.castCircle(scene, enemy, element)
+    this.vortex(scene, enemy, element)
+    Fx.pulseLight(scene, enemy.x, enemy.y, element.color, 110, 900)
+  },
+
+  // What was special about a hit, above its damage number
+  callout: function (scene, target, hit) {
+    const [text, color] = hit.staggered
+      ? ['STAGGER!', '#ffe27a']
+      : hit.crit
+        ? ['CRITICAL!', '#ff8a5a']
+        : hit.weak
+          ? ['WEAK', '#ffb84a']
+          : hit.resisted
+            ? ['RESIST', '#9fb3d9']
+            : []
+    if (!text) return
+    if (hit.staggered) {
+      Sfx.stagger()
+      Fx.flash(scene, 0xfff0c0, 0.3, 200)
+      this.burst(scene, target, 0xffe27a)
+    }
+    const label = scene.add
+      .colorText(target.x, target.y - 24, text, color, hit.staggered ? 9 : 7)
+      .setDepth(101)
+      .setScale(0.4)
+    scene.tweens.add({
+      targets: label,
+      scale: 1,
+      y: label.y - 12,
+      duration: 260,
+      ease: 'Back.easeOut',
+    })
+    scene.tweens.add({
+      targets: label,
+      alpha: 0,
+      delay: 800,
+      duration: 300,
+      onComplete: () => label.destroy(),
+    })
+  },
+
   // Glowing ring at the caster's feet while a spell is cast, with motes rising around them
   castCircle: function (scene, caster, element) {
     const feet = caster.groundY !== undefined ? caster.groundY : caster.y + 14
@@ -556,10 +640,10 @@ export const BattleAnimations = {
   },
 
   // Floating damage number that pops up above the target and fades, colored by damage type
-  damageNumber: function (scene, target, amount, color) {
+  damageNumber: function (scene, target, amount, color, big) {
     const css = '#' + color.toString(16).padStart(6, '0')
     const text = scene.add
-      .colorText(target.x, target.y - 12, `${amount}`, css)
+      .colorText(target.x, target.y - 12, `${amount}`, css, big ? 12 : 8)
       .setDepth(100)
 
     scene.tweens.add({

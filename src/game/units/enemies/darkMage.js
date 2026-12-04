@@ -24,10 +24,14 @@ darkMage.stats = {
   defense: 1,
   magicDefense: 5,
   xp: 30,
+  weak: ['light', 'arrow', 'blade'],
+  resist: ['dark'],
+  guard: 3,
   loot: [
     { item: 'Elixir', chance: 0.4 },
     { item: 'Crystal Staff', chance: 0.08 },
     { item: 'Silk Robe', chance: 0.06 },
+    { item: 'Mana Stone', chance: 0.05 },
   ],
   skills: [
     { name: 'Shadow Bolt', power: 1.6, type: 'magic', element: 'dark' },
@@ -37,6 +41,13 @@ darkMage.stats = {
       type: 'magic',
       element: 'dark',
       target: 'all',
+      inflict: { status: 'weaken', chance: 0.4 },
+    },
+    {
+      name: 'Dark Mending',
+      type: 'support',
+      target: 'ally',
+      healPart: 0.3,
     },
   ],
 }

@@ -23,6 +23,10 @@ blueDragon.stats = {
   defense: 5,
   magicDefense: 2,
   xp: 45,
+  weak: ['lightning', 'blade', 'fire'],
+  resist: ['ice'],
+  guard: 5,
+  wards: ['chill'],
   loot: [
     { item: 'Hi-Potion', chance: 0.3 },
     { item: 'Steel Sword', chance: 0.08 },
@@ -30,18 +34,20 @@ blueDragon.stats = {
   ],
   skills: [
     {
-      name: 'Scorch',
+      name: 'Frost Breath',
       power: 1.1,
       type: 'magic',
-      element: 'fire',
+      element: 'ice',
       target: 'all',
     },
     {
-      name: 'Flame Breath',
-      power: 1.4,
+      name: 'Absolute Zero',
+      power: 2.4,
       type: 'magic',
-      element: 'fire',
+      element: 'ice',
       target: 'all',
+      charge: 'draws a freezing breath...',
+      inflict: { status: 'chill', chance: 0.5 },
     },
   ],
 }

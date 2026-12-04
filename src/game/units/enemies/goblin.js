@@ -22,10 +22,14 @@ goblin.stats = {
   speed: 10,
   defense: 2,
   xp: 12,
+  weak: ['blade', 'ice'],
+  resist: [],
+  guard: 2,
   loot: [
     { item: 'Potion', chance: 0.3 },
     { item: 'Iron Sword', chance: 0.06 },
     { item: 'Hunting Bow', chance: 0.06 },
+    { item: 'Fire Bomb', chance: 0.15 },
   ],
   skills: [{ name: 'Twin Slash', power: 1.7, type: 'physical' }],
 }

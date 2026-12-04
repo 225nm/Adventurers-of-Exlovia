@@ -1,4 +1,5 @@
 // Weapons with attack boost basic attacks and physical skills, magic boosts spells
+// element adds a kind of attack (see combat.js), inflict gives basic attacks a chance of a status
 // tier 1 from floor 1, tier 2 from floor 3, tier 3 from floor 6
 
 // ---- tier 1 ----
@@ -51,6 +52,33 @@ export const CrystalStaff = {
   tier: 2,
 }
 
+export const FlameSword = {
+  name: 'Flame Sword',
+  description: 'Attack +7, strikes with fire',
+  slot: 'weapon',
+  attack: 7,
+  element: 'fire',
+  tier: 2,
+}
+
+export const FrostBow = {
+  name: 'Frost Bow',
+  description: 'Attack +6, strikes with ice',
+  slot: 'weapon',
+  attack: 6,
+  element: 'ice',
+  tier: 2,
+}
+
+export const VenomFang = {
+  name: 'Venom Fang',
+  description: 'Attack +6, attacks may poison',
+  slot: 'weapon',
+  attack: 6,
+  inflict: { status: 'poison', chance: 0.4 },
+  tier: 2,
+}
+
 // ---- tier 3 ----
 export const MythrilBlade = {
   name: 'Mythril Blade',
@@ -66,6 +94,24 @@ export const ElvenBow = {
   slot: 'weapon',
   attack: 13,
   speed: 3,
+  tier: 3,
+}
+
+export const StormBlade = {
+  name: 'Storm Blade',
+  description: 'Attack +13, adds lightning',
+  slot: 'weapon',
+  attack: 13,
+  element: 'lightning',
+  tier: 3,
+}
+
+export const DawnBow = {
+  name: 'Dawn Bow',
+  description: 'Attack +12, strikes with light',
+  slot: 'weapon',
+  attack: 12,
+  element: 'light',
   tier: 3,
 }
 

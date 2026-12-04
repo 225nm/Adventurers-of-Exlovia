@@ -237,6 +237,58 @@ export const Sfx = {
     })
   },
 
+  // An enemy's guard shatters
+  stagger: function () {
+    noise({
+      duration: 0.3,
+      volume: 0.24,
+      filterType: 'highpass',
+      filterFreq: 4200,
+      filterTo: 1800,
+      echo: true,
+    })
+    ;[1760, 1318, 988].forEach((freq, i) =>
+      tone({
+        type: 'triangle',
+        freq,
+        start: at(i * 0.04),
+        duration: 0.2,
+        volume: 0.12,
+        pluck: true,
+        echo: true,
+      })
+    )
+  },
+
+  // A boost takes hold
+  boost: function () {
+    ;[392, 523, 784].forEach((freq, i) =>
+      tone({
+        type: 'triangle',
+        freq,
+        start: at(i * 0.05),
+        duration: 0.25,
+        volume: 0.11,
+        pluck: true,
+        echo: true,
+      })
+    )
+  },
+
+  // An enemy prepares something big: a low rumble that rises
+  charge: function () {
+    tone({
+      type: 'sawtooth',
+      freq: 55,
+      slideTo: 165,
+      duration: 0.9,
+      volume: 0.14,
+      filter: 900,
+      echo: true,
+    })
+    noise({ duration: 0.8, volume: 0.1, filterFreq: 300, filterTo: 1600 })
+  },
+
   enemyDeath: function () {
     noise({
       duration: 0.6,

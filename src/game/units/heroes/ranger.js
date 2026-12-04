@@ -37,6 +37,7 @@ export let Ranger = new Phaser.Class({
       maxHp || 70
     )
     this.checkSkills()
+    this.weaponKind = 'arrow'
     // shoots arrows instead of running up to the target
     this.ranged = true
     this.flipX = true
@@ -68,5 +69,5 @@ Ranger.baseStats = {
   magic: 4,
   speed: 13,
   skills: rangerSkills.filter((s) => s.levelReq <= 1),
-  equipment: { weapon: null, armor: null },
+  equipment: { weapon: null, armor: null, accessory: null },
 }

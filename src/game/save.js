@@ -6,7 +6,8 @@ const save_key = 'party_data'
 // Version 2: heroes have magic and equipment
 // Version 3: the dungeon floor is saved, older saves start on floor 1
 // Version 4: heroes have speed
-const SAVE_VERSION = 4
+// Version 5: heroes wear accessories, and what the party knows about enemies is saved
+const SAVE_VERSION = 5
 
 // Fills in stats that older saves don't have, as if the hero had them since level 1
 export function migrateHero(hero) {
@@ -18,7 +19,12 @@ export function migrateHero(hero) {
     ...hero,
     magic: hero.magic ?? (base.magic || 0) + levels * (growth.magic || 0),
     speed: hero.speed ?? (base.speed || 10) + levels * (growth.speed || 0),
-    equipment: hero.equipment || { weapon: null, armor: null },
+    equipment: {
+      weapon: null,
+      armor: null,
+      accessory: null,
+      ...hero.equipment,
+    },
   }
 }
 
@@ -32,6 +38,8 @@ export const saveSystem = {
       party: partyData,
       inventory: inventoryData,
       floor: registry.get('floor') || 1,
+      // kinds of attack tried on each type of enemy
+      bestiary: registry.get('bestiary') || {},
     }
     if (partyData) {
       localStorage.setItem(save_key, JSON.stringify(fullSaveData))
@@ -51,6 +59,7 @@ export const saveSystem = {
         registry.set('inventory', jsonData.inventory)
       }
       registry.set('floor', jsonData.floor || 1)
+      registry.set('bestiary', jsonData.bestiary || {})
     }
   },
   // Resets game data

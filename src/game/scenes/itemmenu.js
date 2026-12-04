@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { itemIndex } from '../items/itemIndex'
+import { useOnHero } from '../items/useItem'
 import { Equipment } from '../equipment'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
@@ -11,7 +12,12 @@ const STAT_LABELS = {
   defense: 'DEF',
   magicDefense: 'MDF',
   speed: 'SPD',
+  crit: 'CRT',
 }
+
+// rows the list shows at once, the rest scrolls
+const ROWS = 8
+const ROW_HEIGHT = 18
 
 // Inventory menu scene for world menu
 export let ItemScene = new Phaser.Class({
@@ -26,12 +32,18 @@ export let ItemScene = new Phaser.Class({
     this.inventory = this.game.inventory
     this.menuIndex = 0
     this.menuItems = []
+    this.top = 0
     this.detailBox = null
 
     // Menu graphic box
     this.graphics = Ui.window(this, 50, 20, 250, 200)
 
     this.add.pixelText(175, 33, 'INVENTORY').setFont('pressstarty')
+
+    // where in a long list the highlighted item is
+    this.position = this.add
+      .gameText(290, 33, 'pressstartg', '', 7)
+      .setOrigin(1, 0.5)
 
     this.updateItemList()
     this.setupInput()
@@ -132,8 +144,12 @@ export let ItemScene = new Phaser.Class({
       })
     }
 
-    let action = itemData.slot ? 'EQUIP' : 'USE'
-    this.detailBox.add(this.add.pixelText(175, 180, `(Z) ${action}  (X) BACK`))
+    let action = itemData.slot ? '(Z) EQUIP  ' : '(Z) USE  '
+    if (itemData.use === 'battle') {
+      action = ''
+      this.detailBox.add(this.add.colorText(175, 120, 'For battle', '#9fb3d9'))
+    }
+    this.detailBox.add(this.add.pixelText(175, 180, `${action}(X) BACK`))
   },
 
   // Formats a stat change with its sign, e.g. +4 or -1
@@ -154,12 +170,21 @@ export let ItemScene = new Phaser.Class({
     let itemName = selectedItem.itemName
     let itemData = itemIndex[itemName]
 
-    // Logic for using healing and mana restoring items out of battle scene
-    if (itemData.healValue) {
-      this.registry.set('usedItem', itemName)
-      this.scene.stop()
-      this.scene.start('PartyScene', { mode: 'SELECT' })
-    } else if (itemData.manaValue) {
+    if (itemData.use === 'battle') {
+      Sfx.error()
+    } else if (itemData.target === 'party') {
+      // everyone at once, no need to pick a hero
+      let partyData = this.registry.get('partyData')
+      let used = partyData.filter((hero) => useOnHero(hero, itemData))
+      if (!used.length) {
+        Sfx.error()
+        return
+      }
+      Sfx.heal()
+      this.inventory.removeItem(itemName, 1)
+      this.registry.set('partyData', partyData)
+      this.updateItemList()
+    } else if (!itemData.slot) {
       this.registry.set('usedItem', itemName)
       this.scene.stop()
       this.scene.start('PartyScene', { mode: 'SELECT' })
@@ -176,10 +201,8 @@ export let ItemScene = new Phaser.Class({
     this.menuItems.forEach((item) => item.destroy())
     this.menuItems = []
 
-    this.inventory.items.forEach((item, index) => {
-      let yPos = 65 + index * 20
-
-      let itemObj = this.add.pixelText(175, yPos, `${item.name} x${item.qty}`)
+    this.inventory.items.forEach((item) => {
+      let itemObj = this.add.pixelText(175, 0, `${item.name} x${item.qty}`)
 
       itemObj.itemName = item.name
       this.menuItems.push(itemObj)
@@ -190,12 +213,23 @@ export let ItemScene = new Phaser.Class({
         this.menuIndex = this.menuItems.length - 1
       }
       this.updateSelection()
+    } else {
+      this.position.setText('')
     }
   },
 
-  // Highlights the selected item in the menu
+  // Highlights the selected item in the menu, scrolling the list to show it
   updateSelection: function () {
+    let count = this.menuItems.length
+    this.top = Phaser.Math.Clamp(
+      this.top,
+      Math.max(0, this.menuIndex - ROWS + 1),
+      this.menuIndex
+    )
+    this.position.setText(count > ROWS ? `${this.menuIndex + 1}/${count}` : '')
     this.menuItems.forEach((item, index) => {
+      let row = index - this.top
+      item.setVisible(row >= 0 && row < ROWS).y = 60 + row * ROW_HEIGHT
       if (index === this.menuIndex) {
         item.setFont('pressstarty')
       } else {

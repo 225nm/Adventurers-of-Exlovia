@@ -7,6 +7,9 @@ const CONSUMABLE_CHANCE = 0.6
 // Chance that equipment is from the best unlocked tier instead of an older one
 const TOP_TIER_CHANCE = 0.65
 
+// Chance that a consumable is a rare one (seeds)
+const RARE_CHANCE = 0.12
+
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 const isEquipment = (item) => !!item.slot
 
@@ -25,7 +28,10 @@ export const Loot = {
     const items = Object.values(itemIndex).filter((i) => i.tier <= maxTier)
 
     if (Math.random() < CONSUMABLE_CHANCE) {
-      const consumables = items.filter((i) => !isEquipment(i))
+      const rare = Math.random() < RARE_CHANCE
+      const consumables = items.filter(
+        (i) => !isEquipment(i) && !!i.rare === rare
+      )
       // stronger potions replace weaker ones as the floors go on, but both can show up
       const best = consumables.filter((i) => i.tier === maxTier)
       return pick(Math.random() < 0.5 && best.length ? best : consumables).name

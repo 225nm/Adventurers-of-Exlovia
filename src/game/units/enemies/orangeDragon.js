@@ -23,6 +23,10 @@ orangeDragon.stats = {
   defense: 4,
   magicDefense: 1,
   xp: 26,
+  weak: ['ice', 'arrow'],
+  resist: ['fire'],
+  guard: 4,
+  wards: ['burn'],
   loot: [
     { item: 'Potion', chance: 0.4 },
     { item: 'Chain Mail', chance: 0.06 },
@@ -34,6 +38,15 @@ orangeDragon.stats = {
       type: 'magic',
       element: 'fire',
       target: 'all',
+    },
+    {
+      name: 'Inferno',
+      power: 2.2,
+      type: 'magic',
+      element: 'fire',
+      target: 'all',
+      charge: 'draws a deep breath...',
+      inflict: { status: 'burn', chance: 0.4 },
     },
   ],
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { itemIndex } from '../items/itemIndex'
+import { useOnHero } from '../items/useItem'
 import { Equipment } from '../equipment'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
@@ -123,30 +124,12 @@ export let PartyScene = new Phaser.Class({
     const itemData = itemIndex[itemName]
     const targetHero = this.partyData[this.menuIndex]
 
-    const healValue = itemData.healValue || 0
-    const manaValue = itemData.manaValue || 0
-
-    let canHeal = healValue > 0 && targetHero.hp < targetHero.maxHp
-    let canRestoreMana = manaValue > 0 && targetHero.mp < targetHero.maxMp
-
     // hero is already full, the item would be wasted
-    if (!canHeal && !canRestoreMana) {
+    if (!useOnHero(targetHero, itemData)) {
       Sfx.error()
       return
     }
     Sfx.heal()
-    if (canRestoreMana) {
-      targetHero.mp += manaValue
-      if (targetHero.mp > targetHero.maxMp) {
-        targetHero.mp = targetHero.maxMp
-      }
-    }
-    if (canHeal) {
-      targetHero.hp += healValue
-      if (targetHero.hp > targetHero.maxHp) {
-        targetHero.hp = targetHero.maxHp
-      }
-    }
     this.game.inventory.removeItem(itemName, 1)
     this.registry.set('partyData', this.partyData)
     this.closeMenu()

@@ -2,8 +2,8 @@ import { itemIndex } from './items/itemIndex'
 
 // Equipment module, works on the plain hero objects stored in partyData
 export const Equipment = {
-  slots: ['weapon', 'armor'],
-  stats: ['attack', 'magic', 'defense', 'magicDefense', 'speed'],
+  slots: ['weapon', 'armor', 'accessory'],
+  stats: ['attack', 'magic', 'defense', 'magicDefense', 'speed', 'crit'],
 
   // Sums a stat (one of the stats above) over everything the hero has equipped
   getBonus: function (hero, stat) {
@@ -12,6 +12,14 @@ export const Equipment = {
       const itemData = itemIndex[equipped[slot]]
       return total + ((itemData && itemData[stat]) || 0)
     }, 0)
+  },
+
+  // Everything the hero's equipment lists under wards (statuses) or resist (kinds of attack)
+  getTraits: function (hero, trait) {
+    const equipped = hero.equipment || {}
+    return this.slots.flatMap(
+      (slot) => (itemIndex[equipped[slot]] || {})[trait] || []
+    )
   },
 
   // Stat change the hero would get from equipping the item, compared to what is in that slot now

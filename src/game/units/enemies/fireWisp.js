@@ -23,6 +23,18 @@ fireWisp.stats = {
   magic: 9,
   magicDefense: 6,
   xp: 12,
+  weak: ['ice', 'blade'],
+  resist: ['fire'],
+  guard: 2,
+  wards: ['burn'],
   loot: [{ item: 'Elixir', chance: 0.25 }],
-  skills: [{ name: 'Ember', power: 1.4, type: 'magic', element: 'fire' }],
+  skills: [
+    {
+      name: 'Ember',
+      power: 1.4,
+      type: 'magic',
+      element: 'fire',
+      inflict: { status: 'burn', chance: 0.4 },
+    },
+  ],
 }

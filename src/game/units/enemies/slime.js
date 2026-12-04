@@ -20,6 +20,16 @@ slime.stats = {
   damage: 4,
   speed: 6,
   xp: 6,
+  weak: ['fire', 'arrow'],
+  resist: [],
+  guard: 2,
   loot: [{ item: 'Potion', chance: 0.25 }],
-  skills: [],
+  skills: [
+    {
+      name: 'Acid Slam',
+      power: 1.1,
+      type: 'physical',
+      inflict: { status: 'expose', chance: 0.5 },
+    },
+  ],
 }

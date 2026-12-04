@@ -1,12 +1,13 @@
-// power multiplies the ranger's attack
+// power multiplies the ranger's attack. See warriorSkills.js for the other fields
 export const rangerSkills = [
   {
     name: 'Aimed Shot',
-    description: 'A careful shot at a weak spot',
-    power: 1.8,
+    description: 'A careful shot, often critical',
+    power: 1.6,
     mpCost: 4,
     levelReq: 1,
     type: 'physical',
+    crit: 30,
   },
   {
     name: 'Volley',
@@ -18,6 +19,25 @@ export const rangerSkills = [
     type: 'physical',
   },
   {
+    name: 'Venom Shot',
+    description: 'A poisoned arrow for one foe',
+    power: 1.2,
+    mpCost: 6,
+    levelReq: 3,
+    type: 'physical',
+    inflict: { status: 'poison', chance: 0.85 },
+  },
+  {
+    name: 'First Aid',
+    description: 'Bandage an ally, cures ailments',
+    healPart: 0.3,
+    cures: true,
+    mpCost: 8,
+    levelReq: 4,
+    target: 'ally',
+    type: 'support',
+  },
+  {
     name: 'Arrow Rain',
     description: 'A storm of arrows on all foes',
     power: 1.6,
@@ -27,11 +47,40 @@ export const rangerSkills = [
     type: 'physical',
   },
   {
+    name: 'Tailwind',
+    description: 'The party acts sooner for a while',
+    mpCost: 12,
+    levelReq: 6,
+    target: 'party',
+    type: 'support',
+    gives: ['haste'],
+  },
+  {
+    name: 'Pin Down',
+    description: 'Slows a foe and breaks its guard',
+    power: 1.7,
+    mpCost: 11,
+    levelReq: 7,
+    type: 'physical',
+    breaks: 2,
+    inflict: { status: 'chill', chance: 0.8 },
+  },
+  {
     name: 'Snipe',
     description: 'A deadly shot from afar',
     power: 3.2,
     mpCost: 14,
     levelReq: 8,
     type: 'physical',
+  },
+  {
+    name: 'Star Arrow',
+    description: 'An arrow of light through one foe',
+    power: 4.4,
+    mpCost: 26,
+    levelReq: 11,
+    type: 'physical',
+    element: 'light',
+    crit: 15,
   },
 ]

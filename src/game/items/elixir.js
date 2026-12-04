@@ -11,3 +11,11 @@ export const HiElixir = {
   manaValue: 60,
   tier: 2,
 }
+
+export const Ambrosia = {
+  name: 'Ambrosia',
+  description: 'Restores all HP and MP',
+  healPart: 1,
+  manaPart: 1,
+  tier: 3,
+}

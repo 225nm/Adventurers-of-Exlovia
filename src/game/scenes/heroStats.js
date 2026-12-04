@@ -4,14 +4,18 @@ import { Sfx } from '../audio/sfx'
 import { Progression } from '../progression'
 import { skillsIndex } from '../skills/skillsIndex'
 import { Ui } from '../ui'
+import { KINDS } from '../combat'
 
-// readable names for skill types and elements on the skills page
-const ELEMENT_NAMES = {
-  fire: 'Fire',
-  ice: 'Ice',
-  lightning: 'Lightning',
-  dark: 'Dark',
+// what the skills page calls each kind of target
+const TARGET_NAMES = {
+  all: 'All foes',
+  party: 'Whole party',
+  self: 'Self',
+  ally: 'One ally',
+  fallen: 'Fallen ally',
 }
+// skills shown at once, the rest scrolls
+const SKILL_ROWS = 6
 
 // Scene for a hero's stats in the party menu, with a second page listing the class's skills
 export let StatsScene = new Phaser.Class({
@@ -48,7 +52,7 @@ export let StatsScene = new Phaser.Class({
 
   createStatsPage: function () {
     let startY = 52
-    let spacing = 14
+    let spacing = 12.3
     let equipped = this.hero.equipment || {}
     let bonus = (stat) => Equipment.getBonus(this.hero, stat)
     let withBonus = (value, extra) => `${value}` + (extra ? ` +${extra}` : '')
@@ -61,10 +65,11 @@ export let StatsScene = new Phaser.Class({
       `DAMAGE: ${withBonus(this.hero.damage, bonus('attack'))}`,
       `MAGIC:  ${withBonus(this.hero.magic || 0, bonus('magic'))}`,
       `SPEED:  ${withBonus(this.hero.speed || 0, bonus('speed'))}`,
-      `DEFENSE:${bonus('defense')}`,
-      `M.DEF:  ${bonus('magicDefense')}`,
+      `DEFENSE: ${bonus('defense')}   M.DEF: ${bonus('magicDefense')}`,
+      `CRITICAL: ${5 + bonus('crit')}%`,
       `WEAPON: ${equipped.weapon || 'None'}`,
       `ARMOR:  ${equipped.armor || 'None'}`,
+      `EXTRA:  ${equipped.accessory || 'None'}`,
     ]
     return this.add.container(
       0,
@@ -82,15 +87,15 @@ export let StatsScene = new Phaser.Class({
     this.skillCursor = 0
     let page = this.add.container(0, 0)
 
-    this.skillRows = this.skills.map((skill, i) => {
-      let y = 54 + i * 13
+    this.skillTop = 0
+    this.skillRows = this.skills.map((skill) => {
       let learned = this.hero.level >= skill.levelReq
       let color = learned ? '#ffffff' : '#7a86a8'
-      let name = this.add.colorText(62, y, skill.name, color).setOrigin(0, 0.5)
+      let name = this.add.colorText(62, 0, skill.name, color).setOrigin(0, 0.5)
       let cost = learned ? `${skill.mpCost} MP` : `LV ${skill.levelReq}`
-      let right = this.add.colorText(262, y, cost, color).setOrigin(1, 0.5)
+      let right = this.add.colorText(262, 0, cost, color).setOrigin(1, 0.5)
       page.add([name, right])
-      return y
+      return [name, right]
     })
     this.skillMarker = this.add.pixelText(52, 0, '>').setFont('pressstarty')
     page.add(this.skillMarker)
@@ -116,18 +121,29 @@ export let StatsScene = new Phaser.Class({
       this.skillMarker.visible = false
       return
     }
-    this.skillMarker.setPosition(52, this.skillRows[this.skillCursor])
+    this.skillTop = Phaser.Math.Clamp(
+      this.skillTop,
+      Math.max(0, this.skillCursor - SKILL_ROWS + 1),
+      this.skillCursor
+    )
+    let y = (row) => 54 + (row - this.skillTop) * 13
+    this.skillRows.forEach((texts, i) => {
+      let shown = i >= this.skillTop && i < this.skillTop + SKILL_ROWS
+      texts.forEach((text) => (text.setVisible(shown).y = y(i)))
+    })
+    this.skillMarker.setPosition(52, y(this.skillCursor))
 
     let magic = skill.type === 'magic'
-    let kind = magic
-      ? `${ELEMENT_NAMES[skill.element] || 'Arcane'} magic`
-      : 'Physical'
-    let target = skill.target === 'all' ? 'All foes' : 'One foe'
+    let kind = magic ? `${KINDS[skill.element] || 'Arcane'} magic` : 'Physical'
+    if (skill.type === 'support') kind = 'Support'
+    let target = TARGET_NAMES[skill.target] || 'One foe'
     this.skillInfo.setText(`${kind} - ${target}`)
     this.skillDescription.setText(skill.description || '')
     this.skillPower.setText(
       this.hero.level >= skill.levelReq
-        ? `Power: ${skill.power}x ${magic ? 'MAG' : 'DMG'}`
+        ? skill.power
+          ? `Power: ${skill.power}x ${magic ? 'MAG' : 'DMG'}`
+          : ''
         : `Learned at level ${skill.levelReq}`
     )
   },

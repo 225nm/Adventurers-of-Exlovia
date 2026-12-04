@@ -23,12 +23,22 @@ frostWisp.stats = {
   magic: 10,
   magicDefense: 6,
   xp: 15,
+  weak: ['fire', 'blade'],
+  resist: ['ice'],
+  guard: 2,
+  wards: ['chill'],
   loot: [
     { item: 'Elixir', chance: 0.3 },
     { item: 'Mage Robe', chance: 0.05 },
   ],
   skills: [
-    { name: 'Frost', power: 1.4, type: 'magic', element: 'ice' },
+    {
+      name: 'Frost',
+      power: 1.4,
+      type: 'magic',
+      element: 'ice',
+      inflict: { status: 'chill', chance: 0.4 },
+    },
     {
       name: 'Hailstorm',
       power: 0.9,
