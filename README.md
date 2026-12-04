@@ -32,21 +32,20 @@ To launch the game initially open a terminal and run the command "npm i". Then r
 
 Currently under development. V.0.5.0 was the final release for the 1DV613 course, Mjukvaruutvecklingsprojekt, and development has continued since.
 
-The game currently features:
+Everything in the game is described in [DOCUMENTATION.md](DOCUMENTATION.md). The game currently features:
 
 - Choosing a starting party of two out of three classes (Warrior, Mage, Ranger), with the third joining on floor 3
 - A dungeon of randomly generated floors, where every staircase leads to stronger enemies and better loot
-- Nine enemy types that appear as you go deeper, each with their own skills, defenses and drops
-- Turn-based combat with physical and magic damage, skills that scale with your stats, and battle animations and effects
-- An equipment system with weapons and armor in three tiers, found in chests and dropped by enemies
+- Nine enemy types that appear as you go deeper, each with their own skills, weaknesses and drops, and a boss on every 5th floor
+- Turn-based combat with weaknesses, status effects, items, signature moves, and battle animations and effects
+- An equipment system with weapons, armor and accessories in three tiers, found in chests and dropped by enemies
 - Leveling up, a save and load system with autosaving on the stairs, and a game over screen
 - Synthesized music and sound effects, and an options menu with volume controls
 - Original pixel art for all characters, enemies, tiles and backgrounds
 
 Still missing or unfinished:
 
-- Items can't be used in combat yet
 - There's no victory condition, the floors go on forever
-- Balancing has only had light testing
+- Balancing has mostly been tested with simulated battles
 - Classes can't be switched and skills can't be mixed between classes
-- Equipment can be swapped but not unequipped, and there's no turn order display
+- Equipment can be swapped but not unequipped

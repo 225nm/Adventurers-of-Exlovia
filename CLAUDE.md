@@ -27,6 +27,7 @@ Prettier style: no semicolons, single quotes, 2-space indent, `trailingComma: 'e
 - Work end to end without check-ins: make design decisions yourself and report them at the end.
 - When you suggest an improvement that fits the current task, implement it instead of asking.
 - Commit to the `claude` branch when a change is verified (game runs, lint passes). Never push.
+- Document everything you add or change in the game in `DOCUMENTATION.md`, in the same commit: update the section it belongs to (including the tables, which must match the data) and add a line under today's date in its History. It is written for players and developers alike, so keep it plain.
 - Only stop to ask when a choice would be hard to undo or changes the game's design direction.
 
 ## Architecture

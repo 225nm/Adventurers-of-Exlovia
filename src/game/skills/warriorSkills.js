@@ -1,7 +1,8 @@
 // power multiplies the user's attack (physical skills) or magic (magic skills),
 // so skills grow stronger as the hero levels up and finds better equipment.
-// Optional: inflict { status, chance }, breaks (guard lost by a weak hit, usually 1), crit (extra chance
-// in percent). Support skills: gives (statuses), heal, healPart, cures, revive. See combat.js
+// Optional: inflict { status, chance }, breaks (guard lost by a weak hit, usually 1), pierce (wears down
+// guard without hitting a weakness), crit (extra chance in percent). Support skills: gives (statuses),
+// heal, healPart, cures, revive. See combat.js
 export const warriorSkills = [
   {
     name: 'Heavy Strike',
@@ -37,6 +38,7 @@ export const warriorSkills = [
     levelReq: 4,
     type: 'physical',
     breaks: 2,
+    pierce: true,
     inflict: { status: 'expose', chance: 0.9 },
   },
   {
@@ -74,5 +76,6 @@ export const warriorSkills = [
     levelReq: 11,
     type: 'physical',
     breaks: 3,
+    pierce: true,
   },
 ]

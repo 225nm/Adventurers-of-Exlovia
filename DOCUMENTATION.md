@@ -1,0 +1,324 @@
+# Documentation
+
+What is in Adventurers of Exlovia and how it works. The history at the end lists what was added and when. For how to install and run the game, see [README.md](README.md).
+
+## Contents
+
+- [Combat](#combat)
+- [Heroes and skills](#heroes-and-skills)
+- [Items and equipment](#items-and-equipment)
+- [Enemies and bosses](#enemies-and-bosses)
+- [The dungeon](#the-dungeon)
+- [Menus, saving and sound](#menus-saving-and-sound)
+- [Where things are in the code](#where-things-are-in-the-code)
+- [History](#history)
+
+## Combat
+
+Each round, everyone acts in order of speed. The strip at the left edge of the screen shows who is next. On their turn a hero can:
+
+- **Attack** one enemy with their weapon.
+- Use a **skill**, which usually costs MP.
+- Use an **item**.
+- **Defend**, which halves the damage they take until their next turn and restores some MP.
+
+Before you confirm a skill or a target, a yellow number shows how much damage it will do.
+
+### Weaknesses, guard and stagger
+
+Every attack has a kind: blade, arrow, fire, ice, lightning, light or dark. Under each enemy is a number, its **guard**, followed by its weaknesses. A weakness shows as "?" until you have tried that kind on that type of enemy, and after that the game remembers it.
+
+Hitting a weakness does 50% more damage and lowers the guard by 1. Some skills lower it by more, or without hitting a weakness. At 0 the enemy **staggers**: it loses its turn and takes 50% more damage. Attacks an enemy resists do half damage.
+
+### Critical hits
+
+Every attack has a 5% chance to do 50% more damage. Some skills and equipment raise the chance.
+
+### Charged attacks
+
+Some enemies prepare their strongest attack a turn ahead, and a message warns you. Defend, or stun or stagger the enemy to cancel it.
+
+### Burst
+
+The thin gold gauge under each hero's name fills when they land hits, find weaknesses, use support skills and take damage. It carries over between battles. When it is full, a star appears beside Skills, and the hero's signature move is first in the skill list. It costs no MP and empties the gauge.
+
+### Statuses
+
+Statuses last for a number of the affected unit's own turns. Bosses act twice a round, so theirs last twice as many turns.
+
+| Status  | Turns | Effect                                                                     |
+| ------- | ----- | -------------------------------------------------------------------------- |
+| Poison  | 3     | Loses 8% of max HP each turn                                               |
+| Burn    | 2     | Loses 10% of max HP each turn                                              |
+| Chill   | 3     | Half speed                                                                 |
+| Stun    | 1     | Loses its turn                                                             |
+| Weaken  | 3     | Does 30% less damage                                                       |
+| Expose  | 3     | Takes 30% more damage                                                      |
+| Power   | 3     | Does 30% more damage                                                       |
+| Protect | 3     | Takes 35% less damage                                                      |
+| Haste   | 3     | Acts sooner                                                                |
+| Regen   | 3     | Regains 10% of max HP each turn                                            |
+| Provoke | 2     | Enemies' single-target attacks go for this hero, who takes 20% less damage |
+
+Poison, burn and regen have a quarter of their effect on bosses.
+
+## Heroes and skills
+
+You pick two of the three heroes at the start, and the third joins on floor 3. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
+
+### Warrior
+
+Strong and tough, with a sword (blade attacks).
+
+| Skill            | Level | MP  | Target      | What it does                      |
+| ---------------- | ----- | --- | ----------- | --------------------------------- |
+| Heavy Strike     | 1     | 4   | One foe     | A crushing blow on one foe        |
+| Provoke          | 2     | 4   | Self        | Draw every attack, and brace      |
+| Whirlwind        | 3     | 8   | All foes    | Spin and slash at every foe       |
+| Shatter          | 4     | 8   | One foe     | Breaks guard and exposes a foe    |
+| Cleave           | 5     | 10  | One foe     | A mighty strike that splits armor |
+| War Cry          | 6     | 14  | Whole party | The party hits harder for a while |
+| Quake            | 8     | 16  | All foes    | Shake all foes, may stun them     |
+| Dragonfall       | 11    | 26  | One foe     | Leap high and break any guard     |
+| **Titan Cleave** | Burst | 0   | One foe     | Smashes through any guard         |
+
+### Mage
+
+Spells of every element, healing and protection. The staff's basic attack is weak.
+
+| Skill        | Level | MP  | Target      | What it does                     |
+| ------------ | ----- | --- | ----------- | -------------------------------- |
+| Fireball     | 1     | 5   | One foe     | A ball of fire, may burn one foe |
+| Icebolt      | 2     | 7   | One foe     | A shard of ice, may slow one foe |
+| Mend         | 2     | 7   | One ally    | Close the wounds of one ally     |
+| Firestorm    | 3     | 12  | All foes    | Rain fire down on every foe      |
+| Barrier      | 4     | 14  | Whole party | A shield of light for the party  |
+| Thunder      | 5     | 14  | One foe     | Lightning that may stun one foe  |
+| Radiance     | 6     | 15  | One foe     | Searing light that weakens a foe |
+| Blizzard     | 7     | 22  | All foes    | Freeze every foe in a storm      |
+| Raise        | 8     | 24  | Fallen ally | Call a fallen ally back          |
+| Renewal      | 9     | 28  | Whole party | Heal and cure the whole party    |
+| Meteor       | 10    | 35  | All foes    | Bring a falling star down on all |
+| **Starfall** | Burst | 0   | All foes    | Stars rain on every foe          |
+
+### Ranger
+
+Fast, with a bow (arrow attacks) and a knack for critical hits.
+
+| Skill           | Level | MP  | Target      | What it does                      |
+| --------------- | ----- | --- | ----------- | --------------------------------- |
+| Aimed Shot      | 1     | 4   | One foe     | A careful shot, often critical    |
+| Volley          | 2     | 7   | All foes    | Loose arrows at every foe         |
+| Venom Shot      | 3     | 6   | One foe     | A poisoned arrow for one foe      |
+| First Aid       | 4     | 8   | One ally    | Bandage an ally, cures ailments   |
+| Arrow Rain      | 5     | 14  | All foes    | A storm of arrows on all foes     |
+| Tailwind        | 6     | 12  | Whole party | The party acts sooner for a while |
+| Pin Down        | 7     | 11  | One foe     | Slows a foe and breaks its guard  |
+| Snipe           | 8     | 14  | One foe     | A deadly shot from afar           |
+| Star Arrow      | 11    | 26  | One foe     | An arrow of light through one foe |
+| **Eagle Storm** | Burst | 0   | All foes    | A critical hit on every foe       |
+
+## Items and equipment
+
+Items come from chests and defeated enemies. "Found from" is the first floor where chests can hold them.
+
+### Healing and support
+
+The Camp Kit only works outside battle, and the Antidote and Phoenix Plume only in battle.
+
+| Item          | Found from | What it does                   |
+| ------------- | ---------- | ------------------------------ |
+| Antidote      | Floor 1    | Cures every ailment            |
+| Phoenix Plume | Floor 1    | Revives a fallen ally          |
+| Potion        | Floor 1    | Restores 40 HP                 |
+| Elixir        | Floor 1    | Restores 20 MP                 |
+| Camp Kit      | Floor 3    | Rest: restores the whole party |
+| Hi-Potion     | Floor 3    | Restores 120 HP                |
+| Hi-Elixir     | Floor 3    | Restores 60 MP                 |
+| X-Potion      | Floor 6    | Restores all HP                |
+| Ambrosia      | Floor 6    | Restores all HP and MP         |
+
+### Battle items
+
+These only work in battle.
+
+| Item        | Found from | What it does                |
+| ----------- | ---------- | --------------------------- |
+| Fire Bomb   | Floor 1    | Burns every foe             |
+| Frost Bomb  | Floor 1    | Freezes every foe           |
+| Stone Tonic | Floor 3    | The party takes less damage |
+| Storm Jar   | Floor 3    | Lightning strikes every foe |
+| War Drum    | Floor 3    | The party hits harder       |
+| Holy Water  | Floor 6    | Light burns every foe       |
+
+### Seeds
+
+Rare. They raise a hero's stats permanently, and are used from the inventory.
+
+| Item        | Found from | What it does         |
+| ----------- | ---------- | -------------------- |
+| Life Seed   | Floor 1    | Max HP +12, for good |
+| Spirit Seed | Floor 1    | Max MP +8, for good  |
+| Power Seed  | Floor 3    | Damage +2, for good  |
+| Swift Seed  | Floor 3    | Speed +1, for good   |
+| Wisdom Seed | Floor 3    | Magic +2, for good   |
+
+### Weapons
+
+| Item           | Found from | What it does                   |
+| -------------- | ---------- | ------------------------------ |
+| Hunting Bow    | Floor 1    | Attack +3                      |
+| Iron Sword     | Floor 1    | Attack +4                      |
+| Oak Staff      | Floor 1    | Magic +3                       |
+| Crystal Staff  | Floor 3    | Magic +7                       |
+| Flame Sword    | Floor 3    | Attack +7, strikes with fire   |
+| Frost Bow      | Floor 3    | Attack +6, strikes with ice    |
+| Longbow        | Floor 3    | Attack +7                      |
+| Steel Sword    | Floor 3    | Attack +9                      |
+| Venom Fang     | Floor 3    | Attack +6, attacks may poison  |
+| Archmage Staff | Floor 6    | Magic +13                      |
+| Dawn Bow       | Floor 6    | Attack +12, strikes with light |
+| Elven Bow      | Floor 6    | Attack +13, Speed +3           |
+| Mythril Blade  | Floor 6    | Attack +16                     |
+| Storm Blade    | Floor 6    | Attack +13, adds lightning     |
+
+### Armor
+
+| Item          | Found from | What it does                  |
+| ------------- | ---------- | ----------------------------- |
+| Chain Mail    | Floor 1    | Defense +3                    |
+| Leather Armor | Floor 1    | Defense +1, Speed +1          |
+| Mage Robe     | Floor 1    | Magic Defense +3              |
+| Flame Cloak   | Floor 3    | DEF +3, M.Def +3, halves fire |
+| Frost Cloak   | Floor 3    | DEF +3, M.Def +3, halves ice  |
+| Iron Plate    | Floor 3    | Defense +6                    |
+| Silk Robe     | Floor 3    | M.Def +6, Defense +1          |
+| Dragon Scale  | Floor 6    | DEF +7, M.Def +6, halves fire |
+| Mythril Mail  | Floor 6    | Defense +10, M.Def +2         |
+| Sage Robe     | Floor 6    | M.Def +10, Magic +3           |
+
+### Accessories
+
+| Item         | Found from | What it does                   |
+| ------------ | ---------- | ------------------------------ |
+| Focus Ring   | Floor 1    | Magic +3                       |
+| Power Ring   | Floor 1    | Attack +3                      |
+| Swift Boots  | Floor 1    | Speed +4                       |
+| Lucky Coin   | Floor 3    | Critical hits +15%             |
+| Mana Stone   | Floor 3    | Magic +2, restores 3 MP a turn |
+| Purity Charm | Floor 3    | No poison, burn or chill       |
+| Troll Band   | Floor 3    | Defense +2, heals 5 HP a turn  |
+| Hawk Eye     | Floor 6    | Critical hits +25%, Speed +3   |
+| Hero Medal   | Floor 6    | Attack +6, Magic +6            |
+| Chief's Belt | Boss       | Attack +7, Defense +5          |
+| Crimson Eye  | Boss       | Magic +10, 4 MP a turn         |
+| Dragon Heart | Boss       | ATK +9, MAG +9, 15 HP a turn   |
+
+## Enemies and bosses
+
+HP is for floor 1 and grows with every floor. Skills marked \* are charged a turn ahead.
+
+| Enemy      | From floor | HP  | Weak to                | Resists | Guard | Skills                               |
+| ---------- | ---------- | --- | ---------------------- | ------- | ----- | ------------------------------------ |
+| Bat        | 1          | 35  | Arrow, Lightning, Ice  | -       | 2     | Bite                                 |
+| Slime      | 1          | 45  | Fire, Arrow            | -       | 2     | Acid Slam                            |
+| Fire Wisp  | 2          | 60  | Ice, Blade             | Fire    | 2     | Ember                                |
+| Goblin     | 2          | 80  | Blade, Ice             | -       | 2     | Twin Slash                           |
+| Ogre       | 2          | 100 | Arrow, Fire            | -       | 3     | Smash\*                              |
+| Frost Wisp | 3          | 75  | Fire, Blade            | Ice     | 2     | Frost, Hailstorm                     |
+| O. Dragon  | 3          | 175 | Ice, Arrow             | Fire    | 4     | Scorch, Inferno\*                    |
+| Dark Mage  | 4          | 125 | Light, Arrow, Blade    | Dark    | 3     | Shadow Bolt, Hex Storm, Dark Mending |
+| B. Dragon  | 5          | 275 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero\*        |
+
+### Bosses
+
+On every 5th floor a boss guards the stairs, which stay closed until it is beaten. After floor 15 the same three return, stronger. HP is for the floor listed.
+
+A boss acts twice a round. At half its HP it rages: it shakes off its ailments, restores its guard, hits harder and unlocks the skills marked (rage).
+
+| Boss         | Floor | HP   | Weak to                | Resists     | Guard | Skills                                                      | Always drops            |
+| ------------ | ----- | ---- | ---------------------- | ----------- | ----- | ----------------------------------------------------------- | ----------------------- |
+| Ogre Chief   | 5     | 1948 | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash*, War Cry, Earthsplit* (rage)           | Chief's Belt, Hi-Potion |
+| Crimson Sage | 10    | 3593 | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star\* (rage) | Crimson Eye, Hi-Elixir  |
+| Elder Dragon | 15    | 5936 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath\*, Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
+
+## The dungeon
+
+- Every floor is a map with chests, roaming enemies and stairs down. The enemy you touch leads the battle.
+- Going down the stairs restores half the party's HP and MP and saves the game. Enemies get stronger and loot gets better with each floor.
+- Winning a battle restores 10% of max MP, and the game saves.
+- Heroes who fell in a battle you won get up with 1 HP. If everyone falls the game is over, and Continue loads the last save.
+- Floors have their own light and weather: day, afternoon, dusk, night and rain, and a violet abyss from floor 10.
+
+## Menus, saving and sound
+
+- **World menu** (C): party, items, save, options and quit. The party page leads to each hero's stats and skills.
+- **Saving**: the game saves after each victory, on the stairs and from the menu. Saves from older versions still load.
+- **Sound**: all music and sound effects are made by the game itself, and the volumes are in the options.
+
+## Where things are in the code
+
+Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture in detail.
+
+| What                                  | Where                    |
+| ------------------------------------- | ------------------------ |
+| Combat rules and numbers              | `combat.js`, `units.js`  |
+| Battle flow and battle menus          | `scenes/battle.js`       |
+| Battle animations                     | `battleAnimations.js`    |
+| Skills and signature moves            | `skills/`                |
+| Items and equipment                   | `items/`, `equipment.js` |
+| Enemies and bosses                    | `units/enemies/`         |
+| Floors, enemy strength and boss order | `progression.js`         |
+| Loot                                  | `loot.js`                |
+| Map                                   | `scenes/world.js`        |
+| Pictures                              | `art/`                   |
+| Light, weather and effects            | `fx/`                    |
+| Music and sound                       | `audio/`                 |
+| Saving                                | `save.js`                |
+
+## History
+
+Newest first.
+
+### 2026-12-05
+
+- Burst gauge and a signature move for each hero
+- Three bosses guarding the stairs, with their own music and accessories
+- Tougher enemies, so battles last longer, and some MP back after each win
+- Shatter, Pin Down and Dragonfall wear down any guard, as their descriptions say
+- This documentation
+
+### 2026-12-04
+
+- Weaknesses, guard and stagger, statuses, critical hits, charged attacks and Defend
+- Items can be used in battle, and the turn order is shown
+- New skills for every hero, including healing, support and reviving
+- Battle items, seeds, accessories, and more weapons, armor and potions
+- The heroes and all nine monsters repainted as finer pixel art
+
+### 2026-11-27
+
+- Hand-placed pixel art for the heroes and monsters
+- Glass menu windows and a new battle screen
+
+### 2026-11-25
+
+- The game is drawn at 1920x1080 with smooth text
+- Painted backdrops and map
+- Lighting, glow and weather, with a mood for each floor
+- Reworked battle effects
+
+### 2026-10-30
+
+- Dungeon floors that get harder, and a game over screen
+- Choice of starting party
+- New enemies, and loot that gets better with each floor
+- Skills that grow with the hero's stats, a speed stat, and damage shown before you attack
+- Original art in place of the old graphics
+
+### 2026-10-29
+
+- Equipment, and separate physical and magic damage
+- Music, sound effects and an options menu
+- Battle animations
+- Saves from older versions can be loaded

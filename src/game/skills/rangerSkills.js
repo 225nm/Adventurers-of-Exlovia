@@ -63,6 +63,7 @@ export const rangerSkills = [
     levelReq: 7,
     type: 'physical',
     breaks: 2,
+    pierce: true,
     inflict: { status: 'chill', chance: 0.8 },
   },
   {
