@@ -48,7 +48,9 @@ export var Unit = new Phaser.Class({
   preUpdate: function (time, delta) {
     Phaser.GameObjects.Sprite.prototype.preUpdate.call(this, time, delta)
     if (!this.shadow) return
-    const width = Math.round(this.displayWidth * (this.hovering ? 0.5 : 0.7))
+    const width =
+      this.shadowWidth ||
+      Math.round(this.displayWidth * (this.hovering ? 0.5 : 0.7))
     if (this.shadow.width !== width) {
       this.shadow.setSize(width, Math.max(4, Math.round(width / 5)))
     }
@@ -241,6 +243,8 @@ export var PlayerCharacter = new Phaser.Class({
     this.xp = xp || 0
     this.level = level || 1
     this.maxHp = maxHp || hp
+    // under the feet, not the weapon and cloak reaching out on both sides
+    this.shadowWidth = 36
 
     this.updateStatusBar()
   },

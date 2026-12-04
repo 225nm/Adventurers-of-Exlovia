@@ -15,10 +15,13 @@ import {
   dragonBlueSprite,
 } from './monsters'
 
-// screen pixels per sprite pixel in battle, menus showing a battle sprite scale it from this
-export const BATTLE_PIXEL = 6
-// on the map: the leader and the monsters roaming it
+// screen pixels per sprite pixel of the monsters, in battle and roaming the map
+const BATTLE_PIXEL = 6
 const MAP_PIXEL = 2
+// the heroes are drawn in finer pixels. Menus showing a battle sprite scale it from HERO_PIXEL
+export const HERO_PIXEL = 3
+const HERO_MAP_PIXEL = 1
+const HERO_TITLE_PIXEL = 6
 
 // The pixel sprites, by the texture keys they are made as and how many screen pixels each sprite
 // pixel takes there. Whole numbers keep every pixel the same size on the 1920x1080 screen. Keys
@@ -27,22 +30,22 @@ const SPRITES = [
   {
     make: warriorSprite,
     keys: {
-      'battler-warrior': BATTLE_PIXEL,
-      'map-warrior': MAP_PIXEL,
-      'title-knight': 10,
+      'battler-warrior': HERO_PIXEL,
+      'map-warrior': HERO_MAP_PIXEL,
+      'title-knight': HERO_TITLE_PIXEL,
     },
   },
   {
     make: mageSprite,
     keys: {
-      'battler-mage': BATTLE_PIXEL,
-      'map-mage': MAP_PIXEL,
-      'title-mage': 10,
+      'battler-mage': HERO_PIXEL,
+      'map-mage': HERO_MAP_PIXEL,
+      'title-mage': HERO_TITLE_PIXEL,
     },
   },
   {
     make: rangerSprite,
-    keys: { 'battler-ranger': BATTLE_PIXEL, 'map-ranger': MAP_PIXEL },
+    keys: { 'battler-ranger': HERO_PIXEL, 'map-ranger': HERO_MAP_PIXEL },
   },
   ...[
     ['slime', slimeSprite],

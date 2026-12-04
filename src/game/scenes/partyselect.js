@@ -7,7 +7,6 @@ import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
 import { HD } from '../hd'
-import { BATTLE_PIXEL } from '../art/pixel'
 
 // Number of heroes picked at the start, the rest join later (see Progression.recruitFloor)
 const PARTY_SIZE = 2
@@ -16,6 +15,8 @@ const CARD_X = [56, 160, 264]
 const CARD_W = 96
 const CARD_TOP = 42
 const CARD_H = 156
+// the ground the heroes stand on
+const HERO_Y = 106
 
 // New game party selection: pick the starting heroes from the hero classes
 export let PartySelectScene = new Phaser.Class({
@@ -91,8 +92,8 @@ export let PartySelectScene = new Phaser.Class({
       .setVisible(false)
     this.add.ellipse(x, 104, 30, 6, 0x05041a, 0.5)
     const hero = this.add
-      .image(x, 80, `battler-${type.toLowerCase()}`)
-      .setScale(4 / BATTLE_PIXEL)
+      .image(x, HERO_Y, `battler-${type.toLowerCase()}`)
+      .setOrigin(0.5, 1)
     this.add.pixelText(x, 116, type.toUpperCase())
     this.add.pixelText(x, 128, HeroClass.description).setFont('pressstartb')
     ;[
@@ -186,7 +187,7 @@ export let PartySelectScene = new Phaser.Class({
       if (current === card.current) return
       card.current = current
       this.tweens.killTweensOf([card.glow, card.hero])
-      card.hero.y = 80
+      card.hero.y = HERO_Y
       this.tweens.add({
         targets: card.glow,
         alpha: current ? 0.4 : 0,
@@ -195,7 +196,7 @@ export let PartySelectScene = new Phaser.Class({
       if (current) {
         this.tweens.add({
           targets: card.hero,
-          y: 78,
+          y: HERO_Y - 2,
           duration: 500,
           yoyo: true,
           repeat: -1,

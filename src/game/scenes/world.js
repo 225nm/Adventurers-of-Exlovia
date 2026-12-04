@@ -111,8 +111,8 @@ export var WorldScene = new Phaser.Class({
       this.scene.launch('WorldMenuScene')
     })
 
-    // the party leader walks the map: a small copy of their battle painting, facing right, flipped
-    // to walk left, waddling as it goes (see walk)
+    // the party leader walks the map: a small copy of their battle sprite, facing right, flipped
+    // to walk left, hopping as it goes (see walk)
     let leader = this.registry.get('partyData')[0].type
     this.player = this.physics.add.sprite(
       50,
@@ -296,7 +296,7 @@ export var WorldScene = new Phaser.Class({
       this.movingShadows.push({ target, shadow, lift })
       return shadow
     }
-    addShadow(this.player, 13)
+    addShadow(this.player, 18)
     this.spawns.getChildren().forEach((enemy) => {
       const hover = enemiesIndex[enemy.enemyType].sprite.hover
       addShadow(enemy, Math.max(10, enemy.displayWidth * 0.8), hover ? 5 : 0)
@@ -412,7 +412,11 @@ export var WorldScene = new Phaser.Class({
     if (this.dustTimer > 0) return
     this.dustTimer = 170
     this.dust.setDepth(this.player.depth - 0.5)
-    this.dust.explode(2, this.player.x, this.player.y + 11)
+    this.dust.explode(
+      2,
+      this.player.x,
+      this.player.y + this.player.displayHeight / 2
+    )
   },
 
   // Floor number in the corner, and a banner announcing the floor when it starts
@@ -666,7 +670,7 @@ export var WorldScene = new Phaser.Class({
   update: function (time, delta) {
     this.followCamera()
     // nearer things (further down the map) are drawn in front
-    this.player.setDepth(this.player.y + 12)
+    this.player.setDepth(this.player.y + this.player.displayHeight / 2 + 2)
     // shadows stay under the feet of whatever moves, flyers' shadows a little further down
     this.movingShadows.forEach(({ target, shadow, lift }) => {
       shadow.setPosition(
@@ -697,7 +701,7 @@ export var WorldScene = new Phaser.Class({
     const velocity = this.player.body.velocity
     if (velocity.x || velocity.y) this.kickDust(delta)
 
-    // face the way they walk, and waddle while moving
+    // face the way they walk, and hop while moving
     if (this.cursors.left.isDown) this.player.flipX = true
     else if (this.cursors.right.isDown) this.player.flipX = false
     this.walk(velocity.x || velocity.y ? delta : 0)
@@ -774,11 +778,11 @@ export var WorldScene = new Phaser.Class({
   walk: function (delta) {
     const player = this.player
     // one sprite pixel on the map, in layout units
-    const pixel = 2 / HD.ZOOM
+    const pixel = 1 / HD.ZOOM
     let hop = 0
     if (delta) {
       this.walkTime += delta
-      hop = Math.round(Math.abs(Math.sin(this.walkTime / 75)) * 2) * pixel
+      hop = Math.round(Math.abs(Math.sin(this.walkTime / 75)) * 4) * pixel
     } else {
       this.walkTime = 0
     }
