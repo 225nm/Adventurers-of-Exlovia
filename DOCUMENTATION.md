@@ -216,19 +216,19 @@ Rare. They raise a hero's stats permanently, and are used from the inventory.
 
 ## Enemies and bosses
 
-HP is for floor 1 and grows with every floor. Skills marked \* are charged a turn ahead.
+HP is for floor 1 and grows with every floor. Skills marked (charged) are prepared a turn ahead.
 
-| Enemy      | From floor | HP  | Weak to                | Resists | Guard | Skills                               |
-| ---------- | ---------- | --- | ---------------------- | ------- | ----- | ------------------------------------ |
-| Bat        | 1          | 35  | Arrow, Lightning, Ice  | -       | 2     | Bite                                 |
-| Slime      | 1          | 45  | Fire, Arrow            | -       | 2     | Acid Slam                            |
-| Fire Wisp  | 2          | 60  | Ice, Blade             | Fire    | 2     | Ember                                |
-| Goblin     | 2          | 80  | Blade, Ice             | -       | 2     | Twin Slash                           |
-| Ogre       | 2          | 100 | Arrow, Fire            | -       | 3     | Smash\*                              |
-| Frost Wisp | 3          | 75  | Fire, Blade            | Ice     | 2     | Frost, Hailstorm                     |
-| O. Dragon  | 3          | 175 | Ice, Arrow             | Fire    | 4     | Scorch, Inferno\*                    |
-| Dark Mage  | 4          | 125 | Light, Arrow, Blade    | Dark    | 3     | Shadow Bolt, Hex Storm, Dark Mending |
-| B. Dragon  | 5          | 275 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero\*        |
+| Enemy      | From floor | HP  | Weak to                | Resists | Guard | Skills                                |
+| ---------- | ---------- | --- | ---------------------- | ------- | ----- | ------------------------------------- |
+| Bat        | 1          | 35  | Arrow, Lightning, Ice  | -       | 2     | Bite                                  |
+| Slime      | 1          | 45  | Fire, Arrow            | -       | 2     | Acid Slam                             |
+| Fire Wisp  | 2          | 60  | Ice, Blade             | Fire    | 2     | Ember                                 |
+| Goblin     | 2          | 80  | Blade, Ice             | -       | 2     | Twin Slash                            |
+| Ogre       | 2          | 100 | Arrow, Fire            | -       | 3     | Smash (charged)                       |
+| Frost Wisp | 3          | 75  | Fire, Blade            | Ice     | 2     | Frost, Hailstorm                      |
+| O. Dragon  | 3          | 175 | Ice, Arrow             | Fire    | 4     | Scorch, Inferno (charged)             |
+| Dark Mage  | 4          | 125 | Light, Arrow, Blade    | Dark    | 3     | Shadow Bolt, Hex Storm, Dark Mending  |
+| B. Dragon  | 5          | 275 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero (charged) |
 
 ### Bosses
 
@@ -236,11 +236,11 @@ On every 5th floor a boss guards the stairs, which stay closed until it is beate
 
 A boss acts twice a round. At half its HP it rages: it shakes off its ailments, restores its guard, hits harder and unlocks the skills marked (rage).
 
-| Boss         | Floor | HP   | Weak to                | Resists     | Guard | Skills                                                      | Always drops            |
-| ------------ | ----- | ---- | ---------------------- | ----------- | ----- | ----------------------------------------------------------- | ----------------------- |
-| Ogre Chief   | 5     | 1948 | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash*, War Cry, Earthsplit* (rage)           | Chief's Belt, Hi-Potion |
-| Crimson Sage | 10    | 3593 | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star\* (rage) | Crimson Eye, Hi-Elixir  |
-| Elder Dragon | 15    | 5936 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath\*, Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
+| Boss         | Floor | HP   | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
+| ------------ | ----- | ---- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
+| Ogre Chief   | 5     | 1948 | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
+| Crimson Sage | 10    | 3593 | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
+| Elder Dragon | 15    | 5936 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
 
 ## The dungeon
 
