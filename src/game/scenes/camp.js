@@ -9,7 +9,8 @@ import { Scenery } from '../fx/scenery'
 import { Gold, FORGE_MAX } from '../gold'
 import { Equipment } from '../equipment'
 import { Talents } from '../talents'
-import { Progression } from '../progression'
+import { Run, AREA_KINDS } from '../run'
+import { enemiesIndex } from '../units/enemies/enemiesIndex'
 import { itemIndex } from '../items/itemIndex'
 
 const ADD = Phaser.BlendModes.ADD
@@ -35,7 +36,8 @@ const STATS = {
   crit: 'CRT',
 }
 
-// The camp between two floors: the party rests by a fire, trades, forges their gear and changes talents
+// The camp between two areas: the party rests by a fire, trades, forges their gear, changes talents and
+// picks where to go next
 export let CampScene = new Phaser.Class({
   Extends: Phaser.Scene,
 
@@ -69,7 +71,7 @@ export let CampScene = new Phaser.Class({
 
   // The battlefield by night, lit by the campfire
   createNight: function () {
-    const mood = Fx.mood(7)
+    const mood = Fx.mood('night')
     this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
     Fx.look(this, { ...mood.look, ambient: 0.5, tiltShift: 0 })
     Scenery.battleSky(this, mood, 50, -9)
@@ -158,14 +160,15 @@ export let CampScene = new Phaser.Class({
     this.entries = [
       ['PARTY', () => this.openScene('PartyScene', { mode: 'VIEW' })],
       ['ITEMS', () => this.openScene('ItemScene', {})],
+      ['BOONS', () => this.openScene('BoonScene', { returnTo: 'CampScene' })],
       ['TRADE', () => this.openTrade('buy')],
       ['FORGE', () => this.openForge()],
       ['RETRAIN', () => this.openRetrain()],
-      ['GO DOWN', () => this.descend()],
+      ['TRAVEL', () => this.openPaths()],
     ].map(([label, pick], i) => ({
       pick,
       text: this.add
-        .pixelText(MENU_X + 26, 64 + i * 18, label)
+        .pixelText(MENU_X + 26, 61 + i * 16, label)
         .setOrigin(0, 0.5),
     }))
     this.goldText = this.add
@@ -173,7 +176,7 @@ export let CampScene = new Phaser.Class({
       .setFont('pressstarty')
     // talent points waiting to be spent
     this.star = this.add
-      .image(MENU_X + MENU_W - 16, 64, 'icon-burst')
+      .image(MENU_X + MENU_W - 16, 61, 'icon-burst')
       .setScale(1.3)
     this.menu = this.ui([
       Ui.window(this, MENU_X, 46, MENU_W, 126),
@@ -186,17 +189,23 @@ export let CampScene = new Phaser.Class({
   },
   // What happened on the stairs, and what waits below
   createNews: function () {
-    const boss = Progression.bossOf(this.floor)
+    const { paths } = Run.of(this.registry)
+    const boss = paths.some((path) => path.boss)
+    const earned = this.registry.get('earned') || []
+    this.registry.set('earned', [])
     const ahead = boss
-      ? `Floor ${this.floor} is next, and a mighty foe guards it`
-      : `Floor ${this.floor} is next`
+      ? 'A boss lair lies ahead'
+      : `${paths.length} paths lead on from here`
     const news = this.registry.get('floorMessage') || 'Your party rests'
     this.registry.set('floorMessage', null)
+    const keepsake = earned.length
+      ? `    New keepsake: ${earned.join(', ')}`
+      : ''
     this.news = this.ui([
       Ui.window(this, LIST_X, 8, LIST_W, 34),
       this.add.pixelText(LIST_X + LIST_W / 2, 18, news).setFont('pressstarty'),
       this.add
-        .pixelText(LIST_X + LIST_W / 2, 31, ahead)
+        .pixelText(LIST_X + LIST_W / 2, 31, ahead + keepsake)
         .setFont(boss ? 'pressstartr' : 'pressstart'),
     ])
   },
@@ -348,7 +357,7 @@ export let CampScene = new Phaser.Class({
     }
     row.pick()
     saveSystem.saveGame(this.registry)
-    this.drawList()
+    if (!this.leaving) this.drawList()
   },
   gold: function () {
     return this.registry.get('gold') || 0
@@ -361,7 +370,7 @@ export let CampScene = new Phaser.Class({
   openTrade: function (side) {
     const other = () => this.openTrade(side === 'buy' ? 'sell' : 'buy')
     if (side === 'buy') {
-      const stock = Gold.stock(this.floor)
+      const stock = Gold.stock(this.floor, Run.of(this.registry).seed)
       this.openList(
         '<  BUY  >',
         () => stock.map((item) => this.buyRow(item)),
@@ -468,11 +477,29 @@ export let CampScene = new Phaser.Class({
     )
   },
 
-  descend: function () {
+  // Where to go next
+  openPaths: function () {
+    const { paths } = Run.of(this.registry)
+    const named = (key) => enemiesIndex[key].stats.name
+    this.openList('WHERE TO NEXT?', () =>
+      paths.map((path) => {
+        const { label, info } = AREA_KINDS[path.kind]
+        const weather = path.rain ? `${path.light}, rain` : path.light
+        return {
+          label: path.name,
+          detail: label,
+          info: path.boss
+            ? `The ${named(path.boss)} ${info}`
+            : `${info}\n${path.natives.map(named).join(', ')}  (${weather})`,
+          pick: () => this.travel(path),
+        }
+      })
+    )
+  },
+  travel: function (path) {
     this.leaving = true
     this.registry.set('menuHome', null)
-    this.registry.set('atCamp', false)
-    saveSystem.saveGame(this.registry)
+    Run.enter(this.registry, path)
     Sfx.descend()
     this.cameras.main.fadeOut(500, 0, 0, 0)
     this.fxUiCam.fadeOut(500, 0, 0, 0)

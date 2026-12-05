@@ -34,14 +34,15 @@ Currently under development. V.0.5.0 was the final release for the 1DV613 course
 
 Everything in the game is described in [DOCUMENTATION.md](DOCUMENTATION.md). The game currently features:
 
-- Choosing a starting party of two out of three classes (Warrior, Mage, Ranger), with the third joining on floor 3
-- A dungeon of randomly generated floors, where every staircase leads to stronger enemies and better loot
-- Nine enemy types that appear as you go deeper, each with their own skills, weaknesses and drops, and a boss on every 5th floor
+- Choosing a starting party of two out of three classes (Warrior, Mage, Ranger), with the third joining along the way
+- Roguelike runs through randomly generated areas, with paths to choose from, shrines that grant boons, and no way back when the party falls
+- Keepsakes that are unlocked by your runs and help you on the next one
+- Nine enemy types that appear as you go deeper, each with their own skills, weaknesses and drops, and three bosses in lairs of their own
 - Turn-based combat with weaknesses, status effects, items, signature moves, and battle animations and effects
 - An equipment system with weapons, armor and accessories in three tiers, found in chests and dropped by enemies
-- Leveling up, a save and load system with autosaving on the stairs, and a game over screen
-- Three talent paths for each hero, and gold to spend at a camp between floors on supplies, upgrades and retraining
-- An ending, once the Elder Dragon on floor 15 has fallen, with endless floors after it
+- Leveling up, and a run that saves itself so you can continue later
+- Three talent paths for each hero, and gold to spend at a camp between areas on supplies, upgrades and retraining
+- An ending, once the Elder Dragon has fallen, with endless areas after it
 - Synthesized music and sound effects, and an options menu with volume controls
 - Original pixel art for all characters, enemies, tiles and backgrounds
 

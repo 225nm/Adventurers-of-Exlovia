@@ -7,7 +7,7 @@ export let elderDragon = new Phaser.Class({
     Enemy.call(this, scene, x, y, elderDragon.sprite, elderDragon.stats)
   },
 })
-// guards the stairs of a floor instead of roaming, see Progression.bossOf
+// guards the stairs of a lair instead of roaming, see run.js
 elderDragon.boss = true
 elderDragon.sprite = {
   texture: 'boss-dragon',

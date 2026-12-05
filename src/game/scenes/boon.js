@@ -1,0 +1,126 @@
+import Phaser from 'phaser'
+import { saveSystem } from '../save'
+import { Sfx } from '../audio/sfx'
+import { Ui } from '../ui'
+import { HD } from '../hd'
+import { Run } from '../run'
+
+const ADD = Phaser.BlendModes.ADD
+const CARD_W = 112
+const CARD_H = 92
+const CARD_Y = 74
+const cardX = (i, count) => 160 + (i - (count - 1) / 2) * (CARD_W + 10)
+
+// Opened over the map at a shrine ({ shrine, returnTo }): pick one of three boons for the run. Without a
+// shrine it lists the boons the party has
+export let BoonScene = new Phaser.Class({
+  Extends: Phaser.Scene,
+
+  initialize: function BoonScene() {
+    Phaser.Scene.call(this, { key: 'BoonScene' })
+  },
+  init: function (data) {
+    this.shrine = data.shrine
+    this.returnTo = data.returnTo
+  },
+
+  create: function () {
+    this.add
+      .rectangle(-HD.OFFSET_X, 0, HD.VIEW_W, 240, 0x05041a, 0.6)
+      .setOrigin(0, 0)
+    this.offer =
+      this.shrine === undefined ? null : Run.offer(this.registry, this.shrine)
+    if (this.offer) this.createOffer()
+    else this.createList()
+    this.input.keyboard.off('keydown', this.handleInput, this)
+    this.input.keyboard.on('keydown', this.handleInput, this)
+  },
+
+  createOffer: function () {
+    this.index = 0
+    this.add.pixelText(160, 44, 'THE SHRINE OFFERS A BOON', 14)
+    this.glow = this.add
+      .image(0, CARD_Y + CARD_H / 2, 'fx-glow')
+      .setScale(4.4, 3.6)
+      .setTint(0x60c8ff)
+      .setBlendMode(ADD)
+      .setAlpha(0.4)
+    this.cards = this.offer.map((boon, i) => {
+      const x = cardX(i, this.offer.length)
+      const at = [x - CARD_W / 2, CARD_Y, CARD_W, CARD_H]
+      const frames = {
+        silver: Ui.window(this, ...at),
+        gold: Ui.window(this, ...at, { frame: 'gold' }),
+      }
+      const name = this.add.pixelText(x, CARD_Y + 20, boon.name)
+      this.add
+        .pixelText(x, CARD_Y + 54, boon.description)
+        .setMaxWidth(CARD_W - 16)
+        .setCenterAlign()
+      return { frames, name, x }
+    })
+    this.add
+      .pixelText(160, 186, 'It stays with the party for this run')
+      .setFont('pressstartb')
+    this.add.pixelText(160, 204, '< > CHOOSE   Z: TAKE IT   X: LATER')
+    this.updateCards()
+  },
+  updateCards: function () {
+    this.cards.forEach(({ frames, name }, i) => {
+      frames.gold.setVisible(i === this.index)
+      frames.silver.setVisible(i !== this.index)
+      name.setFont(i === this.index ? 'pressstarty' : 'pressstart')
+    })
+    if (this.cards.length) this.glow.x = this.cards[this.index].x
+  },
+
+  // The party's boons in two columns
+  createList: function () {
+    const boons = Run.boons(this.registry)
+    const rows = Math.ceil(boons.length / 2)
+    const spacing = Math.min(25, 184 / Math.max(1, rows))
+    const height = Math.max(70, 50 + rows * spacing)
+    const top = 120 - height / 2
+    Ui.window(this, -40, top, 400, height)
+    this.add.pixelText(160, top + 16, 'BOONS').setFont('pressstarty')
+    if (!boons.length) {
+      this.add.pixelText(160, top + 36, 'None yet, look for shrines')
+    }
+    boons.forEach((boon, i) => {
+      const x = -26 + (i % 2) * 194
+      const y = top + 34 + Math.floor(i / 2) * spacing
+      this.add.gameText(x, y, 'pressstarty', boon.name).setOrigin(0, 0.5)
+      this.add
+        .gameText(x, y + 10, 'pressstart', boon.description, 6)
+        .setOrigin(0, 0.5)
+    })
+    this.add.pixelText(160, top + height - 10, 'X BACK').setFont('pressstartg')
+  },
+
+  handleInput: function (event) {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.code]
+    const confirm = event.code === 'KeyZ' || event.code === 'Enter'
+    if (event.code === 'KeyX' || event.code === 'Escape') {
+      Sfx.cancel()
+      this.close()
+    } else if (!this.offer) {
+      if (confirm) this.close()
+    } else if (step && this.offer.length) {
+      Sfx.cursor()
+      this.index = (this.index + step + this.offer.length) % this.offer.length
+      this.updateCards()
+    } else if (confirm && this.offer.length) {
+      const run = Run.of(this.registry)
+      run.boons.push(this.offer[this.index].name)
+      run.done.shrines.push(this.shrine)
+      saveSystem.saveGame(this.registry)
+      Sfx.boost()
+      this.close()
+    }
+  },
+  close: function () {
+    this.input.keyboard.off('keydown', this.handleInput, this)
+    this.scene.stop()
+    this.scene.resume(this.returnTo)
+  },
+})

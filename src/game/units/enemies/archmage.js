@@ -7,7 +7,7 @@ export let archmage = new Phaser.Class({
     Enemy.call(this, scene, x, y, archmage.sprite, archmage.stats)
   },
 })
-// guards the stairs of a floor instead of roaming, see Progression.bossOf
+// guards the stairs of a lair instead of roaming, see run.js
 archmage.boss = true
 archmage.sprite = {
   texture: 'boss-mage',
@@ -19,7 +19,7 @@ archmage.sprite = {
 archmage.stats = {
   name: 'Crimson Sage',
   boss: true,
-  hp: 800,
+  hp: 576,
   damage: 8,
   speed: 11,
   magic: 16,

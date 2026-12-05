@@ -31,10 +31,11 @@ export let WorldMenuScene = new Phaser.Class({
     this.menuItems = []
 
     this.setupMenuItem(100, 40, 'PARTY', 'PartyMenu')
-    this.setupMenuItem(100, 70, 'ITEMS', 'ItemMenu')
-    this.setupMenuItem(100, 100, 'SAVE', 'SaveGame')
-    this.setupMenuItem(100, 130, 'OPTIONS', 'Options')
-    this.setupMenuItem(100, 160, 'QUIT', 'TitleScene')
+    this.setupMenuItem(100, 65, 'ITEMS', 'ItemMenu')
+    this.setupMenuItem(100, 90, 'BOONS', 'Boons')
+    this.setupMenuItem(100, 115, 'SAVE', 'SaveGame')
+    this.setupMenuItem(100, 140, 'OPTIONS', 'Options')
+    this.setupMenuItem(100, 165, 'QUIT', 'TitleScene')
 
     this.menuIndex = 0
     this.updateMenuVisuals()
@@ -131,6 +132,9 @@ export let WorldMenuScene = new Phaser.Class({
       // the world menu pauses while the options menu is open and resumes when it closes
       this.scene.pause()
       this.scene.launch('OptionsScene', { returnTo: 'WorldMenuScene' })
+    } else if (selection === 'Boons') {
+      this.scene.pause()
+      this.scene.launch('BoonScene', { returnTo: 'WorldMenuScene' })
     } else if (selection === 'ItemMenu') {
       this.scene.stop('PartyScene')
       this.input.keyboard.off('keydown', this.handleInput, this)
@@ -157,6 +161,8 @@ export let WorldMenuScene = new Phaser.Class({
   handleConfirmInput: function (event) {
     if (event.code === 'KeyZ' || event.code === 'Enter') {
       Sfx.confirm()
+      // the run goes on from here, so quitting can't undo anything
+      saveSystem.saveGame(this.registry)
       this.scene.stop('WorldScene')
       this.scene.start('TitleScene')
     } else if (event.code === 'KeyX' || event.code === 'Escape') {

@@ -12,13 +12,14 @@ import {
   mushrooms,
   chest,
   stairs,
+  shrine,
 } from './mapArt'
 
 // Every painting, by the texture keys it is loaded as. Each painting is rasterized once per key, at
 // `size` times its layout size (sharp at that size, instead of scaling one picture down). The
 // heroes and monsters are pixel sprites instead (see art/pixel)
 const PAINTINGS = [
-  // the map's trees, decorations, chests and stairs
+  // the map's trees, decorations, chests, stairs and shrines
   { paint: treeRound, keys: { 'tree-round': 1.35 } },
   { paint: treeDark, keys: { 'tree-dark': 1.35 } },
   { paint: treePine, keys: { 'tree-pine': 1.35 } },
@@ -29,6 +30,7 @@ const PAINTINGS = [
   { paint: mushrooms, keys: { 'deco-mushrooms': 1 } },
   { paint: chest, keys: { chest: 1 } },
   { paint: stairs, keys: { stairs: 1 } },
+  { paint: shrine, keys: { shrine: 1 } },
   // backdrops, as wide as the screen
   { paint: battlefield, keys: { 'battle-bg': 1 } },
   { paint: nightCastle, keys: { 'title-bg': 1 } },

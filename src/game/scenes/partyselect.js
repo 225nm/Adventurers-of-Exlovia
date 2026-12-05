@@ -1,14 +1,16 @@
 import Phaser from 'phaser'
 import { heroesIndex } from '../units/heroes/heroesIndex'
 import { Party } from '../party'
-import { Progression } from '../progression'
+import { Run } from '../run'
+import { Legacy } from '../legacy'
+import { saveSystem } from '../save'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
 import { HD } from '../hd'
 
-// Number of heroes picked at the start, the rest join later (see Progression.recruitFloor)
+// Number of heroes picked at the start, the other joins a little later (see run.js)
 const PARTY_SIZE = 2
 // card centers and size
 const CARD_X = [56, 160, 264]
@@ -49,11 +51,7 @@ export let PartySelectScene = new Phaser.Class({
     const firstUi = this.children.list.length
     this.add.pixelText(160, 14, 'CHOOSE YOUR PARTY').setFont('pressstarty')
     this.add
-      .pixelText(
-        160,
-        28,
-        `Pick ${PARTY_SIZE}, the other joins on floor ${Progression.recruitFloor}`
-      )
+      .pixelText(160, 28, `Pick ${PARTY_SIZE}, the other joins you soon after`)
       .setFont('pressstartg')
 
     this.cards = this.classes.map((type, i) => this.createCard(type, CARD_X[i]))
@@ -120,8 +118,15 @@ export let PartySelectScene = new Phaser.Class({
 
   handleInput: function (event) {
     if (this.confirmBox) {
-      if (event.code === 'KeyZ' || event.code === 'Enter') {
-        this.beginAdventure()
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.code]
+      if (step) {
+        Sfx.cursor()
+        const count = this.keepsakes.length
+        this.keepsake = (this.keepsake + step + count) % count
+        this.updateKeepsake()
+      } else if (event.code === 'KeyZ' || event.code === 'Enter') {
+        if (this.keepsakes[this.keepsake].open) this.beginAdventure()
+        else Sfx.error()
       } else if (event.code === 'KeyX' || event.code === 'Escape') {
         // back to picking, the last pick is undone so it can be changed
         Sfx.cancel()
@@ -237,42 +242,56 @@ export let PartySelectScene = new Phaser.Class({
     let overlay = this.add.graphics()
     overlay.fillStyle(0x000000, 0.7)
     overlay.fillRect(-HD.OFFSET_X, 0, HD.VIEW_W, 240)
-    let box = Ui.window(this, 50, 80, 220, 70)
-    let text = this.add
-      .pixelText(
-        160,
-        115,
-        `${this.picks.join(' & ')}\n\nBEGIN THE ADVENTURE?\n\n(Z) YES  (X) NO`
-      )
-      .setCenterAlign()
-    this.confirmBox = this.add.container(0, 0, [overlay, box, text])
+    let box = Ui.window(this, 30, 62, 260, 116)
+    // what earlier runs have earned, one of them can come along
+    this.keepsakes = Legacy.keepsakes()
+    this.keepsake = 0
+    this.keepsakeName = this.add.pixelText(160, 114, '')
+    this.keepsakeText = this.add.pixelText(160, 131, '')
+    this.confirmBox = this.add.container(0, 0, [
+      overlay,
+      box,
+      this.add
+        .pixelText(160, 78, this.picks.join(' & '))
+        .setFont('pressstarty'),
+      this.add.pixelText(160, 96, 'Take a keepsake:').setFont('pressstartb'),
+      this.keepsakeName,
+      this.keepsakeText,
+      this.add.pixelText(160, 160, '(Z) BEGIN   (X) BACK'),
+    ])
+    this.updateKeepsake()
     Fx.toUi(this, [this.confirmBox])
   },
+  updateKeepsake: function () {
+    const { name, description, how, open } = this.keepsakes[this.keepsake]
+    const font = open ? 'pressstart' : 'pressstartg'
+    this.keepsakeName.setText(`<  ${open ? name : '? ? ?'}  >`).setFont(font)
+    this.keepsakeText.setText(open ? description : how).setFont(font)
+  },
 
-  // Starts a fresh game with the chosen heroes. The old save is only cleared now,
+  // Starts a new run with the chosen heroes. The old save is only cleared now,
   // so backing out to the title keeps it
   beginAdventure: function () {
     Sfx.confirm()
     this.input.keyboard.off('keydown', this.handleInput, this)
-    localStorage.removeItem('party_data')
+    saveSystem.deleteSave()
     this.registry.set('inventory', [])
     this.game.inventory.items = []
     this.registry.set(
       'partyData',
       this.picks.map((type) => Party.createHero(type, 1))
     )
-    this.registry.set('floor', 1)
     this.registry.set('bestiary', {})
-    this.registry.set('bossFloor', 0)
     this.registry.set('gold', 0)
     this.registry.set('wins', 0)
-    this.registry.set('finished', false)
-    this.registry.set('atCamp', false)
+    this.registry.set('earned', [])
     this.registry.set('menuHome', null)
-    this.registry.set(
-      'floorMessage',
-      `Slay the Elder Dragon on floor ${Progression.finalFloor}`
-    )
+    this.registry.set('floorMessage', 'Find and slay the Elder Dragon')
+    Run.begin(this.registry)
+    this.keepsakes[this.keepsake].give({
+      registry: this.registry,
+      inventory: this.game.inventory,
+    })
     this.scene.start('WorldScene')
   },
 })

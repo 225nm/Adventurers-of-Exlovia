@@ -16,7 +16,7 @@ export let EndingScene = new Phaser.Class({
 
   create: function () {
     // a golden light over the field
-    const mood = Fx.mood(3)
+    const mood = Fx.mood('afternoon')
     this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
     Fx.look(this, { ...mood.look, tiltShift: 0, bloom: 0.8 })
     Scenery.battleSky(this, mood, 50, -9)
@@ -62,7 +62,7 @@ export let EndingScene = new Phaser.Class({
         .pixelText(160, 206, `${wins} battle${wins === 1 ? '' : 's'} won`)
         .setFont('pressstartb'),
       this.add
-        .pixelText(160, 219, 'Press Z to go on, the floors below are endless')
+        .pixelText(160, 219, 'Press Z to see how much further you can get')
         .setFont('pressstartg'),
     ]
     Fx.uiCamera(this, text)

@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { heroesIndex } from './units/heroes/heroesIndex'
+import { Run } from './run'
 
 const save_key = 'party_data'
 // Version 1: no version field, heroes have no magic stat or equipment
@@ -8,7 +9,8 @@ const save_key = 'party_data'
 // Version 4: heroes have speed
 // Version 5: heroes wear accessories, and what the party knows about enemies is saved
 // Version 6: heroes have talents and forged gear, and the party has gold
-const SAVE_VERSION = 6
+// Version 7: the run is saved, older saves go on as a run at the same depth
+const SAVE_VERSION = 7
 
 // Fills in stats that older saves don't have, as if the hero had them since level 1
 export function migrateHero(hero) {
@@ -43,14 +45,10 @@ export const saveSystem = {
       floor: registry.get('floor') || 1,
       // kinds of attack tried on each type of enemy
       bestiary: registry.get('bestiary') || {},
-      // the last floor whose boss has been beaten
-      bossFloor: registry.get('bossFloor') || 0,
+      run: registry.get('run'),
       gold: registry.get('gold') || 0,
-      // battles won, and whether the final boss has fallen
+      // battles won
       wins: registry.get('wins') || 0,
-      finished: !!registry.get('finished'),
-      // saved at the camp between two floors
-      atCamp: !!registry.get('atCamp'),
     }
     if (partyData) {
       localStorage.setItem(save_key, JSON.stringify(fullSaveData))
@@ -71,12 +69,15 @@ export const saveSystem = {
       }
       registry.set('floor', jsonData.floor || 1)
       registry.set('bestiary', jsonData.bestiary || {})
-      registry.set('bossFloor', jsonData.bossFloor || 0)
       registry.set('gold', jsonData.gold || 0)
       registry.set('wins', jsonData.wins || 0)
-      registry.set('finished', !!jsonData.finished)
-      registry.set('atCamp', !!jsonData.atCamp)
+      if (jsonData.run) registry.set('run', jsonData.run)
+      else Run.begin(registry, jsonData.floor || 1)
     }
+  },
+  // The party has fallen, so there is nothing to go back to
+  deleteSave: function () {
+    localStorage.removeItem(save_key)
   },
   // Resets game data
   resetGame: function (registry) {

@@ -3,10 +3,11 @@ import { Music } from '../audio/music.js'
 import { Sfx } from '../audio/sfx.js'
 import { Progression } from '../progression.js'
 import { Loot } from '../loot.js'
-import { Party } from '../party.js'
+import { Run, AREA_KINDS } from '../run.js'
+import { Legacy } from '../legacy.js'
+import { generateMap, TILE } from '../mapgen.js'
 import { saveSystem } from '../save.js'
 import { enemiesIndex } from '../units/enemies/enemiesIndex.js'
-import { heroesIndex } from '../units/heroes/heroesIndex.js'
 import { seededRandom, DECORATION_KINDS } from '../art/world'
 import { paintGround } from '../art/ground'
 import { Ui } from '../ui'
@@ -30,24 +31,25 @@ export var WorldScene = new Phaser.Class({
   preload: function () {},
 
   create: function () {
-    // create the map
-    var map = this.make.tilemap({ key: 'map' })
-
-    // first parameter is the name of the tilemap in tiled
-    var tiles = map.addTilesetImage('spritesheet', 'tiles')
-
-    // creating the layers
-    var grass = map.createLayer('Grass', tiles, 0, 0)
-    var obstacles = map.createLayer('Obstacles', tiles, 0, 0)
+    // every area has a map of its own (see mapgen.js), and what the party has done there is kept
+    this.area = Run.area(this.registry)
+    this.done = Run.of(this.registry).done
+    const layout = generateMap(this.area)
+    var map = this.make.tilemap({
+      data: layout.tiles,
+      tileWidth: TILE,
+      tileHeight: TILE,
+    })
+    var tiles = map.addTilesetImage('tiles', 'tiles', TILE, TILE, 0, 0, 1)
+    var obstacles = map.createLayer(0, tiles, 0, 0)
 
     // make all tiles in obstacles collidable
     obstacles.setCollisionByExclusion([-1])
 
-    // the map only marks where grass and trees are: the grass is a meadow painted for each floor and
-    // the trees are drawn as taller sprites, so their crowns overlap and the player can walk behind them
+    // the map only marks where the trees are: the grass is a meadow painted for each area, and the
+    // trees are drawn as taller sprites, so their crowns overlap and the player can walk behind them
     this.floor = this.registry.get('floor') || 1
-    // light and color of this depth of the dungeon: day on the first floors, night further down
-    this.mood = Fx.mood(this.floor)
+    this.mood = Fx.mood(this.area.light, this.area.rain)
     Fx.look(this, this.mood.look)
     // the static shadows (trees, bushes, rocks) are stamped into one layer, so where they overlap
     // they don't get darker than a single shadow
@@ -56,7 +58,6 @@ export var WorldScene = new Phaser.Class({
       .setOrigin(0, 0)
       .setDepth(SHADOW_DEPTH)
       .setAlpha(0.36)
-    grass.setVisible(false)
     // the ground darkens into forest floor under the woods
     const woods = []
     obstacles.forEachTile((tile) => {
@@ -70,7 +71,7 @@ export var WorldScene = new Phaser.Class({
           this,
           map.widthInPixels,
           map.heightInPixels,
-          this.floor,
+          this.area.seed,
           woods
         )
       )
@@ -83,49 +84,23 @@ export var WorldScene = new Phaser.Class({
     this.input.keyboard.off('keydown-C')
     this.input.keyboard.off('keydown-ESC')
 
-    // Input listener for the pause menu on C key
-    this.input.keyboard.on('keydown-C', () => {
-      if (
-        this.scene.isActive('WorldMenuScene') ||
-        this.scene.isActive('ItemScene') ||
-        this.scene.isActive('PartyScene')
-      )
-        return
-      if (this.scene.isActive('WorldMenuScene')) return
-      if (this.transitioning) return
-      Sfx.confirm()
-      this.scene.pause()
-      this.scene.launch('WorldMenuScene')
-    })
-    // Input listener for escape to open menu
-    this.input.keyboard.on('keydown-ESC', () => {
-      if (
-        this.scene.isActive('WorldMenuScene') ||
-        this.scene.isActive('ItemScene') ||
-        this.scene.isActive('PartyScene')
-      )
-        return
-      if (this.transitioning) return
-      Sfx.confirm()
-      this.scene.pause()
-      this.scene.launch('WorldMenuScene')
-    })
+    // the pause menu opens with C or escape
+    this.input.keyboard.on('keydown-C', this.openMenu, this)
+    this.input.keyboard.on('keydown-ESC', this.openMenu, this)
 
     // the party leader walks the map: a small copy of their battle sprite, facing right, flipped
     // to walk left, hopping as it goes (see walk)
     let leader = this.registry.get('partyData')[0].type
+    // a continued game starts where it was saved
     this.player = this.physics.add.sprite(
-      50,
-      100,
+      this.done.x || layout.start.x,
+      this.done.y || layout.start.y,
       `map-${leader.toLowerCase()}`
     )
     // collide with the feet only, so the head can overlap trees above
     const { width, height } = this.player
     this.player.body.setSize(10, 6).setOffset((width - 10) / 2, height - 7)
     this.walkTime = 0
-
-    // Spawn radius where enemies will not spawn. In pixels.
-    const spawnRadius = 120
 
     // don't go out of the map
     this.physics.world.bounds.width = map.widthInPixels
@@ -143,31 +118,14 @@ export var WorldScene = new Phaser.Class({
 
     // Chests
     this.chests = this.physics.add.staticGroup()
-    // Amount of chests
-    let chestAmount = Phaser.Math.RND.between(2, 4)
-    // Spawn logic for chests
-    for (let i = 0; i < chestAmount; i++) {
-      let x, y, distance, isBlocked
-      do {
-        x = Phaser.Math.RND.between(20, this.physics.world.bounds.width - 20)
-        y = Phaser.Math.RND.between(20, this.physics.world.bounds.height - 20)
-        distance = Phaser.Math.Distance.Between(
-          x,
-          y,
-          this.player.x,
-          this.player.y
-        )
-
-        let tile = obstacles.getTileAtWorldXY(x, y)
-        isBlocked = tile !== null
-      } while (distance < spawnRadius || isBlocked)
-      // Load asset
+    layout.chests.forEach(({ x, y }, id) => {
+      if (this.done.chests.includes(id)) return
       let chest = this.add.sprite(x, y, 'chest').setDepth(y + 8)
-      // chest contents get better on deeper floors
+      chest.id = id
+      // chest contents get better the deeper the party is
       chest.itemName = Loot.rollChest(this.floor)
-      chest.setScale(1)
       this.chests.add(chest)
-    }
+    })
     // Chest collider physics
     this.physics.add.overlap(
       this.player,
@@ -178,28 +136,11 @@ export var WorldScene = new Phaser.Class({
     )
 
     // Stairs
-    let stairs
-    // Spawn logic for stairs
-    let stairsX, stairsY, stairsDistance, isBlockedStairs
-    do {
-      stairsX = Phaser.Math.RND.between(
-        40,
-        this.physics.world.bounds.width - 40
-      )
-      stairsY = Phaser.Math.RND.between(
-        40,
-        this.physics.world.bounds.height - 40
-      )
-      stairsDistance = Phaser.Math.Distance.Between(
-        stairsX,
-        stairsY,
-        this.player.x,
-        this.player.y
-      )
-      let stairsTile = obstacles.getTileAtWorldXY(stairsX, stairsY)
-      isBlockedStairs = stairsTile !== null
-    } while (stairsDistance < spawnRadius || isBlockedStairs)
-    this.stairs = this.physics.add.staticSprite(stairsX, stairsY, 'stairs')
+    this.stairs = this.physics.add.staticSprite(
+      layout.stairs.x,
+      layout.stairs.y,
+      'stairs'
+    )
     this.physics.add.overlap(
       this.player,
       this.stairs,
@@ -210,6 +151,8 @@ export var WorldScene = new Phaser.Class({
 
     this.placeBoss()
 
+    this.placeShrines(layout.shrines)
+
     //--------------------------------------- user input --------------------------------------------
     this.cursors = this.input.keyboard.createCursorKeys()
 
@@ -217,32 +160,14 @@ export var WorldScene = new Phaser.Class({
     this.spawns = this.physics.add.group({
       classType: Phaser.Physics.Arcade.Sprite,
     })
-    // more enemies roam deeper floors
-    let enemyAmount = Math.min(8 + this.floor, 14)
-    for (var i = 0; i < enemyAmount; i++) {
-      let x
-      let y
-      let distance
-      let enemyBlocked
-      // check that enemies spawn minimum 120 pixels away from player spawn
-      // parameters are x, y, width, height
-      do {
-        x = Phaser.Math.RND.between(0, this.physics.world.bounds.width)
-        y = Phaser.Math.RND.between(0, this.physics.world.bounds.height)
-        distance = Phaser.Math.Distance.Between(
-          x,
-          y,
-          this.player.x,
-          this.player.y
-        )
-        let tile = obstacles.getTileAtWorldXY(x, y)
-        enemyBlocked = tile !== null
-      } while (distance < spawnRadius || enemyBlocked)
-
+    const random = seededRandom(this.area.seed + 1)
+    layout.foes.forEach(({ x, y }, id) => {
       // each roaming enemy shows the enemy type that leads the battle when touched
-      let enemyType = Progression.pickEnemy(this.floor)
+      let enemyType = Progression.pickEnemy(this.area.natives, random)
+      if (this.done.foes.includes(id)) return
       let sprite = enemiesIndex[enemyType].sprite
       let enemy = this.spawns.create(x, y, sprite.world || sprite.texture)
+      enemy.id = id
       enemy.enemyType = enemyType
       enemy.setScale(sprite.worldScale || 1)
       enemy.flipX = !!sprite.flipX
@@ -257,7 +182,7 @@ export var WorldScene = new Phaser.Class({
         Phaser.Math.RND.between(-20, 20),
         Phaser.Math.RND.between(-20, 20)
       )
-    }
+    })
     // more colliders for enemies
     this.physics.add.collider(this.spawns, obstacles)
     this.physics.add.collider(this.spawns, this.spawns)
@@ -272,8 +197,11 @@ export var WorldScene = new Phaser.Class({
       false,
       this
     )
+    // keys let go of in a menu would otherwise keep the leader walking
+    this.sys.events.off('resume', this.onResume, this)
+    this.sys.events.on('resume', this.onResume, this)
     // we listen for 'wake' event
-    // remove the listener from before a restart (stairs), or wake would run once per floor visited
+    // remove the listener from before a restart (stairs), or wake would run once per area visited
     this.sys.events.off('wake', this.wake, this)
     this.sys.events.on('wake', this.wake, this)
 
@@ -284,15 +212,87 @@ export var WorldScene = new Phaser.Class({
     this.descending = false
     Music.play('overworld')
 
+    this.fighting = null
     this.createAtmosphere()
-    this.createFloorHud()
+    this.createAreaHud()
+    // foes may be near where a continued game starts
+    if (this.done.x) this.startGracePeriod()
   },
 
-  // On every fifth floor a boss stands at the stairs, which stay closed until it is beaten
+  openMenu: function () {
+    if (
+      ['WorldMenuScene', 'ItemScene', 'PartyScene', 'BoonScene'].some((key) =>
+        this.scene.isActive(key)
+      ) ||
+      this.transitioning ||
+      this.descending
+    ) {
+      return
+    }
+    Sfx.confirm()
+    this.rememberPlace()
+    this.scene.pause()
+    this.scene.launch('WorldMenuScene')
+  },
+  // Where a game saved from now on continues
+  rememberPlace: function () {
+    this.done.x = Math.round(this.player.x)
+    this.done.y = Math.round(this.player.y)
+  },
+  onResume: function () {
+    this.resetKeys()
+    this.refreshShrines()
+  },
+  resetKeys: function () {
+    Object.values(this.cursors).forEach((key) => key.reset())
+  },
+
+  // Standing stones that offer a boon, once each
+  placeShrines: function (places) {
+    this.shrines = places.map(({ x, y }, id) => {
+      const shrine = this.physics.add
+        .staticImage(x, y - 6, 'shrine')
+        .setDepth(y + 6)
+      shrine.id = id
+      // only the foot is in the way
+      shrine.body.setSize(16, 9).setOffset(2, 18)
+      this.physics.add.collider(this.player, shrine, () =>
+        this.openShrine(shrine)
+      )
+      this.stampShadow(x + 3, y + 7, 22)
+      return shrine
+    })
+  },
+  openShrine: function (shrine) {
+    const busy = this.transitioning || this.descending || shrine.asked
+    if (busy || this.done.shrines.includes(shrine.id)) return
+    // not again until the leader has stepped away
+    shrine.asked = true
+    this.player.body.setVelocity(0)
+    this.walk(0)
+    this.rememberPlace()
+    Sfx.itemGet()
+    this.scene.pause()
+    this.scene.launch('BoonScene', {
+      shrine: shrine.id,
+      returnTo: 'WorldScene',
+    })
+  },
+  // Used shrines go dark
+  refreshShrines: function () {
+    this.shrines.forEach((shrine) => {
+      if (!this.done.shrines.includes(shrine.id)) return
+      shrine.setTint(0x8088a0)
+      Fx.removeLight(this, shrine.light)
+      shrine.light = null
+    })
+  },
+
+  // In a lair a boss stands at the stairs, which stay closed until it is beaten
   placeBoss: function () {
     this.boss = null
-    const type = Progression.bossOf(this.floor)
-    if (!type || (this.registry.get('bossFloor') || 0) >= this.floor) return
+    const type = Run.bossHere(this.registry)
+    if (!type) return
     const { x, y } = this.stairs
     // it stands right behind the stairs
     this.boss = this.add.image(x, y, enemiesIndex[type].sprite.world)
@@ -309,14 +309,9 @@ export var WorldScene = new Phaser.Class({
   },
   // Back from beating the boss: it is gone and the way down is open
   removeBoss: function () {
-    if (!this.boss || this.registry.get('bossFloor') !== this.floor) return
-    Fx.removeLight(this, this.boss.glow)
-    this.movingShadows = this.movingShadows.filter(({ target, shadow }) => {
-      if (target === this.boss) shadow.destroy()
-      return target !== this.boss
-    })
+    if (!this.boss || !this.done.boss) return
     this.boss.zone.destroy()
-    this.boss.destroy()
+    this.removeFoe(this.boss)
     this.boss = null
     const message = this.add
       .colorText(
@@ -334,6 +329,16 @@ export var WorldScene = new Phaser.Class({
       duration: 800,
       onComplete: () => message.destroy(),
     })
+  },
+
+  // Takes a beaten enemy off the map, with its light and shadow
+  removeFoe: function (foe) {
+    Fx.removeLight(this, foe.glow)
+    this.movingShadows = this.movingShadows.filter(({ target, shadow }) => {
+      if (target === foe) shadow.destroy()
+      return target !== foe
+    })
+    foe.destroy()
   },
 
   // Shadows under everything that moves, the lights (the party's lantern on dark floors, the stairs'
@@ -416,9 +421,25 @@ export var WorldScene = new Phaser.Class({
       })
     }
 
+    this.shrines.forEach((shrine) => {
+      shrine.light = Fx.addLight(this, {
+        x: shrine.x,
+        y: shrine.y - 2,
+        radius: 40,
+        intensity: 0.3 + dark * 0.8,
+        color: [0.4, 0.85, 1],
+        priority: 1,
+      })
+    })
+    this.refreshShrines()
+
     // wisps and the like glow in the dark
     this.spawns.getChildren().forEach((enemy) => {
-      Fx.creatureGlow(this, enemy, enemiesIndex[enemy.enemyType].sprite.texture)
+      enemy.glow = Fx.creatureGlow(
+        this,
+        enemy,
+        enemiesIndex[enemy.enemyType].sprite.texture
+      )
     })
 
     Fx.cloudShadows(this, mood.clouds, AIR_DEPTH)
@@ -483,52 +504,31 @@ export var WorldScene = new Phaser.Class({
     )
   },
 
-  // Floor number in the corner, and a banner announcing the floor when it starts
-  createFloorHud: function () {
-    // how far it is to the final boss, until it has fallen
-    const goal = this.registry.get('finished')
-      ? ''
-      : ` / ${Progression.finalFloor}`
+  // The area's name in the corner, and a banner announcing it when the party arrives
+  createAreaHud: function () {
+    const { name, kind, boss } = this.area
+    const pin = (thing) => thing.setScrollFactor(0).setDepth(HUD_DEPTH)
+    const label = pin(this.add.pixelText(10, 11, name).setOrigin(0, 0.5))
     const hud = [
-      Ui.window(this, 2, 2, goal ? 92 : 76, 18)
-        .setScrollFactor(0)
-        .setDepth(HUD_DEPTH),
-      this.add
-        .pixelText(10, 11, `FLOOR ${this.floor}${goal}`)
-        .setOrigin(0, 0.5)
-        .setScrollFactor(0)
-        .setDepth(HUD_DEPTH),
+      pin(Ui.window(this, 2, 2, Math.ceil(label.width) + 17, 18)),
+      label.setDepth(HUD_DEPTH + 1),
     ]
 
-    let banner = this.add
-      .pixelText(HD.VIEW_W / 2, 100, `FLOOR ${this.floor}`, 16)
-      .setScrollFactor(0)
-      .setDepth(HUD_DEPTH)
-    let parts = [banner]
-    // set when taking the stairs, e.g. resting or a new hero joining
-    let message = this.registry.get('floorMessage')
-    if (message) {
-      parts.push(
-        this.add
-          .colorText(HD.VIEW_W / 2, 125, message, '#ffe27a')
-          .setScrollFactor(0)
-          .setDepth(HUD_DEPTH)
-      )
-      this.registry.set('floorMessage', null)
-    }
+    // what there is to know about the place, under its name
+    const lines = [[`Area ${this.floor}: ${AREA_KINDS[kind].label}`, '#ffe27a']]
+    const message = this.registry.get('floorMessage')
+    if (message) lines.push([message, '#ffffff'])
+    this.registry.set('floorMessage', null)
     if (this.boss) {
-      parts.push(
-        this.add
-          .colorText(
-            HD.VIEW_W / 2,
-            message ? 141 : 125,
-            'A mighty foe guards the stairs',
-            '#ff8a6a'
-          )
-          .setScrollFactor(0)
-          .setDepth(HUD_DEPTH)
-      )
+      const foe = enemiesIndex[boss].stats.name
+      lines.push([`The ${foe} guards the stairs`, '#ff8a6a'])
     }
+    const parts = [
+      pin(this.add.pixelText(HD.VIEW_W / 2, 100, name.toUpperCase(), 16)),
+      ...lines.map(([text, color], i) =>
+        pin(this.add.colorText(HD.VIEW_W / 2, 125 + i * 16, text, color))
+      ),
+    ]
     this.tweens.add({
       targets: parts,
       alpha: 0,
@@ -554,10 +554,7 @@ export var WorldScene = new Phaser.Class({
   // ------------------------------     END OF CREATE ---------------------------------------------------------------
 
   wake: function () {
-    this.cursors.left.reset()
-    this.cursors.right.reset()
-    this.cursors.up.reset()
-    this.cursors.down.reset()
+    this.resetKeys()
 
     this.input.keyboard.clearCaptures()
 
@@ -580,6 +577,8 @@ export var WorldScene = new Phaser.Class({
     this.fadeHud(true, 400)
     Music.play('overworld')
     this.removeBoss()
+    if (this.fighting) this.removeFoe(this.fighting)
+    this.fighting = null
 
     this.startGracePeriod()
   },
@@ -609,29 +608,16 @@ export var WorldScene = new Phaser.Class({
   onMeetEnemy: function (player, zone) {
     // ignore enemies touched while the transition plays or during the grace period after a battle
     if (this.transitioning || this.invulnerable || this.descending) return
-    const safeRadius = 80
-    let newX
-    let newY
-    let distanceRespawn
-    do {
-      newX = Phaser.Math.RND.between(0, this.physics.world.bounds.width)
-      newY = Phaser.Math.RND.between(0, this.physics.world.bounds.height)
-      distanceRespawn = Phaser.Math.Distance.Between(
-        newX,
-        newY,
-        player.x,
-        player.y
-      )
-    } while (distanceRespawn < safeRadius)
-    zone.x = newX
-    zone.y = newY
-
+    // beaten foes don't come back
+    this.fighting = zone
+    this.done.foes.push(zone.id)
     this.startEncounter(zone.enemyType)
   },
   // The transition into a battle led by this type of enemy
   startEncounter: function (enemyType) {
     this.transitioning = true
     this.registry.set('encounter', enemyType)
+    this.rememberPlace()
 
     // SNES-style battle transition: flash, then the screen swirls and zooms into darkness
     Music.stop()
@@ -689,42 +675,27 @@ export var WorldScene = new Phaser.Class({
     })
     // a burst of golden light as the chest opens
     Fx.pulseLight(this, chest.x, chest.y, [1, 0.85, 0.4], 50, 600)
+    this.done.chests.push(chest.id)
+    this.rememberPlace()
+    saveSystem.saveGame(this.registry)
     Fx.removeLight(this, chest.light)
     if (chest.shadow) chest.shadow.destroy()
     chest.destroy()
   },
 
-  // Going down the stairs: next floor with stronger enemies and better loot.
-  // The party rests (recovers half their HP and MP), new heroes may join, and the game autosaves
-  onTakeStairs: function (player, stairs) {
+  // Taking the stairs: the party rests at a camp, where they pick where to go next. The game autosaves
+  onTakeStairs: function () {
     if (this.descending || this.transitioning || this.boss) return
     this.descending = true
-
-    let floor = this.floor + 1
-    let partyData = this.registry.get('partyData')
-    let message = 'Your party rests and recovers'
-
-    partyData.forEach((hero) => {
-      hero.hp = Math.min(hero.maxHp, hero.hp + Math.ceil(hero.maxHp / 2))
-      hero.mp = Math.min(hero.maxMp, hero.mp + Math.ceil(hero.maxMp / 2))
+    this.registry.set('floorMessage', Run.leaveArea(this.registry))
+    const deepest = this.registry.get('floor')
+    const earned = Legacy.record((legacy) => {
+      legacy.deepest = Math.max(legacy.deepest, deepest)
     })
-
-    // the hero class not picked at the start joins, at the party's average level so they can keep up
-    let recruit = Object.keys(heroesIndex).find(
-      (type) => !partyData.some((hero) => hero.type === type)
+    this.registry.set(
+      'earned',
+      (this.registry.get('earned') || []).concat(earned)
     )
-    if (floor >= Progression.recruitFloor && recruit) {
-      let averageLevel = Math.round(
-        partyData.reduce((sum, hero) => sum + hero.level, 0) / partyData.length
-      )
-      partyData.push(Party.createHero(recruit, averageLevel))
-      message = `The ${recruit} joins your party!`
-    }
-
-    this.registry.set('partyData', partyData)
-    this.registry.set('floor', floor)
-    this.registry.set('floorMessage', message)
-    this.registry.set('atCamp', true)
     saveSystem.saveGame(this.registry)
 
     Sfx.descend()
@@ -788,6 +759,11 @@ export var WorldScene = new Phaser.Class({
     } else if (this.cursors.down.isDown) {
       this.player.body.setVelocityY(80)
     }
+    this.shrines.forEach((shrine) => {
+      const { x, y } = this.player
+      const away = Phaser.Math.Distance.Between(x, y, shrine.x, shrine.y)
+      if (away > 26) shrine.asked = false
+    })
     const velocity = this.player.body.velocity
     if (velocity.x || velocity.y) this.kickDust(delta)
 
@@ -806,7 +782,7 @@ export var WorldScene = new Phaser.Class({
       5: 'tree-dark',
       6: 'tree-round',
     }
-    const random = seededRandom(this.floor * 104729)
+    const random = seededRandom(this.area.seed + 2)
     layer.setVisible(false)
     layer.forEachTile((tile) => {
       const key = kinds[tile.index]
@@ -838,7 +814,7 @@ export var WorldScene = new Phaser.Class({
   // Bushes, rocks, flowers and tufts on open grass, away from the trees. They are only scenery,
   // nothing collides with them
   scatterDecorations: function (obstacles) {
-    const random = seededRandom(this.floor * 15485863)
+    const random = seededRandom(this.area.seed + 3)
     const total = DECORATION_KINDS.reduce((sum, [, weight]) => sum + weight, 0)
     const { widthInPixels, heightInPixels } = obstacles.tilemap
     for (let i = 0; i < 70; i++) {

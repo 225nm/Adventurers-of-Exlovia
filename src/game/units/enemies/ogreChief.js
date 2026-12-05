@@ -7,7 +7,7 @@ export let ogreChief = new Phaser.Class({
     Enemy.call(this, scene, x, y, ogreChief.sprite, ogreChief.stats)
   },
 })
-// guards the stairs of a floor instead of roaming, see Progression.bossOf
+// guards the stairs of a lair instead of roaming, see run.js
 ogreChief.boss = true
 ogreChief.sprite = {
   texture: 'boss-ogre',

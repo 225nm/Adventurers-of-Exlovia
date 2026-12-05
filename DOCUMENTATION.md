@@ -4,16 +4,80 @@ What is in Adventurers of Exlovia and how it works. The history at the end lists
 
 ## Contents
 
+- [Runs](#runs)
 - [Combat](#combat)
 - [Heroes and skills](#heroes-and-skills)
 - [Talents](#talents)
 - [Items and equipment](#items-and-equipment)
 - [Enemies and bosses](#enemies-and-bosses)
-- [The dungeon](#the-dungeon)
 - [Gold and the camp](#gold-and-the-camp)
 - [Menus, saving and sound](#menus-saving-and-sound)
 - [Where things are in the code](#where-things-are-in-the-code)
 - [History](#history)
+
+## Runs
+
+Every adventure is a run. No two are alike: the areas, their foes, their treasure and the way through them are different each time. The goal is to slay the Elder Dragon, which is 9 to 12 areas in. You can go on after the ending for as long as the party lasts.
+
+**If the whole party falls, the run is over and its save is deleted.** Only your keepsakes remain. Heroes who fall in a battle you win get up with 1 HP.
+
+### Areas and paths
+
+Every area is a newly made map: open meadows, clearings in a wood, a tangled thicket or a maze of trails, with its own light and weather. Three types of enemies live in each. Roaming enemies stay beaten, so an area has only so much XP and gold to give.
+
+The stairs lead to the camp. From there you choose between two or three paths, and see what kind of area each leads to and who lives there:
+
+| Area           | Enemies | Chests | Shrines | Worth knowing                                                                        |
+| -------------- | ------- | ------ | ------- | ------------------------------------------------------------------------------------ |
+| Wilds          | 7       | 3      | 1       | A bit of everything                                                                  |
+| Hunting ground | 7       | 2      | 1       | Enemies have 30% more HP, do 15% more damage and give twice the gold and 40% more XP |
+| Hidden hoard   | 5       | 7      | 0       | The most treasure                                                                    |
+| Sanctum        | 4       | 1      | 2       | The most boons                                                                       |
+| Boss lair      | 4       | 2      | 1       | A boss guards the stairs                                                             |
+
+A run has parts of 3 or 4 areas, and each part ends in a boss lair. The first time you choose which of two bosses to fight, the other one ends the second part, and the Elder Dragon ends the third.
+
+Enemies get stronger and loot gets better with every area.
+
+### Shrines and boons
+
+A shrine offers three boons, and you take one. Boons help the whole party and last for the run. Walk into a shrine to use it. With X you can leave it for later, and it will offer the same three. The party's boons are listed in the world menu and at the camp.
+
+| Boon            | What it does                                  |
+| --------------- | --------------------------------------------- |
+| Ember Idol      | Everyone does 12% more damage                 |
+| Stone Heart     | Everyone takes 12% less damage                |
+| Hunter's Horn   | 20% more damage to foes above half HP         |
+| Crow Feather    | 20% more damage to staggered or ailing foes   |
+| Prism           | 20% more damage when hitting a weakness       |
+| Cracked Shield  | Hitting a weakness wears down guard by 1 more |
+| Blood Chalice   | Felling a foe restores 10% HP                 |
+| Storm Drum      | Burst gauges fill 30% faster                  |
+| Undying Ember   | Burst gauges stay 25% full after a Burst move |
+| Silver Thorn    | A 30% chance to strike back at foes up close  |
+| Moon Veil       | A 10% chance to dodge any attack              |
+| Clover Crown    | Critical hits are 12% more likely             |
+| Broken Crown    | Critical hits do far more damage              |
+| Spring Water    | Everyone regains 4% of their HP each turn     |
+| Star Shard      | Everyone regains 4% of their MP each turn     |
+| Quill of Thrift | Skills cost 15% less MP                       |
+| Serpent Tooth   | Attacks have a 25% chance to poison           |
+| War Banner      | Everyone starts battles with Power            |
+| Tower Banner    | Everyone starts battles with Protect          |
+| Second Chance   | Everyone survives one deadly blow a battle    |
+
+### Keepsakes
+
+At the start of a run you pick one keepsake to bring along. They are earned by how well your runs go, and you keep them forever.
+
+| Keepsake      | What it does                               | How to earn it                         |
+| ------------- | ------------------------------------------ | -------------------------------------- |
+| Old Satchel   | Start with 3 Potions and an Elixir         | Yours from the start                   |
+| Miner's Purse | Start with 150 gold                        | Reach the 3rd area of a run            |
+| Phoenix Nest  | Start with 3 Phoenix Plumes                | Reach the 6th area of a run            |
+| Shrine Stone  | Start with a random boon                   | Beat a boss                            |
+| Torn Map      | One more path to choose from at every camp | Beat 3 bosses, over any number of runs |
+| Dragon Crown  | Start with two random boons                | Slay the Elder Dragon                  |
 
 ## Combat
 
@@ -66,7 +130,7 @@ Poison, burn and regen have a quarter of their effect on bosses.
 
 ## Heroes and skills
 
-You pick two of the three heroes at the start, and the third joins on floor 3. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
+You pick two of the three heroes at the start, and the third joins at the first or second camp. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
 
 ### Warrior
 
@@ -122,7 +186,7 @@ Fast, with a bow (arrow attacks) and a knack for critical hits.
 
 ## Talents
 
-Every hero has three paths of five talents. They get a talent point at level 2 and one every third level after that, about 8 by the time they reach the Elder Dragon, so you have to choose: one whole path and part of another, or a little of each. Each path is learned from the top. Spend the points on the third page of a hero's stats (world menu or camp, Party). A gold star marks heroes with points to spend, and the camp can give the points back.
+Every hero has three paths of five talents. They get a talent point at level 2 and one every second level after that, about 7 by the time they reach the Elder Dragon, so you have to choose: one whole path and part of another, or a little of each. Each path is learned from the top. Spend the points on the third page of a hero's stats (world menu or camp, Party). A gold star marks heroes with points to spend, and the camp can give the points back.
 
 ### Warrior talents
 
@@ -186,7 +250,7 @@ Every hero has three paths of five talents. They get a talent point at level 2 a
 
 ## Items and equipment
 
-Items come from chests, defeated enemies and the trader at the camp. "Found from" is the first floor where chests can hold them.
+Items come from chests, defeated enemies and the trader at the camp. "Found from" is how many areas into a run chests can start to hold them.
 
 ### Healing and support
 
@@ -194,15 +258,15 @@ The Camp Kit only works outside battle, and the Antidote and Phoenix Plume only 
 
 | Item          | Found from | What it does                   |
 | ------------- | ---------- | ------------------------------ |
-| Antidote      | Floor 1    | Cures every ailment            |
-| Phoenix Plume | Floor 1    | Revives a fallen ally          |
-| Potion        | Floor 1    | Restores 40 HP                 |
-| Elixir        | Floor 1    | Restores 20 MP                 |
-| Camp Kit      | Floor 3    | Rest: restores the whole party |
-| Hi-Potion     | Floor 3    | Restores 120 HP                |
-| Hi-Elixir     | Floor 3    | Restores 60 MP                 |
-| X-Potion      | Floor 6    | Restores all HP                |
-| Ambrosia      | Floor 6    | Restores all HP and MP         |
+| Antidote      | Area 1     | Cures every ailment            |
+| Phoenix Plume | Area 1     | Revives a fallen ally          |
+| Potion        | Area 1     | Restores 40 HP                 |
+| Elixir        | Area 1     | Restores 20 MP                 |
+| Camp Kit      | Area 3     | Rest: restores the whole party |
+| Hi-Potion     | Area 3     | Restores 120 HP                |
+| Hi-Elixir     | Area 3     | Restores 60 MP                 |
+| X-Potion      | Area 6     | Restores all HP                |
+| Ambrosia      | Area 6     | Restores all HP and MP         |
 
 ### Battle items
 
@@ -210,12 +274,12 @@ These only work in battle. Thrown items do 12% more damage for every level of th
 
 | Item        | Found from | What it does                |
 | ----------- | ---------- | --------------------------- |
-| Fire Bomb   | Floor 1    | Burns every foe             |
-| Frost Bomb  | Floor 1    | Freezes every foe           |
-| Stone Tonic | Floor 3    | The party takes less damage |
-| Storm Jar   | Floor 3    | Lightning strikes every foe |
-| War Drum    | Floor 3    | The party hits harder       |
-| Holy Water  | Floor 6    | Light burns every foe       |
+| Fire Bomb   | Area 1     | Burns every foe             |
+| Frost Bomb  | Area 1     | Freezes every foe           |
+| Stone Tonic | Area 3     | The party takes less damage |
+| Storm Jar   | Area 3     | Lightning strikes every foe |
+| War Drum    | Area 3     | The party hits harder       |
+| Holy Water  | Area 6     | Light burns every foe       |
 
 ### Seeds
 
@@ -223,148 +287,144 @@ Rare. They raise a hero's stats permanently, and are used from the inventory.
 
 | Item        | Found from | What it does         |
 | ----------- | ---------- | -------------------- |
-| Life Seed   | Floor 1    | Max HP +12, for good |
-| Spirit Seed | Floor 1    | Max MP +8, for good  |
-| Power Seed  | Floor 3    | Damage +2, for good  |
-| Swift Seed  | Floor 3    | Speed +1, for good   |
-| Wisdom Seed | Floor 3    | Magic +2, for good   |
+| Life Seed   | Area 1     | Max HP +12, for good |
+| Spirit Seed | Area 1     | Max MP +8, for good  |
+| Power Seed  | Area 3     | Damage +2, for good  |
+| Swift Seed  | Area 3     | Speed +1, for good   |
+| Wisdom Seed | Area 3     | Magic +2, for good   |
 
 ### Weapons
 
 | Item           | Found from | What it does                   |
 | -------------- | ---------- | ------------------------------ |
-| Hunting Bow    | Floor 1    | Attack +3                      |
-| Iron Sword     | Floor 1    | Attack +4                      |
-| Oak Staff      | Floor 1    | Magic +3                       |
-| Crystal Staff  | Floor 3    | Magic +7                       |
-| Flame Sword    | Floor 3    | Attack +7, strikes with fire   |
-| Frost Bow      | Floor 3    | Attack +6, strikes with ice    |
-| Longbow        | Floor 3    | Attack +7                      |
-| Steel Sword    | Floor 3    | Attack +9                      |
-| Venom Fang     | Floor 3    | Attack +6, attacks may poison  |
-| Archmage Staff | Floor 6    | Magic +13                      |
-| Dawn Bow       | Floor 6    | Attack +12, strikes with light |
-| Elven Bow      | Floor 6    | Attack +13, Speed +3           |
-| Mythril Blade  | Floor 6    | Attack +16                     |
-| Storm Blade    | Floor 6    | Attack +13, adds lightning     |
+| Hunting Bow    | Area 1     | Attack +3                      |
+| Iron Sword     | Area 1     | Attack +4                      |
+| Oak Staff      | Area 1     | Magic +3                       |
+| Crystal Staff  | Area 3     | Magic +7                       |
+| Flame Sword    | Area 3     | Attack +7, strikes with fire   |
+| Frost Bow      | Area 3     | Attack +6, strikes with ice    |
+| Longbow        | Area 3     | Attack +7                      |
+| Steel Sword    | Area 3     | Attack +9                      |
+| Venom Fang     | Area 3     | Attack +6, attacks may poison  |
+| Archmage Staff | Area 6     | Magic +13                      |
+| Dawn Bow       | Area 6     | Attack +12, strikes with light |
+| Elven Bow      | Area 6     | Attack +13, Speed +3           |
+| Mythril Blade  | Area 6     | Attack +16                     |
+| Storm Blade    | Area 6     | Attack +13, adds lightning     |
 
 ### Armor
 
 | Item          | Found from | What it does                  |
 | ------------- | ---------- | ----------------------------- |
-| Chain Mail    | Floor 1    | Defense +3                    |
-| Leather Armor | Floor 1    | Defense +1, Speed +1          |
-| Mage Robe     | Floor 1    | Magic Defense +3              |
-| Flame Cloak   | Floor 3    | DEF +3, M.Def +3, halves fire |
-| Frost Cloak   | Floor 3    | DEF +3, M.Def +3, halves ice  |
-| Iron Plate    | Floor 3    | Defense +6                    |
-| Silk Robe     | Floor 3    | M.Def +6, Defense +1          |
-| Dragon Scale  | Floor 6    | DEF +7, M.Def +6, halves fire |
-| Mythril Mail  | Floor 6    | Defense +10, M.Def +2         |
-| Sage Robe     | Floor 6    | M.Def +10, Magic +3           |
+| Chain Mail    | Area 1     | Defense +3                    |
+| Leather Armor | Area 1     | Defense +1, Speed +1          |
+| Mage Robe     | Area 1     | Magic Defense +3              |
+| Flame Cloak   | Area 3     | DEF +3, M.Def +3, halves fire |
+| Frost Cloak   | Area 3     | DEF +3, M.Def +3, halves ice  |
+| Iron Plate    | Area 3     | Defense +6                    |
+| Silk Robe     | Area 3     | M.Def +6, Defense +1          |
+| Dragon Scale  | Area 6     | DEF +7, M.Def +6, halves fire |
+| Mythril Mail  | Area 6     | Defense +10, M.Def +2         |
+| Sage Robe     | Area 6     | M.Def +10, Magic +3           |
 
 ### Accessories
 
 | Item         | Found from | What it does                   |
 | ------------ | ---------- | ------------------------------ |
-| Focus Ring   | Floor 1    | Magic +3                       |
-| Power Ring   | Floor 1    | Attack +3                      |
-| Swift Boots  | Floor 1    | Speed +4                       |
-| Lucky Coin   | Floor 3    | Critical hits +15%             |
-| Mana Stone   | Floor 3    | Magic +2, restores 3 MP a turn |
-| Purity Charm | Floor 3    | No poison, burn or chill       |
-| Troll Band   | Floor 3    | Defense +2, heals 5 HP a turn  |
-| Hawk Eye     | Floor 6    | Critical hits +25%, Speed +3   |
-| Hero Medal   | Floor 6    | Attack +6, Magic +6            |
+| Focus Ring   | Area 1     | Magic +3                       |
+| Power Ring   | Area 1     | Attack +3                      |
+| Swift Boots  | Area 1     | Speed +4                       |
+| Lucky Coin   | Area 3     | Critical hits +15%             |
+| Mana Stone   | Area 3     | Magic +2, restores 3 MP a turn |
+| Purity Charm | Area 3     | No poison, burn or chill       |
+| Troll Band   | Area 3     | Defense +2, heals 5 HP a turn  |
+| Hawk Eye     | Area 6     | Critical hits +25%, Speed +3   |
+| Hero Medal   | Area 6     | Attack +6, Magic +6            |
 | Chief's Belt | Boss       | Attack +7, Defense +5          |
 | Crimson Eye  | Boss       | Magic +10, 4 MP a turn         |
 | Dragon Heart | Boss       | ATK +9, MAG +9, 15 HP a turn   |
 
 ## Enemies and bosses
 
-HP is for floor 1 and grows with every floor. Skills marked (charged) are prepared a turn ahead.
+Any enemy can live in an area from the one listed on, and early types grow stronger to keep up with the others. HP is before it grows, which it does with every area. Skills marked (charged) are prepared a turn ahead.
 
-| Enemy      | From floor | HP  | Weak to                | Resists | Guard | Skills                                |
-| ---------- | ---------- | --- | ---------------------- | ------- | ----- | ------------------------------------- |
-| Bat        | 1          | 35  | Arrow, Lightning, Ice  | -       | 2     | Bite                                  |
-| Slime      | 1          | 45  | Fire, Arrow            | -       | 2     | Acid Slam                             |
-| Fire Wisp  | 2          | 60  | Ice, Blade             | Fire    | 2     | Ember                                 |
-| Goblin     | 2          | 80  | Blade, Ice             | -       | 2     | Twin Slash                            |
-| Ogre       | 2          | 100 | Arrow, Fire            | -       | 3     | Smash (charged)                       |
-| Frost Wisp | 3          | 75  | Fire, Blade            | Ice     | 2     | Frost, Hailstorm                      |
-| O. Dragon  | 3          | 175 | Ice, Arrow             | Fire    | 4     | Scorch, Inferno (charged)             |
-| Dark Mage  | 4          | 125 | Light, Arrow, Blade    | Dark    | 3     | Shadow Bolt, Hex Storm, Dark Mending  |
-| B. Dragon  | 5          | 240 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero (charged) |
+| Enemy      | From area | HP  | Weak to                | Resists | Guard | Skills                                |
+| ---------- | --------- | --- | ---------------------- | ------- | ----- | ------------------------------------- |
+| Bat        | 1         | 35  | Arrow, Lightning, Ice  | -       | 2     | Bite                                  |
+| Slime      | 1         | 45  | Fire, Arrow            | -       | 2     | Acid Slam                             |
+| Fire Wisp  | 2         | 60  | Ice, Blade             | Fire    | 2     | Ember                                 |
+| Goblin     | 2         | 80  | Blade, Ice             | -       | 2     | Twin Slash                            |
+| Ogre       | 2         | 100 | Arrow, Fire            | -       | 3     | Smash (charged)                       |
+| Frost Wisp | 3         | 75  | Fire, Blade            | Ice     | 2     | Frost, Hailstorm                      |
+| O. Dragon  | 3         | 175 | Ice, Arrow             | Fire    | 4     | Scorch, Inferno (charged)             |
+| Dark Mage  | 4         | 125 | Light, Arrow, Blade    | Dark    | 3     | Shadow Bolt, Hex Storm, Dark Mending  |
+| B. Dragon  | 5         | 240 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero (charged) |
 
 ### Bosses
 
-On every 5th floor a boss guards the stairs, which stay closed until it is beaten. After floor 15 the same three return, stronger. HP is for the floor listed.
+A boss guards the stairs of its lair, which stay closed until it is beaten. The Ogre Chief and the Crimson Sage end the first two parts of a run, in the order you choose, and are far tougher as the second. The Elder Dragon ends the third part. After that, any of them can return. The HP shown is for the shortest and longest way there.
 
 A boss acts twice a round. At half its HP it rages: it shakes off its ailments, restores its guard, hits harder and unlocks the skills marked (rage).
 
-| Boss         | Floor | HP    | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
-| ------------ | ----- | ----- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
-| Ogre Chief   | 5     | 2352  | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
-| Crimson Sage | 10    | 8288  | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
-| Elder Dragon | 15    | 12844 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
-
-## The dungeon
-
-- The goal is to slay the Elder Dragon on floor 15, which brings the ending. You can go on after it, and the floors below are endless.
-- Every floor is a map with chests, roaming enemies and stairs down. The enemy you touch leads the battle.
-- The stairs lead to the camp, which restores half the party's HP and MP and saves the game. From there you go down to the next floor. Enemies get stronger and loot gets better with each floor.
-- Winning a battle restores 10% of max MP, and the game saves.
-- Heroes who fell in a battle you won get up with 1 HP. If everyone falls the game is over, and Continue loads the last save.
-- Floors have their own light and weather: day, afternoon, dusk, night and rain, and a violet abyss from floor 10.
+| Boss         | HP first  | HP second | HP third    | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
+| ------------ | --------- | --------- | ----------- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
+| Ogre Chief   | 1353-1992 | 5631-8996 | -           | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
+| Crimson Sage | 1312-1932 | 5460-8723 | -           | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
+| Elder Dragon | -         | -         | 13013-21480 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
 
 ## Gold and the camp
 
-Enemies carry gold, more on deeper floors, and bosses carry 12 times as much. Between two floors the party rests at a camp, where you can:
+Enemies carry gold, more the further you get, and bosses carry 12 times as much. Between two areas the party rests at a camp, which restores half their HP and MP. Winning a battle also restores 10% of max MP. At the camp you can:
 
 - **Party** and **Items**: the same pages as in the world menu.
-- **Trade**: buy consumables, a few pieces of equipment and a seed. The equipment and the seed change with each floor. Things sell for half their price.
+- **Trade**: buy consumables, a few pieces of equipment and a seed. The equipment and the seed are different at every camp. Things sell for half their price.
 - **Forge**: upgrade a hero's weapon or armor, up to 10 times each. The first upgrade costs 60 gold, and each one after it 60 more than the last. A weapon upgrade gives +2 attack (+2 magic for the Mage) and an armor upgrade +1 defense and +1 magic defense. Upgrades belong to the hero, so they stay when you change equipment.
 - **Retrain**: forget a hero's talents and get the points back, for 30 gold and 10 more per level.
-- **Go down** to the next floor.
+- **Boons**: see the boons the party has.
+- **Travel**: choose the path to the next area.
 
 There isn't enough gold for everything, so choose what your party needs most.
 
 | Found from | Consumables | Equipment |
 | ---------- | ----------- | --------- |
-| Floor 1    | 25 gold     | 70 gold   |
-| Floor 3    | 70 gold     | 240 gold  |
-| Floor 6    | 180 gold    | 700 gold  |
+| Area 1     | 25 gold     | 70 gold   |
+| Area 3     | 70 gold     | 240 gold  |
+| Area 6     | 180 gold    | 700 gold  |
 
 Seeds cost 260 gold, the Camp Kit 160 and the Phoenix Plume 60.
 
 ## Menus, saving and sound
 
-- **World menu** (C): party, items, save, options and quit, and the party's gold. The party page leads to each hero's stats, skills and talents.
-- **Saving**: the game saves after each victory, when you reach the camp or leave it, and from the menu. Saves from older versions still load.
+- **World menu** (C): party, items, boons, save, options and quit, and the party's gold. The party page leads to each hero's stats, skills and talents.
+- **Saving**: the game saves after each victory, at shrines, when you reach the camp or leave it, when you quit and from the menu. Continue puts you back where you were, with the area as you left it. The save is deleted when the party falls. Saves from older versions go on as a run at the same depth, with some boons to make up for the ones they missed.
 - **Sound**: all music and sound effects are made by the game itself, and the volumes are in the options.
 
 ## Where things are in the code
 
 Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture in detail.
 
-| What                                  | Where                                |
-| ------------------------------------- | ------------------------------------ |
-| Combat rules and numbers              | `combat.js`, `units.js`              |
-| Battle flow and battle menus          | `scenes/battle.js`                   |
-| Battle animations                     | `battleAnimations.js`                |
-| Skills and signature moves            | `skills/`                            |
-| Items and equipment                   | `items/`, `equipment.js`             |
-| Enemies and bosses                    | `units/enemies/`                     |
-| Floors, enemy strength and boss order | `progression.js`                     |
-| Talents                               | `talents.js`                         |
-| Gold, prices and the forge            | `gold.js`                            |
-| Camp and ending                       | `scenes/camp.js`, `scenes/ending.js` |
-| Loot                                  | `loot.js`                            |
-| Map                                   | `scenes/world.js`                    |
-| Pictures                              | `art/`                               |
-| Light, weather and effects            | `fx/`                                |
-| Music and sound                       | `audio/`                             |
-| Saving                                | `save.js`                            |
+| What                          | Where                                |
+| ----------------------------- | ------------------------------------ |
+| Combat rules and numbers      | `combat.js`, `units.js`              |
+| Battle flow and battle menus  | `scenes/battle.js`                   |
+| Battle animations             | `battleAnimations.js`                |
+| Skills and signature moves    | `skills/`                            |
+| Items and equipment           | `items/`, `equipment.js`             |
+| Enemies and bosses            | `units/enemies/`                     |
+| Runs, areas, paths and bosses | `run.js`                             |
+| Maps of the areas             | `mapgen.js`                          |
+| Boons and shrines             | `boons.js`, `scenes/boon.js`         |
+| Keepsakes                     | `legacy.js`                          |
+| Enemy strength and levels     | `progression.js`                     |
+| Talents                       | `talents.js`                         |
+| Gold, prices and the forge    | `gold.js`                            |
+| Camp and ending               | `scenes/camp.js`, `scenes/ending.js` |
+| Loot                          | `loot.js`                            |
+| Map                           | `scenes/world.js`                    |
+| Pictures                      | `art/`                               |
+| Light, weather and effects    | `fx/`                                |
+| Music and sound               | `audio/`                             |
+| Saving                        | `save.js`                            |
 
 ## History
 
@@ -372,9 +432,13 @@ Newest first.
 
 ### 2026-12-05
 
+- The game is a roguelike: runs through random areas instead of set floors, with paths to choose from and no way back when the party falls
+- Newly made maps, boss lairs, shrines with 20 boons, and 6 keepsakes
+- Talent points come every second level instead of every third, as runs are shorter
+- Enemies get stronger faster, to match
 - Talents: three paths for each hero
 - Gold, and a camp between floors with a trader, a forge and retraining
-- An ending: slay the Elder Dragon on floor 15
+- An ending: slay the Elder Dragon
 - Enemies and bosses on deeper floors are tougher, to match the stronger heroes
 - Meteor is weaker and Blizzard stronger, and thrown items grow with the hero's level
 - Burst gauge and a signature move for each hero

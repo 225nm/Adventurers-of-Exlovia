@@ -3,8 +3,9 @@ import { Music } from '../audio/music'
 import { Sfx } from '../audio/sfx'
 import { Fx } from '../fx'
 import { BATTLE_PIXEL } from '../art/pixel'
+import { Run } from '../run'
 
-// Shown when every hero has fallen. Returns to the title screen, where Continue loads the last save
+// Shown when every hero has fallen, which ends the run. Returns to the title screen
 export let GameOverScene = new Phaser.Class({
   Extends: Phaser.Scene,
 
@@ -20,12 +21,30 @@ export let GameOverScene = new Phaser.Class({
     // the fallen party lies in a cold pool of light while ash drifts down
     this.createFallenParty()
 
-    let floor = this.registry.get('floor') || 1
+    const run = Run.of(this.registry)
+    const areas = this.registry.get('floor')
+    const wins = this.registry.get('wins') || 0
+    const bosses = run.beaten.length
+    const earned = this.registry.get('earned') || []
+    this.registry.set('earned', [])
     const text = [
-      this.add.pixelText(160, 52, 'GAME OVER', 16),
-      this.add.pixelText(160, 84, 'Your party has fallen'),
-      this.add.pixelText(160, 98, `on floor ${floor}...`),
+      this.add.pixelText(160, 52, 'THE RUN IS OVER', 16),
+      this.add.pixelText(160, 84, `Your party fell in ${run.area.name}`),
+      this.add
+        .pixelText(
+          160,
+          98,
+          `Area ${areas}    Battles won: ${wins}    Bosses beaten: ${bosses}`
+        )
+        .setFont('pressstartb'),
     ]
+    if (earned.length) {
+      text.push(
+        this.add
+          .pixelText(160, 112, `New keepsake: ${earned.join(', ')}`)
+          .setFont('pressstarty')
+      )
+    }
     // a dim red glow behind the title, breathing slowly
     const glow = this.add
       .image(160, 52, 'fx-glow')

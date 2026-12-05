@@ -1,0 +1,244 @@
+import { seededRandom } from './art/world'
+import { boons, boonNamed } from './boons'
+import { enemiesIndex } from './units/enemies/enemiesIndex'
+import { Party } from './party'
+import { Progression } from './progression'
+import { heroesIndex } from './units/heroes/heroesIndex'
+
+// A run is one adventure: areas the player picks a path through, each different every time. It is made
+// of parts that each end in the lair of a boss. The third boss is the Elder Dragon, and beating it wins
+// the run, which can go on for as long as the party lasts. When they all fall the run is over.
+//
+// The run is a plain object in registry.run, saved with the game:
+//   seed, part (from 1), step (areas into the part), length (areas in this part, the last is the lair)
+//   beaten: bosses beaten   recruitAt: how deep the third hero joins   extraPath: from a keepsake
+//   names: area names used so far   boons: names of the boons found
+//   area: where the party is   paths: where they can go next (at camp)
+//   done: what has happened in the area: { chests, foes, shrines } as indexes, boss, x, y
+// registry.floor is how many areas deep the party is. Foes, loot and prices follow it
+
+// What an area has to offer. tough foes have that much more HP and do half as much more damage. gold and xp
+// multiply what they give
+export const AREA_KINDS = {
+  wilds: {
+    label: 'Wilds',
+    info: 'Foes, treasure and a shrine',
+    foes: 7,
+    chests: 3,
+    shrines: 1,
+  },
+  hunt: {
+    label: 'Hunting ground',
+    info: 'Tougher foes with more gold and XP, and a shrine',
+    foes: 7,
+    chests: 2,
+    shrines: 1,
+    tough: 0.3,
+    gold: 2,
+    xp: 1.4,
+  },
+  hoard: {
+    label: 'Hidden hoard',
+    info: 'Plenty of treasure, but no shrine',
+    foes: 5,
+    chests: 7,
+    shrines: 0,
+  },
+  sanctum: {
+    label: 'Sanctum',
+    info: 'Two shrines, few foes and little treasure',
+    foes: 4,
+    chests: 1,
+    shrines: 2,
+  },
+  lair: {
+    label: 'Boss lair',
+    info: 'guards the way on',
+    foes: 4,
+    chests: 2,
+    shrines: 1,
+  },
+}
+const PATHS = ['wilds', 'wilds', 'hunt', 'hoard', 'sanctum']
+
+// The light an area can have in each part of the run (see Fx.mood)
+const LIGHT = [
+  ['day', 'day', 'afternoon', 'dusk'],
+  ['day', 'afternoon', 'dusk', 'night'],
+  ['dusk', 'night', 'abyss', 'abyss'],
+]
+const RAIN = 0.2
+const FIRST_NAMES = {
+  day: ['Sunlit', 'Quiet', 'Windy', 'Green'],
+  afternoon: ['Golden', 'Amber', 'Drowsy', 'Honeyed'],
+  dusk: ['Crimson', 'Fading', 'Restless', 'Ember'],
+  night: ['Moonlit', 'Whispering', 'Silent', 'Starlit'],
+  abyss: ['Hollow', 'Violet', 'Forsaken', 'Dreaming'],
+  rain: ['Weeping', 'Misty', 'Drowned', 'Stormy'],
+}
+const LAST_NAMES = {
+  meadow: ['Meadow', 'Fields', 'Downs', 'Heath'],
+  glades: ['Glades', 'Clearings', 'Hollows', 'Dells'],
+  thicket: ['Thicket', 'Wilderness', 'Woods', 'Tangle'],
+  trails: ['Trails', 'Maze', 'Paths', 'Crossing'],
+}
+const FINAL_BOSS = 'elderDragon'
+const FINAL_PART = 3
+
+const pick = (list, random = Math.random) =>
+  list[Math.floor(random() * list.length)]
+const shuffle = (list, random = Math.random) =>
+  list
+    .map((value) => [random(), value])
+    .sort((a, b) => a[0] - b[0])
+    .map(([, value]) => value)
+const newSeed = () => 1 + Math.floor(Math.random() * 1e9)
+// areas in a part of the run, with the lair
+const partLength = () => 3 + Math.floor(Math.random() * 2)
+
+export const Run = {
+  // Starts a run. depth is only for saves from before there were runs
+  begin: function (registry, depth = 1) {
+    const run = {
+      seed: newSeed(),
+      part: Math.min(FINAL_PART, 1 + Math.floor((depth - 1) / 5)),
+      step: 1,
+      length: partLength(),
+      beaten: [],
+      recruitAt: 2 + Math.floor(Math.random() * 2),
+      extraPath: 0,
+      boons: [],
+      paths: [],
+      names: [],
+    }
+    registry.set('run', run)
+    registry.set('floor', depth)
+    this.enter(registry, this.newArea(run, depth, 'wilds'))
+    // about as many boons as the party would have found on the way there
+    for (let i = 1; i < depth; i++) this.randomBoon(registry)
+    return run
+  },
+  of: function (registry) {
+    return registry.get('run')
+  },
+  area: function (registry) {
+    return registry.get('run').area
+  },
+  kind: function (registry) {
+    return AREA_KINDS[this.area(registry).kind]
+  },
+
+  newArea: function (run, depth, kind, boss = null) {
+    const light = pick(LIGHT[Math.min(run.part, LIGHT.length) - 1])
+    const rain = light !== 'abyss' && Math.random() < RAIN
+    const layout = pick(Object.keys(LAST_NAMES))
+    const first = pick(FIRST_NAMES[rain ? 'rain' : light])
+    const { chests, foes, shrines } = AREA_KINDS[kind]
+    const names = LAST_NAMES[layout].map((last) => `${first} ${last}`)
+    const unused = names.filter((name) => !run.names.includes(name))
+    const name = pick(unused.length ? unused : names)
+    run.names.push(name)
+    return {
+      name,
+      kind,
+      boss,
+      light,
+      rain,
+      layout,
+      seed: newSeed(),
+      natives: Progression.rollNatives(depth),
+      chests,
+      foes,
+      shrines,
+    }
+  },
+  enter: function (registry, area) {
+    const run = this.of(registry)
+    run.area = area
+    run.paths = []
+    run.done = { chests: [], foes: [], shrines: [], boss: false }
+  },
+
+  // The party leaves the area: they rest, the third hero may join, and new paths open up.
+  // Returns what to tell the player
+  leaveArea: function (registry) {
+    const run = this.of(registry)
+    const party = registry.get('partyData')
+    const depth = registry.get('floor') + 1
+    let message = 'Your party rests and recovers'
+    party.forEach((hero) => {
+      hero.hp = Math.min(hero.maxHp, hero.hp + Math.ceil(hero.maxHp / 2))
+      hero.mp = Math.min(hero.maxMp, hero.mp + Math.ceil(hero.maxMp / 2))
+    })
+    const recruit = Object.keys(heroesIndex).find(
+      (type) => !party.some((hero) => hero.type === type)
+    )
+    if (recruit && depth >= run.recruitAt) {
+      const levels = party.reduce((sum, hero) => sum + hero.level, 0)
+      party.push(Party.createHero(recruit, Math.round(levels / party.length)))
+      message = `The ${recruit} joins your party!`
+    }
+    registry.set('partyData', party)
+    registry.set('floor', depth)
+
+    run.step += 1
+    if (run.area.boss) {
+      run.part += 1
+      run.step = 1
+      run.length = partLength()
+    }
+    run.paths = this.rollPaths(run, depth)
+    return message
+  },
+  // Two or three paths of different kinds, or the lairs of the bosses left to fight
+  rollPaths: function (run, depth) {
+    if (run.step >= run.length) {
+      return this.bossesAhead(run).map((boss) =>
+        this.newArea(run, depth, 'lair', boss)
+      )
+    }
+    const count = 2 + (Math.random() < 0.5 ? 1 : 0) + run.extraPath
+    return [...new Set(shuffle(PATHS))]
+      .slice(0, count)
+      .map((kind) => this.newArea(run, depth, kind))
+  },
+  bossesAhead: function (run) {
+    const all = Object.keys(enemiesIndex).filter(
+      (key) => enemiesIndex[key].boss
+    )
+    if (run.part === FINAL_PART) return [FINAL_BOSS]
+    // after the final boss any of them can return
+    if (run.part > FINAL_PART) return shuffle(all).slice(0, 2)
+    return all.filter((key) => key !== FINAL_BOSS && !run.beaten.includes(key))
+  },
+  // The boss guarding the area's stairs, until it is beaten
+  bossHere: function (registry) {
+    const run = this.of(registry)
+    return run.done.boss ? null : run.area.boss
+  },
+  // Returns whether beating the boss wins the run
+  beatBoss: function (registry) {
+    const run = this.of(registry)
+    const won = run.area.boss === FINAL_BOSS && !run.beaten.includes(FINAL_BOSS)
+    run.beaten.push(run.area.boss)
+    run.done.boss = true
+    return won
+  },
+
+  // Three boons the party doesn't have. A shrine always offers the same
+  offer: function (registry, shrine) {
+    const run = this.of(registry)
+    const random = seededRandom(run.area.seed + shrine * 31 + 7)
+    const order = shuffle(boons, random)
+    return order.filter(({ name }) => !run.boons.includes(name)).slice(0, 3)
+  },
+  randomBoon: function (registry) {
+    const run = this.of(registry)
+    const left = boons.filter(({ name }) => !run.boons.includes(name))
+    if (left.length) run.boons.push(pick(left).name)
+  },
+  boons: function (registry) {
+    const run = this.of(registry)
+    return run ? run.boons.map(boonNamed).filter(Boolean) : []
+  },
+}

@@ -17,11 +17,8 @@ export var BootScene = new Phaser.Class({
   initialize: function BootScene() {
     Phaser.Scene.call(this, { key: 'BootScene' })
   },
-  // Loads the map layout and the battle and title sprites, the rest of the art is generated in create (see src/game/art)
+  // Loads the battle and title sprites, the rest of the art is generated in create (see src/game/art)
   preload: function () {
-    // map in json format: where the grass and the trees are (art/world.js)
-    this.load.tilemapTiledJSON('map', 'assets/map/map.json')
-
     // all the pictures: heroes, monsters, backdrops and map scenery, painted in code and rasterized
     // at screen resolution (see art/paintings)
     Paintings.load(this)

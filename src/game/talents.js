@@ -309,9 +309,9 @@ export const arcaneBolt = {
 const sum = (list) => list.reduce((total, n) => total + n, 0)
 
 export const Talents = {
-  // The first point comes at level 2, then one every third level
+  // The first point comes at level 2, then one every second level
   points: function (level) {
-    return Math.floor((level + 1) / 3)
+    return Math.floor(level / 2)
   },
   // How many talents of each path the hero has learned, which is what hero.talents holds. Older saves
   // have fewer paths
@@ -341,16 +341,20 @@ export const Talents = {
     const perks = {}
     const learned = hero.talents || []
     ;(talentPaths[hero.type] || []).forEach((path, i) =>
-      path.talents.slice(0, learned[i] || 0).forEach((talent) =>
-        Object.entries(talent).forEach(([key, value]) => {
-          if (Array.isArray(value)) {
-            perks[key] = (perks[key] || []).concat(value)
-          } else if (typeof value === 'number') {
-            perks[key] = (perks[key] || 0) + value
-          }
-        })
-      )
+      path.talents
+        .slice(0, learned[i] || 0)
+        .forEach((talent) => this.addPerks(perks, talent))
     )
     return perks
+  },
+  // Adds the perks of a talent or boon to the others
+  addPerks: function (perks, source) {
+    Object.entries(source).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        perks[key] = (perks[key] || []).concat(value)
+      } else if (typeof value === 'number') {
+        perks[key] = (perks[key] || 0) + value
+      }
+    })
   },
 }

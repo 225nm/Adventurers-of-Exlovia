@@ -504,6 +504,88 @@ export const chest = () => {
   return p.toString()
 }
 
+// a standing stone on a step, with a glowing rune carved into it and moss at its foot
+export const shrine = () => {
+  const p = new Painting(20, 28)
+  const stone = (y) =>
+    p.paint(
+      linearAt(
+        [
+          [0, '#e0e2f0'],
+          [0.45, '#8c90aa'],
+          [1, '#3a3c54'],
+        ],
+        30,
+        y,
+        170,
+        y + 170
+      )
+    )
+  const step = blob(
+    [
+      [14, 246],
+      [34, 226],
+      [166, 226],
+      [186, 246],
+      [180, 272],
+      [20, 272],
+    ],
+    0.3
+  )
+  p.part(step, {
+    fill: stone(200),
+    line: '#16172a',
+    width: 4,
+    shade: '#10111e',
+    light: '#ffffff',
+    offset: 8,
+  })
+  const pillar = blob(
+    [
+      [46, 240],
+      [42, 120],
+      [56, 44],
+      [104, 12],
+      [146, 48],
+      [156, 130],
+      [154, 240],
+    ],
+    0.45
+  )
+  p.part(pillar, {
+    fill: stone(20),
+    line: '#16172a',
+    width: 4,
+    shade: '#10111e',
+    light: '#ffffff',
+    offset: 10,
+  })
+  p.soft(
+    pillar,
+    [
+      [oval(100, 118, 46, 62), '#50c8ff', 0.5],
+      [oval(60, 240, 50, 22), '#5c9a3e', 0.85],
+      [oval(140, 246, 30, 14), '#5c9a3e', 0.7],
+    ],
+    9
+  )
+  // the rune: a diamond around a star
+  const diamond = blob(
+    [
+      [100, 66, 0],
+      [130, 116, 0],
+      [100, 168, 0],
+      [70, 116, 0],
+    ],
+    0
+  )
+  p.shape(diamond, { line: '#1c6cb0', width: 13 })
+  p.shape(diamond, { line: '#c8f6ff', width: 6 })
+  p.shape(stroke([100, 92], [100, 142], 13), { fill: '#f4ffff' })
+  p.shape(stroke([84, 116], [116, 116], 11), { fill: '#f4ffff' })
+  return p.toString()
+}
+
 // a stone stairway sinking into the ground, mossy rim around steps that fade into darkness
 export const stairs = () => {
   const p = new Painting(18, 16)

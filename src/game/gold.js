@@ -41,9 +41,9 @@ export const Gold = {
     return 30 + hero.level * 10
   },
   // What the trader at the camp before a floor has: every common consumable found so far, a few pieces of
-  // equipment and a seed. The same each time the camp is visited, rolled from the floor
-  stock: function (floor) {
-    let seed = floor * 7919
+  // equipment and a seed. The same each time the camp is opened, rolled from the run's seed
+  stock: function (floor, runSeed) {
+    let seed = ((runSeed + floor * 7919) % 2147483646) + 1
     const random = () => {
       seed = (seed * 16807) % 2147483647
       return seed / 2147483647

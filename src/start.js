@@ -14,6 +14,7 @@ import { GameOverScene } from './game/scenes/gameover'
 import { PartySelectScene } from './game/scenes/partyselect'
 import { CampScene } from './game/scenes/camp'
 import { EndingScene } from './game/scenes/ending'
+import { BoonScene } from './game/scenes/boon'
 import { PIPELINES } from './game/fx'
 import { HD, installCameras } from './game/hd'
 import { registerTextFactories } from './game/text'
@@ -59,6 +60,7 @@ var config = {
     ItemScene,
     StatsScene,
     GameOverScene,
+    BoonScene,
     // last so it draws on top of whichever scene opened it
     OptionsScene,
   ],

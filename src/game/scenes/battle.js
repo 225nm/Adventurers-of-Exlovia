@@ -18,6 +18,8 @@ import { Scenery } from '../fx/scenery'
 import { STATUSES, KINDS, BURST, attackKinds, itemAction } from '../combat'
 import { burstSkills } from '../skills/burstSkills'
 import { Talents, arcaneBolt } from '../talents'
+import { Run } from '../run'
+import { Legacy } from '../legacy'
 import { Gold } from '../gold'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
@@ -90,7 +92,8 @@ export var BattleScene = new Phaser.Class({
     ;(this.atmosphere || []).forEach((thing) => thing.destroy())
     this.atmosphere = []
     if (!this.fxLook) return
-    const mood = Fx.mood(this.registry.get('floor') || 1)
+    const { light, rain } = Run.area(this.registry)
+    const mood = Fx.mood(light, rain)
     const ambient = mood.look.ambient ?? 1
     this.fxLook.settings = {
       ...this.fxLook.settings,
@@ -162,6 +165,10 @@ export var BattleScene = new Phaser.Class({
       hero.weaponElement = Equipment.getTraits(partyData[i], 'element')[0]
       hero.weaponInflict = Equipment.getTraits(partyData[i], 'inflict')[0]
       hero.perks = Talents.perks(partyData[i])
+      Run.boons(this.registry).forEach((boon) => {
+        Talents.addPerks(hero.perks, boon)
+        hero.crit += boon.crit || 0
+      })
       if (hero.checkSkills) {
         hero.checkSkills()
       }
@@ -172,7 +179,7 @@ export var BattleScene = new Phaser.Class({
 
     this.applyTalents()
 
-    // array with enemies: the one touched on the map leads, the rest come from the floor's pool,
+    // array with enemies: the one touched on the map leads, the rest are natives of the area too,
     // all scaled to the current floor
     this.enemies = []
     let floor = this.registry.get('floor') || 1
@@ -188,11 +195,17 @@ export var BattleScene = new Phaser.Class({
       let type =
         i === 0 && enemiesIndex[encounter]
           ? encounter
-          : Progression.pickEnemy(floor)
+          : Progression.pickEnemy(Run.area(this.registry).natives)
       let enemy = new enemiesIndex[type](this, 0, 0)
       placeUnit(enemy, boss ? BOSS_SLOT : ENEMY_SLOTS[enemyAmount][i])
       enemy.startHover()
-      Progression.scaleEnemy(enemy, floor)
+      Progression.scaleEnemy(
+        enemy,
+        floor,
+        type,
+        Run.kind(this.registry),
+        Run.of(this.registry).part
+      )
       enemy.tested = bestiary[type] = bestiary[type] || []
       this.add.existing(enemy)
       // wisps and the like light up the field around them
@@ -779,13 +792,14 @@ export var BattleScene = new Phaser.Class({
   endBattleVictory: function () {
     let totalXp = 0
     // opens the stairs it guarded
+    let ending = false
     if (this.enemies.some((enemy) => enemy.boss)) {
-      this.registry.set('bossFloor', this.registry.get('floor') || 1)
+      ending = Run.beatBoss(this.registry)
+      this.earn((legacy) => {
+        legacy.bosses += 1
+        if (ending) legacy.wins += 1
+      })
     }
-    let ending =
-      this.registry.get('bossFloor') === Progression.finalFloor &&
-      !this.registry.get('finished')
-    if (ending) this.registry.set('finished', true)
     let totalLoot = []
     // add enemies xp and loot to totals, every loot table entry has its own drop chance
     for (let i = 0; i < this.enemies.length; i++) {
@@ -817,7 +831,15 @@ export var BattleScene = new Phaser.Class({
     this.scene.launch('VictoryScene', lootData)
   },
   // Every hero has fallen, the run ends at the game over screen
+  // Keepsakes earned for later runs are announced at the next camp, or when the run is over
+  earn: function (change) {
+    let earned = this.registry.get('earned') || []
+    this.registry.set('earned', earned.concat(Legacy.record(change)))
+  },
+  // The run is over, so its save goes too
   gameOver: function () {
+    saveSystem.deleteSave()
+    this.earn((legacy) => (legacy.runs += 1))
     Music.stop()
     this.scene.stop('UIScene')
     this.cameras.main.fadeOut(800, 0, 0, 0)

@@ -7,6 +7,7 @@ import { Ui } from '../ui.js'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
 import { HD } from '../hd'
+import { Run } from '../run'
 
 // Title screen class
 export var TitleScene = new Phaser.Class({
@@ -179,7 +180,9 @@ export var TitleScene = new Phaser.Class({
     saveSystem.loadGame(this.registry)
     this.game.inventory.items = this.registry.get('inventory') || []
     this.registry.set('menuHome', null)
-    this.scene.start(this.registry.get('atCamp') ? 'CampScene' : 'WorldScene')
+    // at the camp there are paths to choose from
+    const atCamp = Run.of(this.registry).paths.length > 0
+    this.scene.start(atCamp ? 'CampScene' : 'WorldScene')
   },
 
   // Starts a new game: the party selection screen sets up the party and clears the old save

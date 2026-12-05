@@ -14,13 +14,12 @@ export const PIPELINES = {
   Wind: WindPipeline,
 }
 
-// The light and color of each depth of the dungeon. Deeper floors get darker, so the party's
+// The light and color an area can have. In the dark ones the party's
 // lantern, the stairs' glow and fireflies start to matter. Each mood also sets the atmosphere:
 // drifting cloud shadows, sun shafts, and pollen or fireflies in the air
 const MOODS = [
   {
     name: 'day',
-    fromFloor: 1,
     look: { tiltShift: 0.6, vignette: 0.28, bloom: 0.55 },
     clouds: 0.3,
     rays: 0.1,
@@ -30,7 +29,6 @@ const MOODS = [
   },
   {
     name: 'afternoon',
-    fromFloor: 3,
     look: {
       ambientColor: [1.04, 0.94, 0.8],
       highlightTint: [0.07, 0.035, -0.03],
@@ -47,7 +45,6 @@ const MOODS = [
   },
   {
     name: 'dusk',
-    fromFloor: 5,
     look: {
       ambient: 0.62,
       ambientColor: [1, 0.72, 0.8],
@@ -68,7 +65,6 @@ const MOODS = [
   },
   {
     name: 'night',
-    fromFloor: 7,
     look: {
       ambient: 0.36,
       ambientColor: [0.5, 0.6, 1.05],
@@ -88,7 +84,6 @@ const MOODS = [
   },
   {
     name: 'abyss',
-    fromFloor: 10,
     look: {
       ambient: 0.28,
       ambientColor: [0.62, 0.42, 0.95],
@@ -136,12 +131,11 @@ export const Fx = {
     createFxTextures(scene)
   },
 
-  // The light and weather of a floor. Some floors are rainy: overcast, greyer and darker, with no
-  // sun shafts, pollen or cloud shadows
-  mood: function (floor) {
-    const mood = MOODS.filter((m) => floor >= m.fromFloor).pop()
-    const rainy = floor % 4 === 2 && floor < 10
-    if (!rainy) return mood
+  // The light and weather of an area: day, afternoon, dusk, night or abyss. Rain makes it overcast,
+  // greyer and darker, with no sun shafts, pollen or cloud shadows
+  mood: function (name, rain = false) {
+    const mood = MOODS.find((m) => m.name === name) || MOODS[0]
+    if (!rain) return mood
     const look = { ...DEFAULT_LOOK, ...mood.look }
     return {
       ...mood,

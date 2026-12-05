@@ -1,4 +1,4 @@
-// The tilemap (map.json) marks where the grass and trees are, in a 2x3 sheet of 16px tiles: 1 grass,
+// The tilemap (made by mapgen.js) marks where the grass and trees are, in a 2x3 sheet of 16px tiles: 1 grass,
 // 2 pine, 3 grass, 4 round tree, 5 dark tree, 6 bush. The tiles themselves are never shown: the world
 // scene paints the ground (art/ground.js) and stands painted trees on the tree tiles, which still
 // block the way. So the sheet is only a blank texture of the right size
