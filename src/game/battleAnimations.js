@@ -70,6 +70,12 @@ const CALLOUTS = [
   ['resisted', 'RESIST', '#9fb3d9'],
 ]
 
+// Effect particles live as fast as the battle runs (see BattleScene.applySpeed)
+const particles = (scene, ...args) => {
+  const emitter = scene.add.particles(...args)
+  emitter.timeScale = scene.tweens.timeScale
+  return emitter
+}
 const elementOf = (skill) => ELEMENTS[skill && skill.element] || DEFAULT_ELEMENT
 
 export const BattleAnimations = {
@@ -175,17 +181,15 @@ export const BattleAnimations = {
       priority: 1,
     })
     // trail of sparks behind the orb
-    const trail = scene.add
-      .particles(0, 0, element.spark, {
-        follow: orb,
-        lifespan: 300,
-        scale: { start: 0.9, end: 0 },
-        alpha: { start: 0.9, end: 0 },
-        speed: { min: 4, max: 16 },
-        frequency: 14,
-        blendMode: ADD,
-      })
-      .setDepth(49)
+    const trail = particles(scene, 0, 0, element.spark, {
+      follow: orb,
+      lifespan: 300,
+      scale: { start: 0.9, end: 0 },
+      alpha: { start: 0.9, end: 0 },
+      speed: { min: 4, max: 16 },
+      frequency: 14,
+      blendMode: ADD,
+    }).setDepth(49)
 
     scene.tweens.add({
       targets: orb,
@@ -240,20 +244,18 @@ export const BattleAnimations = {
   // Fire: a column of flames roars up from the target's feet
   flames: function (scene, target, element) {
     const feet = target.groundY !== undefined ? target.groundY : target.y + 10
-    const emitter = scene.add
-      .particles(target.x, feet, 'fx-glow', {
-        x: { min: -10, max: 10 },
-        speedY: { min: -90, max: -40 },
-        speedX: { min: -10, max: 10 },
-        lifespan: { min: 300, max: 550 },
-        scale: { start: 0.45, end: 0.05 },
-        alpha: { start: 1, end: 0 },
-        tint: element.tints,
-        frequency: 12,
-        quantity: 2,
-        blendMode: ADD,
-      })
-      .setDepth(55)
+    const emitter = particles(scene, target.x, feet, 'fx-glow', {
+      x: { min: -10, max: 10 },
+      speedY: { min: -90, max: -40 },
+      speedX: { min: -10, max: 10 },
+      lifespan: { min: 300, max: 550 },
+      scale: { start: 0.45, end: 0.05 },
+      alpha: { start: 1, end: 0 },
+      tint: element.tints,
+      frequency: 12,
+      quantity: 2,
+      blendMode: ADD,
+    }).setDepth(55)
     this.later(scene, 380, () => emitter.stop())
     this.later(scene, 1000, () => emitter.destroy())
   },
@@ -298,24 +300,22 @@ export const BattleAnimations = {
 
   // Dark: a whirl of shadow sparks drawn into the target, then a dark pulse
   vortex: function (scene, target, element) {
-    const emitter = scene.add
-      .particles(target.x, target.y, 'fx-glow', {
-        emitZone: {
-          type: 'edge',
-          source: new Phaser.Geom.Circle(0, 0, 26),
-          quantity: 24,
-        },
-        moveToX: 0,
-        moveToY: 0,
-        lifespan: 320,
-        scale: { start: 0.25, end: 0.05 },
-        alpha: { start: 0, end: 1 },
-        tint: element.tints,
-        frequency: 10,
-        quantity: 2,
-        blendMode: ADD,
-      })
-      .setDepth(55)
+    const emitter = particles(scene, target.x, target.y, 'fx-glow', {
+      emitZone: {
+        type: 'edge',
+        source: new Phaser.Geom.Circle(0, 0, 26),
+        quantity: 24,
+      },
+      moveToX: 0,
+      moveToY: 0,
+      lifespan: 320,
+      scale: { start: 0.25, end: 0.05 },
+      alpha: { start: 0, end: 1 },
+      tint: element.tints,
+      frequency: 10,
+      quantity: 2,
+      blendMode: ADD,
+    }).setDepth(55)
     this.later(scene, 300, () => emitter.stop())
     this.later(scene, 700, () => emitter.destroy())
     if (element === ELEMENTS.dark) Fx.flash(scene, 0x30004a, 0.25, 300)
@@ -377,16 +377,14 @@ export const BattleAnimations = {
       .rectangle(attacker.x, attacker.y, 10, 2, ARROW_COLOR)
       .setRotation(angle)
       .setDepth(50)
-    const streak = scene.add
-      .particles(0, 0, 'spark-white', {
-        follow: arrow,
-        lifespan: 160,
-        scale: { start: 0.5, end: 0 },
-        alpha: { start: 0.6, end: 0 },
-        frequency: 10,
-        blendMode: ADD,
-      })
-      .setDepth(49)
+    const streak = particles(scene, 0, 0, 'spark-white', {
+      follow: arrow,
+      lifespan: 160,
+      scale: { start: 0.5, end: 0 },
+      alpha: { start: 0.6, end: 0 },
+      frequency: 10,
+      blendMode: ADD,
+    }).setDepth(49)
 
     scene.tweens.add({
       targets: arrow,
@@ -539,17 +537,15 @@ export const BattleAnimations = {
       duration: 450,
       onComplete: () => glow.destroy(),
     })
-    const motes = scene.add
-      .particles(caster.x, feet, 'fx-mote', {
-        x: { min: -10, max: 10 },
-        speedY: { min: -50, max: -25 },
-        lifespan: 380,
-        alpha: { start: 1, end: 0 },
-        tint: element.tints,
-        frequency: 25,
-        blendMode: ADD,
-      })
-      .setDepth(41)
+    const motes = particles(scene, caster.x, feet, 'fx-mote', {
+      x: { min: -10, max: 10 },
+      speedY: { min: -50, max: -25 },
+      lifespan: 380,
+      alpha: { start: 1, end: 0 },
+      tint: element.tints,
+      frequency: 25,
+      blendMode: ADD,
+    }).setDepth(41)
     this.later(scene, 260, () => motes.stop())
     this.later(scene, 700, () => motes.destroy())
     Fx.pulseLight(scene, caster.x, caster.y, element.color, 60, 400)
@@ -628,17 +624,15 @@ export const BattleAnimations = {
 
   // One-off burst of particles, rise moves them up (negative) or down (positive) like flames or falling ice
   sparks: function (scene, target, texture, count, rise) {
-    const emitter = scene.add
-      .particles(target.x, target.y, texture, {
-        speed: { min: 20, max: 80 },
-        lifespan: 500,
-        scale: { start: 1, end: 0 },
-        alpha: { start: 1, end: 0 },
-        gravityY: rise,
-        emitting: false,
-        blendMode: ADD,
-      })
-      .setDepth(60)
+    const emitter = particles(scene, target.x, target.y, texture, {
+      speed: { min: 20, max: 80 },
+      lifespan: 500,
+      scale: { start: 1, end: 0 },
+      alpha: { start: 1, end: 0 },
+      gravityY: rise,
+      emitting: false,
+      blendMode: ADD,
+    }).setDepth(60)
     emitter.explode(count)
     this.later(scene, 650, () => emitter.destroy())
   },

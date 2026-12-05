@@ -621,6 +621,7 @@ Seeds cost 260 gold, the Camp Kit 160 and the Phoenix Plume 60.
 - **World menu** (C): party, items, boons, save, options and quit, and the party's gold. The party page leads to each hero's stats, skills and talents.
 - **Saving**: the game saves after each victory, at shrines, when you reach the camp or leave it, when you quit and from the menu. Continue puts you back where you were, with the area as you left it. The save is deleted when the party falls. Saves from older versions go on as a run at the same depth, with some boons to make up for the ones they missed.
 - **Sound**: all music and sound effects are made by the game itself, and the volumes are in the options.
+- **Battle speed**: the options (from the title or the world menu) can make battles play twice as fast: every animation, pause and enemy turn. Choose 1x or 2x with left and right. Walking the map and the menus outside battle keep their speed.
 
 ## Where things are in the code
 
@@ -658,6 +659,7 @@ Newest first.
 
 ### 2026-12-05
 
+- A battle speed option: battles can play twice as fast
 - Trials: after slaying the Elder Dragon, take on ten harder runs, one by one, each earning more renown
 - The notice board in town, with 24 bounties that pay renown for goals over every run
 - Eight new boons: Quick Wind, Frost Lily, Lucky Rabbit, Healer's Bell, Bat Fang, Spell Ink, Lion Heart and Twin Charm

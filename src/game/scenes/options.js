@@ -4,7 +4,7 @@ import { AudioEngine } from '../audio/audioEngine'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
 
-// Options menu with volume controls, opened from the title screen and the world menu.
+// Options menu with volume controls and the battle speed, opened from the title screen and the world menu.
 // The scene that opens it pauses itself and passes its key as returnTo
 export let OptionsScene = new Phaser.Class({
   Extends: Phaser.Scene,
@@ -24,14 +24,18 @@ export let OptionsScene = new Phaser.Class({
 
     this.add.pixelText(160, 65, 'OPTIONS').setFont('pressstarty')
 
-    // rows with a setting key get a volume bar
+    // rows with a setting key get a volume bar, or their choices when they have them
     this.rows = [
-      { label: 'MUSIC', key: 'musicVolume', y: 95 },
-      { label: 'SOUND', key: 'sfxVolume', y: 120 },
-      { label: 'BACK', y: 145 },
+      { label: 'MUSIC', key: 'musicVolume', y: 88 },
+      { label: 'SOUND', key: 'sfxVolume', y: 108 },
+      { label: 'BATTLES', key: 'battleSpeed', y: 128, choices: [1, 2] },
+      { label: 'BACK', y: 148 },
     ]
     this.rows.forEach((row) => {
       row.text = this.add.pixelText(70, row.y, row.label).setOrigin(0, 0.5)
+      row.options = (row.choices || []).map((value, i) =>
+        this.add.pixelText(145 + i * 30, row.y, `${value}x`).setOrigin(0, 0.5)
+      )
     })
     this.bars = this.add.graphics()
 
@@ -52,6 +56,11 @@ export let OptionsScene = new Phaser.Class({
       this.menuIndex =
         (this.menuIndex - 1 + this.rows.length) % this.rows.length
       Sfx.cursor()
+    } else if (
+      row.choices &&
+      ['ArrowRight', 'ArrowLeft', 'KeyZ', 'Enter'].includes(event.code)
+    ) {
+      this.changeChoice(row, event.code === 'ArrowLeft' ? -1 : 1)
     } else if (row.key && event.code === 'ArrowRight') {
       this.changeVolume(row.key, 0.1)
     } else if (row.key && event.code === 'ArrowLeft') {
@@ -80,14 +89,30 @@ export let OptionsScene = new Phaser.Class({
     Sfx.cursor()
   },
 
+  // The next of a row's choices, around to the first after the last
+  changeChoice: function (row, step) {
+    const count = row.choices.length
+    const index = row.choices.indexOf(Settings.get()[row.key])
+    Settings.set({ [row.key]: row.choices[(index + step + count) % count] })
+    Sfx.cursor()
+  },
+
   updateVisuals: function () {
     this.rows.forEach((row, i) => {
       row.text.setFont(i === this.menuIndex ? 'pressstarty' : 'pressstart')
+      // the chosen value is lit
+      row.options.forEach((text, c) =>
+        text.setFont(
+          row.choices[c] === Settings.get()[row.key]
+            ? 'pressstarty'
+            : 'pressstartg'
+        )
+      )
     })
 
     this.bars.clear()
     this.rows
-      .filter((row) => row.key)
+      .filter((row) => row.key && !row.choices)
       .forEach((row) => {
         const filled = Math.round(Settings.get()[row.key] * 10)
         for (let i = 0; i < 10; i++) {

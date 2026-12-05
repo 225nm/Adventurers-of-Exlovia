@@ -22,6 +22,7 @@ import { Run } from '../run'
 import { Legacy } from '../legacy'
 import { Town, RENOWN } from '../town'
 import { Gold } from '../gold'
+import { Settings } from '../audio/settings'
 import { Trials } from '../trials'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
@@ -118,6 +119,13 @@ export var BattleScene = new Phaser.Class({
     add(Scenery.battleSky(this, mood, 50, -9))
     this.atmosphere = this.atmosphere.filter(Boolean)
   },
+  // The battle speed from the options: every animation, pause and timer of the battle and its menus
+  // runs that much faster (the effects' particles too, see BattleAnimations)
+  applySpeed: function (scene = this) {
+    const speed = Settings.get().battleSpeed || 1
+    scene.time.timeScale = speed
+    scene.tweens.timeScale = speed
+  },
   // Start the battle, initialize heroes and enemies based on saved data, and set up the turn order
   startBattle: function () {
     // Clear any previous battle data to avoid bugs
@@ -127,6 +135,7 @@ export var BattleScene = new Phaser.Class({
     this.enemies = []
     this.index = -1
     this.time.removeAllEvents()
+    this.applySpeed()
     this.scene.stop('UIScene')
     this.events.off('PlayerSelect')
     this.createAtmosphere()
@@ -1556,6 +1565,7 @@ export var UIScene = new Phaser.Class({
 
     this.sys.events.on('wake', this.createMenu, this)
 
+    this.battleScene.applySpeed(this)
     this.message = new Message(this, this.battleScene.events)
     this.add.existing(this.message)
 
