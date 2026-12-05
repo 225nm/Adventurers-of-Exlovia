@@ -7,6 +7,18 @@ import { warlockSprite } from './warlock'
 import { priestSprite } from './priest'
 import { campfireSprite } from './campfire'
 import {
+  wolfSprite,
+  viperSprite,
+  hawkSprite,
+  treantSprite,
+  golemSprite,
+  crystalGolemSprite,
+  knightSprite,
+  bossRocSprite,
+  bossWardenSprite,
+  bossKingSprite,
+} from './beasts'
+import {
   slimeSprite,
   batSprite,
   wispFireSprite,
@@ -69,6 +81,13 @@ const SPRITES = [
     ['ogre', ogreSprite],
     ['dragon-orange', dragonOrangeSprite],
     ['dragon-blue', dragonBlueSprite],
+    ['wolf', wolfSprite],
+    ['viper', viperSprite],
+    ['hawk', hawkSprite],
+    ['treant', treantSprite],
+    ['golem', golemSprite],
+    ['golem-crystal', crystalGolemSprite],
+    ['knight', knightSprite],
   ].map(([key, make]) => ({
     make,
     keys: { [key]: BATTLE_PIXEL, [`${key}-mini`]: MAP_PIXEL },
@@ -77,6 +96,9 @@ const SPRITES = [
     ['boss-ogre', bossOgreSprite],
     ['boss-mage', bossMageSprite],
     ['boss-dragon', bossDragonSprite],
+    ['boss-roc', bossRocSprite],
+    ['boss-warden', bossWardenSprite],
+    ['boss-king', bossKingSprite],
   ].map(([key, make]) => ({
     make,
     keys: {

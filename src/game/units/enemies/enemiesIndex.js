@@ -10,6 +10,16 @@ import { blueDragon } from './blueDragon'
 import { ogreChief } from './ogreChief'
 import { archmage } from './archmage'
 import { elderDragon } from './elderDragon'
+import { wolf } from './wolf'
+import { viper } from './viper'
+import { stormHawk } from './stormHawk'
+import { treant } from './treant'
+import { golem } from './golem'
+import { blackKnight } from './blackKnight'
+import { crystalGolem } from './crystalGolem'
+import { stormRoc } from './stormRoc'
+import { forestWarden } from './forestWarden'
+import { fallenKing } from './fallenKing'
 
 // individual exports
 export {
@@ -25,6 +35,16 @@ export {
   ogreChief,
   archmage,
   elderDragon,
+  wolf,
+  viper,
+  stormHawk,
+  treant,
+  golem,
+  blackKnight,
+  crystalGolem,
+  stormRoc,
+  forestWarden,
+  fallenKing,
 }
 
 // list export, each enemy's minFloor decides where it starts appearing (see progression.js)
@@ -41,4 +61,14 @@ export const enemiesIndex = {
   ogreChief,
   archmage,
   elderDragon,
+  wolf,
+  viper,
+  stormHawk,
+  treant,
+  golem,
+  blackKnight,
+  crystalGolem,
+  stormRoc,
+  forestWarden,
+  fallenKing,
 }

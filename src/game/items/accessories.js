@@ -91,6 +91,35 @@ export const ChiefsBelt = {
   tier: 9,
 }
 
+export const StormFeather = {
+  name: 'Storm Feather',
+  description: 'Speed +6, critical hits +15%',
+  slot: 'accessory',
+  speed: 6,
+  crit: 15,
+  tier: 9,
+}
+
+export const Heartwood = {
+  name: 'Heartwood',
+  description: 'DEF +5, M.Def +5, 12 HP a turn',
+  slot: 'accessory',
+  defense: 5,
+  magicDefense: 5,
+  regen: 12,
+  tier: 9,
+}
+
+export const FallenCrown = {
+  name: 'Fallen Crown',
+  description: 'ATK +8, MAG +8, no Weaken',
+  slot: 'accessory',
+  attack: 8,
+  magic: 8,
+  wards: ['weaken'],
+  tier: 9,
+}
+
 export const CrimsonEye = {
   name: 'Crimson Eye',
   description: 'Magic +10, 4 MP a turn',

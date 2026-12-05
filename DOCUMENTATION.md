@@ -190,7 +190,7 @@ Fast, with a bow (arrow attacks) and a knack for critical hits.
 
 ### Warlock
 
-Frail, with dark spells that hurt a little at first and much more over time: curses that drain foes, ailments that weaken them, and Void, which tears harder at a foe for every ailment it has. Ogre Chief and Crimson Sage resist dark, so the Warlock's curses do most of the work against them.
+Frail, with dark spells that hurt a little at first and much more over time: curses that drain foes, ailments that weaken them, and Void, which tears harder at a foe for every ailment it has. The Ogre Chief, the Crimson Sage and the Fallen King resist dark, so the Warlock's curses do most of the work against them.
 
 | Skill         | Level | MP  | Target   | What it does                   |
 | ------------- | ----- | --- | -------- | ------------------------------ |
@@ -411,48 +411,61 @@ Rare. They raise a hero's stats permanently, and are used from the inventory.
 
 ### Accessories
 
-| Item         | Found from | What it does                   |
-| ------------ | ---------- | ------------------------------ |
-| Focus Ring   | Area 1     | Magic +3                       |
-| Power Ring   | Area 1     | Attack +3                      |
-| Swift Boots  | Area 1     | Speed +4                       |
-| Lucky Coin   | Area 3     | Critical hits +15%             |
-| Mana Stone   | Area 3     | Magic +2, restores 3 MP a turn |
-| Purity Charm | Area 3     | No poison, burn or chill       |
-| Troll Band   | Area 3     | Defense +2, heals 5 HP a turn  |
-| Hawk Eye     | Area 6     | Critical hits +25%, Speed +3   |
-| Hero Medal   | Area 6     | Attack +6, Magic +6            |
-| Chief's Belt | Boss       | Attack +7, Defense +5          |
-| Crimson Eye  | Boss       | Magic +10, 4 MP a turn         |
-| Dragon Heart | Boss       | ATK +9, MAG +9, 15 HP a turn   |
+| Item          | Found from | What it does                   |
+| ------------- | ---------- | ------------------------------ |
+| Focus Ring    | Area 1     | Magic +3                       |
+| Power Ring    | Area 1     | Attack +3                      |
+| Swift Boots   | Area 1     | Speed +4                       |
+| Lucky Coin    | Area 3     | Critical hits +15%             |
+| Mana Stone    | Area 3     | Magic +2, restores 3 MP a turn |
+| Purity Charm  | Area 3     | No poison, burn or chill       |
+| Troll Band    | Area 3     | Defense +2, heals 5 HP a turn  |
+| Hawk Eye      | Area 6     | Critical hits +25%, Speed +3   |
+| Hero Medal    | Area 6     | Attack +6, Magic +6            |
+| Chief's Belt  | Boss       | Attack +7, Defense +5          |
+| Crimson Eye   | Boss       | Magic +10, 4 MP a turn         |
+| Dragon Heart  | Boss       | ATK +9, MAG +9, 15 HP a turn   |
+| Fallen Crown  | Boss       | ATK +8, MAG +8, no Weaken      |
+| Heartwood     | Boss       | DEF +5, M.Def +5, 12 HP a turn |
+| Storm Feather | Boss       | Speed +6, critical hits +15%   |
 
 ## Enemies and bosses
 
 Any enemy can live in an area from the one listed on, and early types grow stronger to keep up with the others. HP is before it grows, which it does with every area. Skills marked (charged) are prepared a turn ahead.
 
-| Enemy      | From area | HP  | Weak to                | Resists | Guard | Skills                                |
-| ---------- | --------- | --- | ---------------------- | ------- | ----- | ------------------------------------- |
-| Bat        | 1         | 35  | Arrow, Lightning, Ice  | -       | 2     | Bite                                  |
-| Slime      | 1         | 45  | Fire, Arrow            | -       | 2     | Acid Slam                             |
-| Fire Wisp  | 2         | 60  | Ice, Blade             | Fire    | 2     | Ember                                 |
-| Goblin     | 2         | 80  | Blade, Ice             | -       | 2     | Twin Slash                            |
-| Ogre       | 2         | 100 | Arrow, Fire            | -       | 3     | Smash (charged)                       |
-| Frost Wisp | 3         | 75  | Fire, Blade            | Ice     | 2     | Frost, Hailstorm                      |
-| O. Dragon  | 3         | 175 | Ice, Arrow             | Fire    | 4     | Scorch, Inferno (charged)             |
-| Dark Mage  | 4         | 125 | Light, Arrow, Blade    | Dark    | 3     | Shadow Bolt, Hex Storm, Dark Mending  |
-| B. Dragon  | 5         | 240 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero (charged) |
+| Enemy         | From area | HP  | Weak to                | Resists          | Guard | Skills                                       |
+| ------------- | --------- | --- | ---------------------- | ---------------- | ----- | -------------------------------------------- |
+| Bat           | 1         | 35  | Arrow, Lightning, Ice  | -                | 2     | Bite                                         |
+| Slime         | 1         | 45  | Fire, Arrow            | -                | 2     | Acid Slam                                    |
+| Wolf          | 1         | 40  | Fire, Arrow            | -                | 2     | Rending Bite, Howl                           |
+| Fire Wisp     | 2         | 60  | Ice, Blade             | Fire             | 2     | Ember                                        |
+| Goblin        | 2         | 80  | Blade, Ice             | -                | 2     | Twin Slash                                   |
+| Ogre          | 2         | 100 | Arrow, Fire            | -                | 3     | Smash (charged)                              |
+| Viper         | 2         | 70  | Ice, Blade             | -                | 2     | Poison Fang, Coil Strike (charged)           |
+| Frost Wisp    | 3         | 75  | Fire, Blade            | Ice              | 2     | Frost, Hailstorm                             |
+| O. Dragon     | 3         | 175 | Ice, Arrow             | Fire             | 4     | Scorch, Inferno (charged)                    |
+| Storm Hawk    | 3         | 85  | Arrow, Ice             | Lightning        | 3     | Talon Dive, Thunderclap                      |
+| Dark Mage     | 4         | 125 | Light, Arrow, Blade    | Dark             | 3     | Shadow Bolt, Hex Storm, Dark Mending         |
+| Treant        | 4         | 150 | Fire, Blade            | Ice              | 4     | Root Snare, Spore Cloud, Regrowth            |
+| B. Dragon     | 5         | 240 | Lightning, Blade, Fire | Ice              | 5     | Frost Breath, Absolute Zero (charged)        |
+| Golem         | 5         | 200 | Lightning, Ice         | Blade            | 5     | Rock Slam (charged), Harden                  |
+| Black Knight  | 6         | 210 | Light, Lightning       | Blade, Dark      | 5     | Dark Slash, Shield Wall, Execution (charged) |
+| Crystal Golem | 7         | 230 | Blade, Dark            | Light, Ice, Fire | 5     | Prism Beam, Refract, Crystal Slam (charged)  |
 
 ### Bosses
 
-A boss guards the stairs of its lair, which stay closed until it is beaten. The Ogre Chief and the Crimson Sage end the first two parts of a run, in the order you choose, and are far tougher as the second. The Elder Dragon ends the third part. After that, any of them can return. The HP shown is for the shortest and longest way there.
+A boss guards the stairs of its lair, which stay closed until it is beaten. Five bosses can end the first two parts of a run: at the end of each, the camp offers the lairs of two you haven't beaten, and you choose which to face. The second boss you fight is far tougher than the first. The Elder Dragon ends the third part. After that, any of them can return. The HP shown is for the shortest and longest way there.
 
 A boss acts twice a round. At half its HP it rages: it shakes off its ailments, restores its guard, hits harder and unlocks the skills marked (rage).
 
-| Boss         | HP first  | HP second  | HP third    | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
-| ------------ | --------- | ---------- | ----------- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
-| Ogre Chief   | 1661-2465 | 6944-11135 | -           | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
-| Crimson Sage | 1611-2390 | 6733-10798 | -           | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
-| Elder Dragon | -         | -          | 14888-24634 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
+| Boss          | HP first  | HP second  | HP third    | Weak to                | Resists        | Guard | Skills                                                              | Always drops             |
+| ------------- | --------- | ---------- | ----------- | ---------------------- | -------------- | ----- | ------------------------------------------------------------------- | ------------------------ |
+| Ogre Chief    | 1661-2465 | 6944-11135 | -           | Arrow, Fire, Lightning | Dark           | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion  |
+| Crimson Sage  | 1611-2390 | 6733-10798 | -           | Light, Blade, Ice      | Dark, Fire     | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir   |
+| Storm Roc     | 1566-2324 | 6546-10498 | -           | Arrow, Ice             | Lightning      | 5     | Talon Rake, Thunderstorm, Tailwind, Skyfall (charged) (rage)        | Storm Feather, Hi-Potion |
+| Forest Warden | 1622-2407 | 6780-10873 | -           | Fire, Blade            | Ice, Lightning | 6     | Root Snare, Spore Cloud, Regrowth, Wrath of Wood (charged) (rage)   | Heartwood, Hi-Elixir     |
+| Fallen King   | 1342-1992 | 5611-8998  | -           | Light, Lightning       | Dark, Blade    | 6     | Royal Cleave, Dark Edict, Iron Will, Doom Blade (charged) (rage)    | Fallen Crown, Hi-Potion  |
+| Elder Dragon  | -         | -          | 14888-24634 | Ice, Arrow, Dark       | Fire, Light    | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia   |
 
 ## Gold and the camp
 
@@ -514,6 +527,9 @@ Newest first.
 
 ### 2026-12-05
 
+- Seven new enemies: the Wolf, Viper, Storm Hawk, Treant, Golem, Black Knight and Crystal Golem
+- Three new bosses, each with its own accessory: the Storm Roc (Storm Feather), the Forest Warden (Heartwood) and the Fallen King (Fallen Crown)
+- At the end of the first two parts the camp offers two of the bosses not yet beaten, so each run meets different ones
 - Two new heroes: the Warlock, with curses and dark magic, and the Priest, with healing, shields and blessings
 - Four new statuses: Curse, Silence, Shield and Grace
 - You choose the third hero at the camp, from the three you didn't pick

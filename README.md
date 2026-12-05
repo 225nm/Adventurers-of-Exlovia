@@ -37,7 +37,7 @@ Everything in the game is described in [DOCUMENTATION.md](DOCUMENTATION.md). The
 - Five hero classes (Warrior, Mage, Ranger, Warlock, Priest): pick two to start, and choose a third who joins along the way
 - Roguelike runs through randomly generated areas, with paths to choose from, shrines that grant boons, and no way back when the party falls
 - Keepsakes that are unlocked by your runs and help you on the next one
-- Nine enemy types that appear as you go deeper, each with their own skills, weaknesses and drops, and three bosses in lairs of their own
+- Sixteen enemy types that appear as you go deeper, each with their own skills, weaknesses and drops, and six bosses in lairs of their own
 - Turn-based combat with weaknesses, status effects, items, signature moves, and battle animations and effects
 - An equipment system with weapons, armor and accessories in three tiers, found in chests and dropped by enemies
 - Leveling up, and a run that saves itself so you can continue later

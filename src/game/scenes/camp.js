@@ -196,9 +196,9 @@ export let CampScene = new Phaser.Class({
     const boss = paths.some((path) => path.boss)
     const earned = this.registry.get('earned') || []
     this.registry.set('earned', [])
-    const ahead = boss
-      ? 'A boss lair lies ahead'
-      : `${paths.length} paths lead on from here`
+    const lairs =
+      paths.length > 1 ? 'Two boss lairs lie ahead' : 'A boss lair lies ahead'
+    const ahead = boss ? lairs : `${paths.length} paths lead on from here`
     const news = this.registry.get('floorMessage') || 'Your party rests'
     this.registry.set('floorMessage', null)
     const keepsake = earned.length

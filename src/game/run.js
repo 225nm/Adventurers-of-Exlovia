@@ -86,6 +86,8 @@ const LAST_NAMES = {
 const FINAL_BOSS = 'elderDragon'
 // heroes in a full party, and how many offer to join when there is room
 const PARTY_MAX = 3
+// boss lairs to choose from at the end of the first two parts
+const LAIRS = 2
 const RECRUITS = 3
 const FINAL_PART = 3
 
@@ -207,7 +209,7 @@ export const Run = {
     registry.set('partyData', party)
     this.of(registry).recruits = null
   },
-  // Two or three paths of different kinds, or the lairs of the bosses left to fight
+  // Two or three paths of different kinds, or the lairs of two bosses not yet beaten
   rollPaths: function (run, depth) {
     if (run.step >= run.length) {
       return this.bossesAhead(run).map((boss) =>
@@ -226,7 +228,9 @@ export const Run = {
     if (run.part === FINAL_PART) return [FINAL_BOSS]
     // after the final boss any of them can return
     if (run.part > FINAL_PART) return shuffle(all).slice(0, 2)
-    return all.filter((key) => key !== FINAL_BOSS && !run.beaten.includes(key))
+    return shuffle(
+      all.filter((key) => key !== FINAL_BOSS && !run.beaten.includes(key))
+    ).slice(0, LAIRS)
   },
   // The boss guarding the area's stairs, until it is beaten
   bossHere: function (registry) {
