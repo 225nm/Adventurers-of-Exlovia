@@ -34,7 +34,7 @@ Currently under development. V.0.5.0 was the final release for the 1DV613 course
 
 Everything in the game is described in [DOCUMENTATION.md](DOCUMENTATION.md). The game currently features:
 
-- Choosing a starting party of two out of three classes (Warrior, Mage, Ranger), with the third joining along the way
+- Five hero classes (Warrior, Mage, Ranger, Warlock, Priest): pick two to start, and choose a third who joins along the way
 - Roguelike runs through randomly generated areas, with paths to choose from, shrines that grant boons, and no way back when the party falls
 - Keepsakes that are unlocked by your runs and help you on the next one
 - Nine enemy types that appear as you go deeper, each with their own skills, weaknesses and drops, and three bosses in lairs of their own

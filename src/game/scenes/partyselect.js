@@ -10,11 +10,11 @@ import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
 import { HD } from '../hd'
 
-// Number of heroes picked at the start, the other joins a little later (see run.js)
+// Number of heroes picked at the start, a third joins a little later (see run.js)
 const PARTY_SIZE = 2
-// card centers and size
-const CARD_X = [56, 160, 264]
-const CARD_W = 96
+// card size and spacing, the cards are centered
+const CARD_W = 78
+const CARD_GAP = 4
 const CARD_TOP = 42
 const CARD_H = 156
 // the ground the heroes stand on
@@ -51,10 +51,13 @@ export let PartySelectScene = new Phaser.Class({
     const firstUi = this.children.list.length
     this.add.pixelText(160, 14, 'CHOOSE YOUR PARTY').setFont('pressstarty')
     this.add
-      .pixelText(160, 28, `Pick ${PARTY_SIZE}, the other joins you soon after`)
+      .pixelText(160, 28, `Pick ${PARTY_SIZE}, a third joins you soon after`)
       .setFont('pressstartg')
 
-    this.cards = this.classes.map((type, i) => this.createCard(type, CARD_X[i]))
+    const middle = (this.classes.length - 1) / 2
+    this.cards = this.classes.map((type, i) =>
+      this.createCard(type, 160 + (i - middle) * (CARD_W + CARD_GAP))
+    )
 
     this.add.pixelText(160, 215, 'Z: PICK   X: BACK')
     Fx.uiCamera(this, this.children.list.slice(firstUi))
@@ -101,7 +104,7 @@ export let PartySelectScene = new Phaser.Class({
       `MAG ${stats.magic}`,
       `SPD ${stats.speed}`,
     ].forEach((line, row) => {
-      this.add.pixelText(x - 30, 144 + row * 11, line).setOrigin(0, 0.5)
+      this.add.pixelText(x - 26, 144 + row * 11, line).setOrigin(0, 0.5)
     })
     // shows the pick order, [1] or [2]
     return {

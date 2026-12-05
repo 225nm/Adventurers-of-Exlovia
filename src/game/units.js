@@ -65,8 +65,11 @@ export var Unit = new Phaser.Class({
     // deadly blows this unit can survive: { left }, shared by the party for a guardian angel
     this.saves = []
     this.survived = false
-    // turns left of each status
+    // turns left of each status, and how strongly each drains (from the talents of whoever caused it)
     this.statuses = {}
+    this.statusPower = {}
+    // HP the unit's shield has left
+    this.shieldHp = 0
     // a strong attack being prepared for the next turn
     this.charging = null
     // ranged units shoot instead of running up to the target
@@ -203,13 +206,26 @@ export var Unit = new Phaser.Class({
     )
     Fx.toUi(this.scene, this.badges)
   },
-  // Gives the unit a status, or renews it. Returns whether it took hold
-  addStatus: function (name) {
+  // Gives the unit a status, or renews it. Returns whether it took hold. power multiplies what it
+  // drains each turn, and extra adds turns
+  addStatus: function (name, { power = 1, extra = 0 } = {}) {
     if (!this.living || this.wards.includes(name)) return false
+    if (STATUSES[name].bad && this.statuses.grace !== undefined) return false
     // bosses have two turns a round
-    this.statuses[name] = STATUSES[name].turns * (this.boss ? 2 : 1)
-    if (name === 'stagger' || name === 'stun') this.charging = null
+    this.statuses[name] = (STATUSES[name].turns + extra) * (this.boss ? 2 : 1)
+    this.statusPower[name] = power
+    if (['stagger', 'stun', 'silence'].includes(name)) this.charging = null
     return true
+  },
+  // A barrier that takes this much damage, unless the unit already has a stronger one
+  shield: function (amount) {
+    if (!this.addStatus('shield')) return
+    this.shieldHp = Math.max(this.shieldHp, amount)
+  },
+  // How many ailments the unit has
+  ailments: function () {
+    return Object.keys(this.statuses).filter((name) => STATUSES[name].bad)
+      .length
   },
   cureStatuses: function () {
     Object.keys(this.statuses).forEach((name) => {
@@ -233,12 +249,14 @@ export var Unit = new Phaser.Class({
         delete this.statuses[name]
         // back on its feet with a fresh guard
         if (name === 'stagger') this.guard = this.maxGuard
+        if (name === 'shield') this.shieldHp = 0
         return
       }
       const status = STATUSES[name]
       // bosses have far too much HP to lose a part of it
       const part = this.maxHp * (this.boss ? 0.25 : 1)
-      if (status.drain) result.drain += Math.ceil(part * status.drain)
+      const power = this.statusPower[name] || 1
+      if (status.drain) result.drain += Math.ceil(part * status.drain * power)
       if (status.heal) result.heal += Math.ceil(part * status.heal)
       if (status.skip) result.skip = true
     })
@@ -315,6 +333,7 @@ export var Unit = new Phaser.Class({
       (weak ? WEAK_FACTOR : has(target.resist) ? RESIST_FACTOR : 1) *
       target.statusFactor('taken') *
       (1 + target.takenPart) *
+      (1 + ((skill && skill.perAilment) || 0) * target.ailments()) *
       (skill && skill.fixed ? 1 : this.perkFactor(target, weak, skill))
     )
   },
@@ -381,6 +400,12 @@ export var Unit = new Phaser.Class({
       this.mp -= Math.ceil(shielded / 2)
       damage -= shielded
     }
+    if (this.shieldHp > 0) {
+      let absorbed = Math.min(this.shieldHp, damage)
+      this.shieldHp -= absorbed
+      damage -= absorbed
+      if (!this.shieldHp) delete this.statuses.shield
+    }
     this.loseHp(damage)
     return damage
   },
@@ -397,6 +422,7 @@ export var Unit = new Phaser.Class({
       this.menuItem.unitKilled()
       this.living = false
       this.statuses = {}
+      this.shieldHp = 0
       this.charging = null
       this.statusBar.visible = false
       this.visible = false

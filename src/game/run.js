@@ -14,6 +14,7 @@ import { heroesIndex } from './units/heroes/heroesIndex'
 //   beaten: bosses beaten   recruitAt: how deep the third hero joins   extraPath: from a keepsake
 //   names: area names used so far   boons: names of the boons found
 //   area: where the party is   paths: where they can go next (at camp)
+//   recruits: the heroes offering to join at the camp, one of them can
 //   done: what has happened in the area: { chests, foes, shrines } as indexes, boss, x, y
 // registry.floor is how many areas deep the party is. Foes, loot and prices follow it
 
@@ -83,6 +84,9 @@ const LAST_NAMES = {
   trails: ['Trails', 'Maze', 'Paths', 'Crossing'],
 }
 const FINAL_BOSS = 'elderDragon'
+// heroes in a full party, and how many offer to join when there is room
+const PARTY_MAX = 3
+const RECRUITS = 3
 const FINAL_PART = 3
 
 const pick = (list, random = Math.random) =>
@@ -170,13 +174,12 @@ export const Run = {
       hero.hp = Math.min(hero.maxHp, hero.hp + Math.ceil(hero.maxHp / 2))
       hero.mp = Math.min(hero.maxMp, hero.mp + Math.ceil(hero.maxMp / 2))
     })
-    const recruit = Object.keys(heroesIndex).find(
-      (type) => !party.some((hero) => hero.type === type)
-    )
-    if (recruit && depth >= run.recruitAt) {
-      const levels = party.reduce((sum, hero) => sum + hero.level, 0)
-      party.push(Party.createHero(recruit, Math.round(levels / party.length)))
-      message = `The ${recruit} joins your party!`
+    if (party.length < PARTY_MAX && !run.recruits && depth >= run.recruitAt) {
+      const others = Object.keys(heroesIndex).filter(
+        (type) => !party.some((hero) => hero.type === type)
+      )
+      run.recruits = shuffle(others).slice(0, RECRUITS)
+      message = 'Travelers by the fire offer to join you'
     }
     registry.set('partyData', party)
     registry.set('floor', depth)
@@ -189,6 +192,20 @@ export const Run = {
     }
     run.paths = this.rollPaths(run, depth)
     return message
+  },
+  // The level heroes join at: the party's average
+  recruitLevel: function (registry) {
+    const party = registry.get('partyData')
+    return Math.round(
+      party.reduce((sum, hero) => sum + hero.level, 0) / party.length
+    )
+  },
+  // One of the heroes offering to join does
+  recruit: function (registry, type) {
+    const party = registry.get('partyData')
+    party.push(Party.createHero(type, this.recruitLevel(registry)))
+    registry.set('partyData', party)
+    this.of(registry).recruits = null
   },
   // Two or three paths of different kinds, or the lairs of the bosses left to fight
   rollPaths: function (run, depth) {

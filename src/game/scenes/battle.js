@@ -400,6 +400,7 @@ export var BattleScene = new Phaser.Class({
   },
   // The skill an enemy uses this turn, null for a basic attack
   chooseEnemySkill: function (enemy) {
+    if (enemy.statuses.silence !== undefined) return null
     if (enemy.charging) {
       // bosses act twice a round, what they prepare comes in the next one at the earliest
       return this.round > enemy.chargeRound ? enemy.charging : null
@@ -620,6 +621,9 @@ export var BattleScene = new Phaser.Class({
     let notes = []
 
     BattleAnimations.play(this, attacker, targets, skill, (target) => {
+      let ailments = Object.keys(target.statuses).filter(
+        (name) => STATUSES[name].bad
+      )
       let dealt = attacker.attack(target, skill)
       let hit = attacker.lastHit || {}
       if (!hit.dodged) {
@@ -627,8 +631,11 @@ export var BattleScene = new Phaser.Class({
       }
       BattleAnimations.callout(this, target, hit)
       this.showSurvival(target)
+      this.leech(attacker, skill, dealt)
       if (!target.living) {
         BattleAnimations.death(this, target)
+        let note = this.spreadAilments(attacker, ailments)
+        if (note) notes.push(note)
       } else if (!hit.dodged) {
         if (hit.staggered) notes.push(`${target.type} is staggered!`)
         let note = this.inflictStatus(attacker, target, skill)
@@ -643,6 +650,28 @@ export var BattleScene = new Phaser.Class({
         this.reportAction(attacker, targets, skill, results, notes)
       }
     })
+  },
+  // Skills and talents that heal the attacker for part of the damage dealt
+  leech: function (attacker, skill, dealt) {
+    let part = ((skill && skill.leech) || 0) + (attacker.perks.leech || 0)
+    if (!part || !dealt || !attacker.living || (skill && skill.fixed)) return
+    let healed = attacker.heal(Math.ceil(dealt * part))
+    if (healed) BattleAnimations.damageNumber(this, attacker, healed, 0x8dff7a)
+  },
+  // With the Contagion talent, the ailments of a felled foe pass on to another. Returns what to tell
+  // the player
+  spreadAilments: function (attacker, ailments) {
+    let foes = this.enemies.filter((enemy) => enemy.living)
+    if (!attacker.perks.spread || !ailments.length || !foes.length) return null
+    let foe = Phaser.Utils.Array.GetRandom(foes)
+    ailments.forEach((name) => foe.addStatus(name, this.statusBoost(attacker)))
+    foe.updateBadges()
+    return `The ailments spread to ${foe.type}!`
+  },
+  // How the attacker's talents make the statuses they cause stronger and longer
+  statusBoost: function (attacker) {
+    let { drainPower, lasting } = attacker.perks
+    return { power: 1 + (drainPower || 0), extra: lasting || 0 }
   },
   // Heroes' Burst gauges fill as they land hits and take them. An attack on several foes counts as one
   fillBurst: function (attacker, target, dealt, hit, skill, targets) {
@@ -669,11 +698,15 @@ export var BattleScene = new Phaser.Class({
   // Talents that answer a hit: HP and MP gained, another turn, and striking back at whoever came close.
   // first is whether this is the first foe the attack hits
   talentsAfterHit: function (attacker, target, hit, skill, first) {
-    let { weakMp, followUp, again, critBurst, killHeal } = attacker.perks
+    let { weakMp, followUp, again, critBurst, killHeal, killMp } =
+      attacker.perks
     if (killHeal && !target.living) {
       let healed = attacker.heal(Math.ceil(attacker.maxHp * killHeal))
       if (healed)
         BattleAnimations.damageNumber(this, attacker, healed, 0x8dff7a)
+    }
+    if (killMp && !target.living) {
+      attacker.heal(0, Math.ceil(attacker.maxMp * killMp))
     }
     if (hit.weak && weakMp) {
       attacker.heal(0, Math.ceil(attacker.maxMp * weakMp))
@@ -711,7 +744,9 @@ export var BattleScene = new Phaser.Class({
     }
     let chance = inflict && inflict.chance + (attacker.perks.inflict || 0)
     if (!inflict || Math.random() > chance) return null
-    if (!target.addStatus(inflict.status)) return null
+    if (!target.addStatus(inflict.status, this.statusBoost(attacker))) {
+      return null
+    }
     return `${target.type} ${STATUSES[inflict.status].verb}!`
   },
   // Healing, boosts and revivals: the light reaches each target, then they take effect
@@ -731,16 +766,34 @@ export var BattleScene = new Phaser.Class({
       let before = target.mp
       let healed = target.heal(hp, mp)
       let gained = target.mp - before
+      // shields: from the skill, and from healing beyond full HP with the Overflow talent
+      let { shieldPower, overflow, lasting, blessBurst } = user.perks
+      let shield = Math.round(
+        (skill.shield || 0) *
+          (user.magic + user.magicBonus) *
+          (1 + (shieldPower || 0)) +
+          (hp - healed) * (overflow || 0)
+      )
       if (healed) {
         BattleAnimations.damageNumber(this, target, healed, 0x8dff7a)
       } else if (gained) {
         BattleAnimations.damageNumber(this, target, gained, 0x7ac8ff)
+      } else if (shield > 0) {
+        BattleAnimations.damageNumber(this, target, shield, 0xbfe4ff)
       }
       if (skill.cures) target.cureStatuses()
-      ;(skill.gives || []).forEach((name) => target.addStatus(name))
+      if (shield > 0) target.shield(shield)
+      ;(skill.gives || []).forEach((name) =>
+        target.addStatus(name, { extra: lasting || 0 })
+      )
+      if (skill.gives && blessBurst && target !== user) {
+        this.gainBurst(target, blessBurst)
+      }
       target.updateBadges()
     })
-    if (!itemIndex[skill.name]) this.gainBurst(user, BURST.support)
+    if (!itemIndex[skill.name] && !skill.burst) {
+      this.gainBurst(user, BURST.support)
+    }
     this.events.emit('Message', `${user.type} uses ${skill.name}!`)
   },
   // A fallen hero gets back up with part of their HP

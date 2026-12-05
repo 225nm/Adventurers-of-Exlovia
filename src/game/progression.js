@@ -17,17 +17,17 @@ export const Progression = {
   // How strong bosses are in each part of the run, on top of the growth of all foes: [HP, damage]. Either of
   // the first two can come first
   bossParts: [
-    [0.78, 0.92],
-    [1.2, 1.1],
-    [1.3, 1.1],
+    [0.92, 1],
+    [1.4, 1.2],
+    [1.4, 1.3],
   ],
 
   // Multipliers for an enemy's floor 1 stats, every floor makes enemies tougher
   enemyScaling: function (floor) {
     const depth = floor - 1
     return {
-      hp: 1 + 0.68 * depth + 0.14 * depth * depth,
-      damage: 1 + 0.38 * depth + 0.036 * depth * depth,
+      hp: 1 + 0.72 * depth + 0.15 * depth * depth,
+      damage: 1 + 0.42 * depth + 0.04 * depth * depth,
       speed: 1 + 0.05 * depth,
       xp: 1 + 0.25 * depth,
       defense: Math.floor(depth / 2),

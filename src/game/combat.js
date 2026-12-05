@@ -65,6 +65,19 @@ export const STATUSES = {
   protect: { name: 'Protect', verb: 'is protected', turns: 3, taken: 0.65 },
   haste: { name: 'Haste', verb: 'speeds up', turns: 3, speed: 1.6 },
   regen: { name: 'Regen', verb: 'is recovering', turns: 3, heal: 0.1 },
+  curse: {
+    name: 'Curse',
+    verb: 'is cursed',
+    turns: 4,
+    drain: 0.06,
+    bad: true,
+  },
+  // no skills, and anything being prepared is lost
+  silence: { name: 'Silence', verb: 'is silenced', turns: 2, bad: true },
+  // a barrier that takes the blows until it breaks (Unit.shield)
+  shield: { name: 'Shield', verb: 'is shielded', turns: 3 },
+  // ailments can't take hold
+  grace: { name: 'Grace', verb: 'is in grace', turns: 3 },
   // foes attack this hero
   provoke: { name: 'Provoke', verb: 'provokes the foes', turns: 2, taken: 0.8 },
   // until the hero's next turn

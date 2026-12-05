@@ -125,12 +125,16 @@ Statuses last for a number of the affected unit's own turns. Bosses act twice a 
 | Haste   | 3     | Acts sooner                                                                |
 | Regen   | 3     | Regains 10% of max HP each turn                                            |
 | Provoke | 2     | Enemies' single-target attacks go for this hero, who takes 20% less damage |
+| Curse   | 4     | Loses 6% of max HP each turn                                               |
+| Silence | 2     | Can't use skills, and loses an attack it was preparing                     |
+| Shield  | 3     | A barrier takes the damage until it breaks                                 |
+| Grace   | 3     | Can't be given ailments                                                    |
 
-Poison, burn and regen have a quarter of their effect on bosses.
+Poison, burn, curse and regen have a quarter of their effect on bosses. Poison, burn and curse can all drain a unit at once.
 
 ## Heroes and skills
 
-You pick two of the three heroes at the start, and the third joins at the first or second camp. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
+There are five heroes. You pick two at the start, and at the first or second camp you choose which of the other three joins as the third, at the party's level. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
 
 ### Warrior
 
@@ -183,6 +187,44 @@ Fast, with a bow (arrow attacks) and a knack for critical hits.
 | Snipe           | 8     | 14  | One foe     | A deadly shot from afar           |
 | Star Arrow      | 11    | 26  | One foe     | An arrow of light through one foe |
 | **Eagle Storm** | Burst | 0   | All foes    | A critical hit on every foe       |
+
+### Warlock
+
+Frail, with dark spells that hurt a little at first and much more over time: curses that drain foes, ailments that weaken them, and Void, which tears harder at a foe for every ailment it has. Ogre Chief and Crimson Sage resist dark, so the Warlock's curses do most of the work against them.
+
+| Skill         | Level | MP  | Target   | What it does                   |
+| ------------- | ----- | --- | -------- | ------------------------------ |
+| Hexbolt       | 1     | 5   | One foe  | A bolt of dark that may curse  |
+| Curse         | 2     | 5   | One foe  | Curse a foe to wither away     |
+| Drain Life    | 3     | 8   | One foe  | Steal the life of one foe      |
+| Enfeeble      | 4     | 7   | One foe  | Weaken a foe so it hits softer |
+| Plague        | 5     | 14  | All foes | Poison every foe               |
+| Hush          | 6     | 10  | One foe  | Silence a foe and its spells   |
+| Doom Mark     | 7     | 12  | One foe  | Mark a foe to take more damage |
+| Soul Rot      | 8     | 20  | All foes | Curse every foe                |
+| Void          | 10    | 24  | One foe  | Tears worse at each ailment    |
+| **Black Sun** | Burst | 0   | All foes | Curses and tears at every foe  |
+
+Drain Life heals the Warlock for half the damage it does.
+
+### Priest
+
+Heals, shields and blesses the party, and strikes with holy light. A shield takes the damage meant for a hero until it breaks or runs out after 3 turns.
+
+| Skill        | Level | MP  | Target      | What it does                       |
+| ------------ | ----- | --- | ----------- | ---------------------------------- |
+| Smite        | 1     | 4   | One foe     | Strike a foe with holy light       |
+| Heal         | 1     | 5   | One ally    | Close the wounds of one ally       |
+| Ward         | 2     | 6   | One ally    | A shield that takes the blows      |
+| Bless        | 3     | 6   | One ally    | An ally hits harder for a while    |
+| Purify       | 4     | 10  | Whole party | Cure the party, ward off ailments  |
+| Prayer       | 5     | 14  | Whole party | Heal the whole party               |
+| Swiftness    | 6     | 7   | One ally    | An ally acts sooner for a while    |
+| Sanctuary    | 7     | 18  | Whole party | Shield the whole party             |
+| Resurrect    | 8     | 20  | Fallen ally | Bring a fallen ally back           |
+| Holy         | 9     | 22  | All foes    | Searing light on every foe         |
+| Benediction  | 11    | 30  | Whole party | Power and Protect for all          |
+| **Daybreak** | Burst | 0   | Whole party | Heals, cures and shields the party |
 
 ## Talents
 
@@ -247,6 +289,46 @@ Every hero has three paths of five talents. They get a talent point at level 2 a
 | Survivalist  | 3     | Big Game     | Do 25% more damage to foes above half HP       |
 | Survivalist  | 4     | Deep Pockets | A 50% chance not to use up an item in battle   |
 | Survivalist  | 5     | Ambush       | Every foe starts the battle exposed            |
+
+### Warlock talents
+
+| Path       | Order | Talent       | What it does                                          |
+| ---------- | ----- | ------------ | ----------------------------------------------------- |
+| Affliction | 1     | Malice       | Ailments you cause drain 30% more                     |
+| Affliction | 2     | Dread        | Your spells cause ailments more often                 |
+| Affliction | 3     | Feast        | Do 25% more damage to ailing foes                     |
+| Affliction | 4     | Contagion    | A felled foe's ailments spread to another             |
+| Affliction | 5     | Blight       | Ailments you cause drain 50% more                     |
+| Hexer      | 1     | Evil Eye     | Every foe starts the battle weakened                  |
+| Hexer      | 2     | Long Shadow  | Ailments you cause last a turn longer                 |
+| Hexer      | 3     | Soul Harvest | Felling a foe restores 10% of your MP                 |
+| Hexer      | 4     | Dark Pact    | Do 20% more damage while below half HP                |
+| Hexer      | 5     | Eclipse      | Start battles with the Burst gauge at least half full |
+| Bloodbound | 1     | Leech        | Your attacks heal you for 15% of their damage         |
+| Bloodbound | 2     | Shadow Step  | A 15% chance to dodge any attack                      |
+| Bloodbound | 3     | Unholy Vigor | Regain 4% of your HP every turn                       |
+| Bloodbound | 4     | Deathless    | Survive one deadly blow in every battle               |
+| Bloodbound | 5     | Hunger       | A 30% chance to act again after an attack             |
+
+### Priest talents
+
+| Path     | Order | Talent       | What it does                                             |
+| -------- | ----- | ------------ | -------------------------------------------------------- |
+| Mercy    | 1     | Gentle Hands | Your healing is 30% stronger                             |
+| Mercy    | 2     | Bulwark      | Your shields hold 40% more                               |
+| Mercy    | 3     | Overflow     | Healing past full HP becomes a shield                    |
+| Mercy    | 4     | Wellspring   | Regain 5% of your MP every turn                          |
+| Mercy    | 5     | Miracle      | The first ally to fall in a battle gets back up instead  |
+| Zeal     | 1     | Fervor       | Your blessings last a turn longer                        |
+| Zeal     | 2     | Inspire      | Blessing an ally fills their Burst gauge                 |
+| Zeal     | 3     | Herald       | The party starts every battle protected                  |
+| Zeal     | 4     | Devotion     | Your skills cost 20% less MP                             |
+| Zeal     | 5     | Crusade      | The party starts every battle with Power                 |
+| Judgment | 1     | Holy Fire    | Do 15% more damage                                       |
+| Judgment | 2     | Retribution  | A 40% chance to strike back when a foe hits you up close |
+| Judgment | 3     | Radiance     | Hitting a weakness restores 5% of your MP                |
+| Judgment | 4     | Zealot       | Do 25% more damage while above half MP                   |
+| Judgment | 5     | Wrath        | Hitting a weakness wears down guard by 1 more            |
 
 ## Items and equipment
 
@@ -366,11 +448,11 @@ A boss guards the stairs of its lair, which stay closed until it is beaten. The 
 
 A boss acts twice a round. At half its HP it rages: it shakes off its ailments, restores its guard, hits harder and unlocks the skills marked (rage).
 
-| Boss         | HP first  | HP second | HP third    | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
-| ------------ | --------- | --------- | ----------- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
-| Ogre Chief   | 1353-1992 | 5631-8996 | -           | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
-| Crimson Sage | 1312-1932 | 5460-8723 | -           | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
-| Elder Dragon | -         | -         | 13013-21480 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
+| Boss         | HP first  | HP second  | HP third    | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
+| ------------ | --------- | ---------- | ----------- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
+| Ogre Chief   | 1661-2465 | 6944-11135 | -           | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
+| Crimson Sage | 1611-2390 | 6733-10798 | -           | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
+| Elder Dragon | -         | -          | 14888-24634 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
 
 ## Gold and the camp
 
@@ -378,7 +460,7 @@ Enemies carry gold, more the further you get, and bosses carry 12 times as much.
 
 - **Party** and **Items**: the same pages as in the world menu.
 - **Trade**: buy consumables, a few pieces of equipment and a seed. The equipment and the seed are different at every camp. Things sell for half their price.
-- **Forge**: upgrade a hero's weapon or armor, up to 10 times each. The first upgrade costs 60 gold, and each one after it 60 more than the last. A weapon upgrade gives +2 attack (+2 magic for the Mage) and an armor upgrade +1 defense and +1 magic defense. Upgrades belong to the hero, so they stay when you change equipment.
+- **Forge**: upgrade a hero's weapon or armor, up to 10 times each. The first upgrade costs 60 gold, and each one after it 60 more than the last. A weapon upgrade gives +2 attack (+2 magic for the Mage, Warlock and Priest) and an armor upgrade +1 defense and +1 magic defense. Upgrades belong to the hero, so they stay when you change equipment.
 - **Retrain**: forget a hero's talents and get the points back, for 30 gold and 10 more per level.
 - **Boons**: see the boons the party has.
 - **Travel**: choose the path to the next area.
@@ -432,6 +514,11 @@ Newest first.
 
 ### 2026-12-05
 
+- Two new heroes: the Warlock, with curses and dark magic, and the Priest, with healing, shields and blessings
+- Four new statuses: Curse, Silence, Shield and Grace
+- You choose the third hero at the camp, from the three you didn't pick
+- The Ranger has more HP and grows stronger with each level
+- Bosses and enemies are tougher, now that the party's blessings and shields are counted when balancing
 - The game is a roguelike: runs through random areas instead of set floors, with paths to choose from and no way back when the party falls
 - Newly made maps, boss lairs, shrines with 20 boons, and 6 keepsakes
 - Talent points come every second level instead of every third, as runs are shorter

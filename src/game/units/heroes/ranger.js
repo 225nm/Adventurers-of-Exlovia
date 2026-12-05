@@ -28,13 +28,13 @@ export let Ranger = new Phaser.Class({
       'battler-ranger',
       null,
       'Ranger',
-      hp || 70,
+      hp || 82,
       damage || 12,
       xp || 0,
       mp || 50,
       maxMp || 50,
       level || 1,
-      maxHp || 70
+      maxHp || 82
     )
     this.checkSkills()
     this.weaponKind = 'arrow'
@@ -53,14 +53,14 @@ export let Ranger = new Phaser.Class({
   },
 })
 // stats gained per level, also used to recruit heroes at higher levels and upgrade old saves
-Ranger.growth = { hp: 7, mp: 6, damage: 3, magic: 1, speed: 2 }
+Ranger.growth = { hp: 9, mp: 6, damage: 4, magic: 1, speed: 2 }
 // shown on the party selection screen
 Ranger.description = 'Fast archer'
 Ranger.sprite = { texture: 'hero-ranger', frame: 'down0' }
 Ranger.baseStats = {
   type: 'Ranger',
-  hp: 70,
-  maxHp: 70,
+  hp: 82,
+  maxHp: 82,
   mp: 50,
   maxMp: 50,
   xp: 0,

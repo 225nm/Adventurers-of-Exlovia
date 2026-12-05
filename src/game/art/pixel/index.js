@@ -3,6 +3,8 @@ import { hdTexture, HD } from '../../hd'
 import { warriorSprite } from './warrior'
 import { mageSprite } from './mage'
 import { rangerSprite } from './ranger'
+import { warlockSprite } from './warlock'
+import { priestSprite } from './priest'
 import { campfireSprite } from './campfire'
 import {
   slimeSprite,
@@ -49,10 +51,14 @@ const SPRITES = [
     },
   },
   { make: campfireSprite, keys: { campfire: BATTLE_PIXEL } },
-  {
-    make: rangerSprite,
-    keys: { 'battler-ranger': BATTLE_PIXEL, 'map-ranger': MAP_PIXEL },
-  },
+  ...[
+    ['ranger', rangerSprite],
+    ['warlock', warlockSprite],
+    ['priest', priestSprite],
+  ].map(([hero, make]) => ({
+    make,
+    keys: { [`battler-${hero}`]: BATTLE_PIXEL, [`map-${hero}`]: MAP_PIXEL },
+  })),
   ...[
     ['slime', slimeSprite],
     ['bat', batSprite],

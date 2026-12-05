@@ -12,6 +12,8 @@ import { Talents } from '../talents'
 import { Run, AREA_KINDS } from '../run'
 import { enemiesIndex } from '../units/enemies/enemiesIndex'
 import { itemIndex } from '../items/itemIndex'
+import { heroesIndex } from '../units/heroes/heroesIndex'
+import { Party } from '../party'
 
 const ADD = Phaser.BlendModes.ADD
 const FIRE = { x: 214, y: 186 }
@@ -60,6 +62,7 @@ export let CampScene = new Phaser.Class({
     this.createNews()
     this.pointer = Ui.pointer(this).setDepth(600)
     Fx.toUi(this, [this.pointer])
+    if (Run.of(this.registry).recruits) this.openRecruits()
 
     Music.play('title')
     this.cameras.main.fadeIn(700, 0, 0, 0)
@@ -239,6 +242,10 @@ export let CampScene = new Phaser.Class({
       if (step) this.moveList(step)
       else if (confirm) this.pickRow()
       else if (code === 'KeyX' || code === 'Escape') {
+        if (this.list.locked) {
+          Sfx.error()
+          return
+        }
         Sfx.cancel()
         this.closeList()
       } else if (
@@ -475,6 +482,33 @@ export let CampScene = new Phaser.Class({
         }
       })
     )
+  },
+
+  // Heroes met at the camp: one of them joins, and the list stays open until the player picks
+  openRecruits: function () {
+    const { recruits } = Run.of(this.registry)
+    const level = Run.recruitLevel(this.registry)
+    this.openList('WHO JOINS YOUR PARTY?', () =>
+      recruits.map((type) => {
+        const hero = Party.createHero(type, level)
+        return {
+          label: type,
+          detail: heroesIndex[type].description,
+          info: `LV ${level}   HP ${hero.maxHp}   MP ${hero.maxMp}
+ATK ${hero.damage}   MAG ${hero.magic}   SPD ${hero.speed}`,
+          pick: () => this.recruit(type),
+        }
+      })
+    )
+    this.list.locked = true
+  },
+  recruit: function (type) {
+    Sfx.boost()
+    Run.recruit(this.registry, type)
+    this.registry.set('floorMessage', `The ${type} joins your party!`)
+    this.leaving = true
+    saveSystem.saveGame(this.registry)
+    this.scene.restart()
   },
 
   // Where to go next

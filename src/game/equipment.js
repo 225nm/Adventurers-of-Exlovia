@@ -3,8 +3,11 @@ import { Talents } from './talents'
 
 // What each level of upgrades from the camp's forge gives. They belong to the hero, so they stay when
 // the gear is changed
+// heroes whose upgraded weapon gives magic instead of attack
+const CASTERS = ['Mage', 'Warlock', 'Priest']
 const FORGED = {
-  weapon: (hero) => (hero.type === 'Mage' ? { magic: 2 } : { attack: 2 }),
+  weapon: (hero) =>
+    CASTERS.includes(hero.type) ? { magic: 2 } : { attack: 2 },
   armor: () => ({ defense: 1, magicDefense: 1 }),
 }
 

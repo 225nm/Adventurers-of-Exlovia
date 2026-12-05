@@ -20,6 +20,11 @@
 //   burstKeep: what Burst moves leave in it     burstGives: statuses they give the party
 //   itemPower: stronger items in battle         keepItem: chance not to use them up
 //   gold: more gold from battles
+//   drainPower: ailments the hero causes drain more   lasting: statuses the hero causes or gives last longer
+//   spread: a felled foe's ailments pass to another   killMp: part of max MP from felling a foe
+//   leech: part of the damage dealt healed            shieldPower: stronger shields
+//   overflow: part of the healing beyond full HP that becomes a shield
+//   blessBurst: Burst an ally gains from the hero's blessings
 export const talentPaths = {
   Warrior: [
     {
@@ -292,6 +297,192 @@ export const talentPaths = {
           name: 'Ambush',
           description: 'Every foe starts the battle exposed',
           foeStart: ['expose'],
+        },
+      ],
+    },
+  ],
+  Warlock: [
+    {
+      name: 'Affliction',
+      talents: [
+        {
+          name: 'Malice',
+          description: 'Ailments you cause drain 30% more',
+          drainPower: 0.3,
+        },
+        {
+          name: 'Dread',
+          description: 'Your spells cause ailments more often',
+          inflict: 0.2,
+        },
+        {
+          name: 'Feast',
+          description: 'Do 25% more damage to ailing foes',
+          ailing: 0.25,
+        },
+        {
+          name: 'Contagion',
+          description: "A felled foe's ailments spread to another",
+          spread: 1,
+        },
+        {
+          name: 'Blight',
+          description: 'Ailments you cause drain 50% more',
+          drainPower: 0.5,
+        },
+      ],
+    },
+    {
+      name: 'Hexer',
+      talents: [
+        {
+          name: 'Evil Eye',
+          description: 'Every foe starts the battle weakened',
+          foeStart: ['weaken'],
+        },
+        {
+          name: 'Long Shadow',
+          description: 'Ailments you cause last a turn longer',
+          lasting: 1,
+        },
+        {
+          name: 'Soul Harvest',
+          description: 'Felling a foe restores 10% of your MP',
+          killMp: 0.1,
+        },
+        {
+          name: 'Dark Pact',
+          description: 'Do 20% more damage while below half HP',
+          lowHp: 0.2,
+        },
+        {
+          name: 'Eclipse',
+          description: 'Start battles with the Burst gauge at least half full',
+          burstStart: 50,
+        },
+      ],
+    },
+    {
+      name: 'Bloodbound',
+      talents: [
+        {
+          name: 'Leech',
+          description: 'Your attacks heal you for 15% of their damage',
+          leech: 0.15,
+        },
+        {
+          name: 'Shadow Step',
+          description: 'A 15% chance to dodge any attack',
+          dodge: 0.15,
+        },
+        {
+          name: 'Unholy Vigor',
+          description: 'Regain 4% of your HP every turn',
+          hpTurn: 0.04,
+        },
+        {
+          name: 'Deathless',
+          description: 'Survive one deadly blow in every battle',
+          lastStand: 1,
+        },
+        {
+          name: 'Hunger',
+          description: 'A 30% chance to act again after an attack',
+          again: 0.3,
+        },
+      ],
+    },
+  ],
+  Priest: [
+    {
+      name: 'Mercy',
+      talents: [
+        {
+          name: 'Gentle Hands',
+          description: 'Your healing is 30% stronger',
+          heal: 0.3,
+        },
+        {
+          name: 'Bulwark',
+          description: 'Your shields hold 40% more',
+          shieldPower: 0.4,
+        },
+        {
+          name: 'Overflow',
+          description: 'Healing past full HP becomes a shield',
+          overflow: 1,
+        },
+        {
+          name: 'Wellspring',
+          description: 'Regain 5% of your MP every turn',
+          mpTurn: 0.05,
+        },
+        {
+          name: 'Miracle',
+          description:
+            'The first ally to fall in a battle gets back up instead',
+          angel: 1,
+        },
+      ],
+    },
+    {
+      name: 'Zeal',
+      talents: [
+        {
+          name: 'Fervor',
+          description: 'Your blessings last a turn longer',
+          lasting: 1,
+        },
+        {
+          name: 'Inspire',
+          description: 'Blessing an ally fills their Burst gauge',
+          blessBurst: 15,
+        },
+        {
+          name: 'Herald',
+          description: 'The party starts every battle protected',
+          partyStart: ['protect'],
+        },
+        {
+          name: 'Devotion',
+          description: 'Your skills cost 20% less MP',
+          cost: -0.2,
+        },
+        {
+          name: 'Crusade',
+          description: 'The party starts every battle with Power',
+          partyStart: ['power'],
+        },
+      ],
+    },
+    {
+      name: 'Judgment',
+      talents: [
+        {
+          name: 'Holy Fire',
+          description: 'Do 15% more damage',
+          damage: 0.15,
+        },
+        {
+          name: 'Retribution',
+          description:
+            'A 40% chance to strike back when a foe hits you up close',
+          counter: 0.4,
+        },
+        {
+          name: 'Radiance',
+          description: 'Hitting a weakness restores 5% of your MP',
+          weakMp: 0.05,
+        },
+        {
+          name: 'Zealot',
+          description: 'Do 25% more damage while above half MP',
+          fullMp: 0.25,
+        },
+        {
+          name: 'Wrath',
+          description: 'Hitting a weakness wears down guard by 1 more',
+          weakGuard: 1,
         },
       ],
     },
