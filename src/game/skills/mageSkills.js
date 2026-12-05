@@ -72,8 +72,8 @@ export const mageSkills = [
   {
     name: 'Blizzard',
     description: 'Freeze every foe in a storm',
-    power: 2.6,
-    mpCost: 22,
+    power: 2.8,
+    mpCost: 20,
     levelReq: 7,
     target: 'all',
     type: 'magic',
@@ -102,7 +102,7 @@ export const mageSkills = [
   {
     name: 'Meteor',
     description: 'Bring a falling star down on all',
-    power: 4.0,
+    power: 3.4,
     mpCost: 35,
     levelReq: 10,
     target: 'all',

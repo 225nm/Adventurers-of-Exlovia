@@ -18,6 +18,8 @@ export const WEAK_FACTOR = 1.5
 export const RESIST_FACTOR = 0.5
 export const CRIT_FACTOR = 1.5
 export const CRIT_CHANCE = 0.05
+// thrown items do this much more damage for every level of the hero, or they'd be useless deeper down
+export const ITEM_GROWTH = 0.12
 
 // How much each thing a hero does fills their Burst gauge, which is full at 100. hurt is for losing all
 // their HP, smaller wounds give a part of it

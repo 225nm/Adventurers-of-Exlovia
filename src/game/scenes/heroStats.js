@@ -39,7 +39,7 @@ export let StatsScene = new Phaser.Class({
     this.input.keyboard.off('keydown', this.handleInput, this)
 
     // Layout
-    this.graphics = Ui.window(this, 40, 20, 240, 200)
+    this.graphics = Ui.window(this, 20, 20, 280, 200)
 
     this.header = this.add.pixelText(160, 35, '')
     this.statsPage = this.createStatsPage()
@@ -123,12 +123,12 @@ export let StatsScene = new Phaser.Class({
     return page
   },
 
-  // The hero's two talent paths side by side, each learned from the top
+  // The hero's talent paths side by side, each learned from the top
   createTalentsPage: function () {
     let page = this.add.container(0, 0)
     this.talentCursor = 0
     this.talentRows = talentPaths[this.hero.type].flatMap((path, p) => {
-      let x = 64 + p * 110
+      let x = 42 + p * 85
       page.add(
         this.add.colorText(x, 52, path.name, '#9fd0ff').setOrigin(0, 0.5)
       )
@@ -155,8 +155,9 @@ export let StatsScene = new Phaser.Class({
   },
   updateTalents: function () {
     let left = Talents.left(this.hero)
+    let taken = Talents.learned(this.hero)
     let state = ({ path, step }) => {
-      let learned = this.hero.talents[path]
+      let learned = taken[path]
       return step < learned ? 'learned' : step === learned ? 'next' : 'locked'
     }
     let fonts = {
@@ -184,7 +185,7 @@ export let StatsScene = new Phaser.Class({
   },
   learnTalent: function () {
     let { path, step } = this.talentRows[this.talentCursor]
-    let next = step === this.hero.talents[path]
+    let next = step === Talents.learned(this.hero)[path]
     if (!next || !Talents.learn(this.hero, path)) {
       Sfx.error()
       return

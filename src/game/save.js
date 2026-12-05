@@ -20,7 +20,7 @@ export function migrateHero(hero) {
     ...hero,
     magic: hero.magic ?? (base.magic || 0) + levels * (growth.magic || 0),
     speed: hero.speed ?? (base.speed || 10) + levels * (growth.speed || 0),
-    talents: hero.talents || [0, 0],
+    talents: hero.talents || [],
     forge: hero.forge || { weapon: 0, armor: 0 },
     equipment: {
       weapon: null,

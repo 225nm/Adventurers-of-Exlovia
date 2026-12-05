@@ -1,17 +1,25 @@
-// Talents: every hero has two paths, each learned from the top. There are fewer points than talents,
+// Talents: every hero has three paths, each learned from the top. There are fewer points than talents,
 // so two parties end up playing differently.
 // Everything but name and description is a perk, and the numbers of all learned talents add up:
-//   damage, lowHp (below half HP), ailing (against foes with ailments or staggered), weak (hitting a
-//   weakness), wide (skills that hit all foes): extra damage, as a part of it
+//   damage, lowHp (below half HP), fullMp (above half MP), ailing (against foes with ailments or
+//   staggered), healthy (against foes above half HP), weak (hitting a weakness), wide (skills that hit
+//   all foes): extra damage, as a part of it
 //   taken, partyTaken: change in damage taken by the hero or the whole party
 //   crit (percent), critDamage (added to the factor), critBurst (Burst gained by critical hits)
 //   weakGuard: extra guard lost to weak hits    weakMp: part of max MP regained by weak hits
-//   inflict: added chance of ailments           heal: stronger healing     cost: change in MP costs
+//   inflict: added chance of ailments           venom: chance of poison from attacks without an ailment
+//   heal: stronger healing     cost: change in MP costs
 //   counter, dodge, again: chances to strike back, to avoid an attack and to act twice in a row
 //   followUp: breaking a guard gives another turn
 //   lastStand: survives one deadly blow a battle    angel: the same, once for whoever falls first
 //   start, partyStart, defends: statuses at the start of a battle and when defending
-//   mpTurn: part of max MP regained each turn   gold: more gold from battles
+//   foeStart: statuses every foe starts with
+//   mpTurn, hpTurn: part of max MP and HP regained each turn   killHeal: part of max HP from felling a foe
+//   mpShield: part of damage taken that costs half as much MP  arcane: basic attacks are arcane bolts
+//   burstGain: the Burst gauge fills faster     burstStart: how full it is at least at the start
+//   burstKeep: what Burst moves leave in it     burstGives: statuses they give the party
+//   itemPower: stronger items in battle         keepItem: chance not to use them up
+//   gold: more gold from battles
 export const talentPaths = {
   Warrior: [
     {
@@ -51,8 +59,8 @@ export const talentPaths = {
         { name: 'Brutality', description: 'Do 10% more damage', damage: 0.1 },
         {
           name: 'Blood Rage',
-          description: 'Do 35% more damage while below half HP',
-          lowHp: 0.35,
+          description: 'Do 30% more damage while below half HP',
+          lowHp: 0.3,
         },
         {
           name: 'Guardbreaker',
@@ -61,13 +69,43 @@ export const talentPaths = {
         },
         {
           name: 'Executioner',
-          description: 'Do 30% more damage to staggered or ailing foes',
-          ailing: 0.3,
+          description: 'Do 20% more damage to staggered or ailing foes',
+          ailing: 0.2,
         },
         {
           name: 'Relentless',
           description: "Breaking a foe's guard gives you another turn",
           followUp: 1,
+        },
+      ],
+    },
+    {
+      name: 'Warlord',
+      talents: [
+        {
+          name: 'Battle Lust',
+          description: 'Your Burst gauge fills 30% faster',
+          burstGain: 0.3,
+        },
+        {
+          name: 'Second Wind',
+          description: 'Felling a foe restores 12% of your HP',
+          killHeal: 0.12,
+        },
+        {
+          name: 'Vanguard',
+          description: 'Start every battle with Power',
+          start: ['power'],
+        },
+        {
+          name: 'Rallying Cry',
+          description: 'Your Burst move gives the party Power and Protect',
+          burstGives: ['power', 'protect'],
+        },
+        {
+          name: 'Endless Fury',
+          description: 'Your Burst gauge stays 40% full after a Burst move',
+          burstKeep: 40,
         },
       ],
     },
@@ -78,8 +116,8 @@ export const talentPaths = {
       talents: [
         {
           name: 'Attunement',
-          description: 'Do 20% more damage when hitting a weakness',
-          weak: 0.2,
+          description: 'Do 25% more damage when hitting a weakness',
+          weak: 0.25,
         },
         {
           name: 'Lingering',
@@ -135,6 +173,36 @@ export const talentPaths = {
         },
       ],
     },
+    {
+      name: 'Arcanist',
+      talents: [
+        {
+          name: 'Arcane Bolt',
+          description: 'Attack with a free bolt of magic, not your staff',
+          arcane: 1,
+        },
+        {
+          name: 'Full Well',
+          description: 'Do 20% more damage while above half MP',
+          fullMp: 0.2,
+        },
+        {
+          name: 'Mana Shield',
+          description: 'MP absorbs 35% of the damage you take, at half cost',
+          mpShield: 0.35,
+        },
+        {
+          name: 'Stargazer',
+          description: 'Start battles with the Burst gauge at least half full',
+          burstStart: 50,
+        },
+        {
+          name: 'Echo',
+          description: 'A 30% chance to act again after an attack',
+          again: 0.3,
+        },
+      ],
+    },
   ],
   Ranger: [
     {
@@ -142,8 +210,8 @@ export const talentPaths = {
       talents: [
         {
           name: 'Keen Eye',
-          description: 'Critical hits are 10% more likely',
-          crit: 10,
+          description: 'Critical hits are 15% more likely',
+          crit: 15,
         },
         {
           name: 'Weak Spot',
@@ -177,8 +245,8 @@ export const talentPaths = {
         },
         {
           name: 'Toxins',
-          description: 'Your attacks cause ailments more often',
-          inflict: 0.25,
+          description: 'Your attacks have a 40% chance to poison',
+          venom: 0.4,
         },
         {
           name: 'Scavenger',
@@ -197,24 +265,68 @@ export const talentPaths = {
         },
       ],
     },
+    {
+      name: 'Survivalist',
+      talents: [
+        {
+          name: 'Know-how',
+          description: 'Items you use in battle are 50% stronger',
+          itemPower: 0.5,
+        },
+        {
+          name: 'Wild Heart',
+          description: 'Regain 5% of your HP every turn',
+          hpTurn: 0.05,
+        },
+        {
+          name: 'Big Game',
+          description: 'Do 25% more damage to foes above half HP',
+          healthy: 0.25,
+        },
+        {
+          name: 'Deep Pockets',
+          description: 'A 50% chance not to use up an item in battle',
+          keepItem: 0.5,
+        },
+        {
+          name: 'Ambush',
+          description: 'Every foe starts the battle exposed',
+          foeStart: ['expose'],
+        },
+      ],
+    },
   ],
 }
 
-// hero.talents holds how many talents of each path the hero has learned
-const learned = (hero) => hero.talents || [0, 0]
+// What a Mage with the Arcane Bolt talent does instead of hitting with the staff. It has no element, so
+// it never finds a weakness
+export const arcaneBolt = {
+  name: 'Arcane Bolt',
+  power: 0.8,
+  type: 'magic',
+}
+
+const sum = (list) => list.reduce((total, n) => total + n, 0)
 
 export const Talents = {
   // The first point comes at level 2, then one every third level
   points: function (level) {
     return Math.floor((level + 1) / 3)
   },
+  // How many talents of each path the hero has learned, which is what hero.talents holds. Older saves
+  // have fewer paths
+  learned: function (hero) {
+    return talentPaths[hero.type].map((_, i) => (hero.talents || [])[i] || 0)
+  },
+  // Points the hero can still spend
   left: function (hero) {
-    const [a, b] = learned(hero)
-    return Math.min(this.points(hero.level) - a - b, 10 - a - b)
+    const all = sum(talentPaths[hero.type].map((path) => path.talents.length))
+    const spent = sum(this.learned(hero))
+    return Math.min(this.points(hero.level), all) - spent
   },
   // Learns the next talent of a path, returns false if the hero can't
   learn: function (hero, path) {
-    const taken = [...learned(hero)]
+    const taken = this.learned(hero)
     if (this.left(hero) < 1) return false
     if (taken[path] >= talentPaths[hero.type][path].talents.length) return false
     taken[path] += 1
@@ -222,13 +334,14 @@ export const Talents = {
     return true
   },
   reset: function (hero) {
-    hero.talents = [0, 0]
+    hero.talents = []
   },
   // Everything the hero's talents give, added up
   perks: function (hero) {
     const perks = {}
+    const learned = hero.talents || []
     ;(talentPaths[hero.type] || []).forEach((path, i) =>
-      path.talents.slice(0, learned(hero)[i]).forEach((talent) =>
+      path.talents.slice(0, learned[i] || 0).forEach((talent) =>
         Object.entries(talent).forEach(([key, value]) => {
           if (Array.isArray(value)) {
             perks[key] = (perks[key] || []).concat(value)

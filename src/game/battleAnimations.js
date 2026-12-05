@@ -57,6 +57,19 @@ const DEFAULT_ELEMENT = {
 const ARROW_COLOR = 0xd9b26f
 const ADD = Phaser.BlendModes.ADD
 
+// What is called out over a unit, the first that applies
+const CALLOUTS = [
+  ['ready', 'BURST READY!', '#ffe27a'],
+  ['survived', 'SURVIVED!', '#ffe27a'],
+  ['again', 'AGAIN!', '#9fe8ff'],
+  ['kept', 'NOT USED UP!', '#9fe8ff'],
+  ['dodged', 'DODGE', '#9fe8ff'],
+  ['staggered', 'STAGGER!', '#ffe27a'],
+  ['crit', 'CRITICAL!', '#ff8a5a'],
+  ['weak', 'WEAK', '#ffb84a'],
+  ['resisted', 'RESIST', '#9fb3d9'],
+]
+
 const elementOf = (skill) => ELEMENTS[skill && skill.element] || DEFAULT_ELEMENT
 
 export const BattleAnimations = {
@@ -435,23 +448,7 @@ export const BattleAnimations = {
 
   // What was special about a hit, above its damage number
   callout: function (scene, target, hit) {
-    const [text, color] = hit.ready
-      ? ['BURST READY!', '#ffe27a']
-      : hit.survived
-        ? ['SURVIVED!', '#ffe27a']
-        : hit.again
-          ? ['AGAIN!', '#9fe8ff']
-          : hit.dodged
-            ? ['DODGE', '#9fe8ff']
-            : hit.staggered
-              ? ['STAGGER!', '#ffe27a']
-              : hit.crit
-                ? ['CRITICAL!', '#ff8a5a']
-                : hit.weak
-                  ? ['WEAK', '#ffb84a']
-                  : hit.resisted
-                    ? ['RESIST', '#9fb3d9']
-                    : []
+    const [, text, color] = CALLOUTS.find(([key]) => hit[key]) || []
     if (!text) return
     if (hit.staggered) {
       Sfx.stagger()

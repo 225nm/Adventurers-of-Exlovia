@@ -1,5 +1,5 @@
-// Items thrown at foes or used for a boost in battle. fixed is their damage before magic defense, and
-// their element counts for weaknesses like a spell's
+// Items thrown at foes or used for a boost in battle. fixed is their damage before magic defense when a
+// level 1 hero throws them, and their element counts for weaknesses like a spell's
 
 export const FireBomb = {
   name: 'Fire Bomb',
@@ -30,7 +30,7 @@ export const StormJar = {
   description: 'Lightning strikes every foe',
   type: 'magic',
   element: 'lightning',
-  fixed: 170,
+  fixed: 130,
   target: 'all',
   inflict: { status: 'stun', chance: 0.25 },
   use: 'battle',
@@ -42,7 +42,7 @@ export const HolyWater = {
   description: 'Light burns every foe',
   type: 'magic',
   element: 'light',
-  fixed: 380,
+  fixed: 280,
   target: 'all',
   use: 'battle',
   tier: 3,

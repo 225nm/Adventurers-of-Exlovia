@@ -97,7 +97,7 @@ Spells of every element, healing and protection. The staff's basic attack is wea
 | Barrier      | 4     | 14  | Whole party | A shield of light for the party  |
 | Thunder      | 5     | 14  | One foe     | Lightning that may stun one foe  |
 | Radiance     | 6     | 15  | One foe     | Searing light that weakens a foe |
-| Blizzard     | 7     | 22  | All foes    | Freeze every foe in a storm      |
+| Blizzard     | 7     | 20  | All foes    | Freeze every foe in a storm      |
 | Raise        | 8     | 24  | Fallen ally | Call a fallen ally back          |
 | Renewal      | 9     | 28  | Whole party | Heal and cure the whole party    |
 | Meteor       | 10    | 35  | All foes    | Bring a falling star down on all |
@@ -122,7 +122,7 @@ Fast, with a bow (arrow attacks) and a knack for critical hits.
 
 ## Talents
 
-Every hero has two paths of five talents. They get a talent point at level 2 and one every third level after that, about 8 by the time they reach the Elder Dragon, so nobody can learn all ten in time. Each path is learned from the top. Spend the points on the third page of a hero's stats (world menu or camp, Party). A gold star marks heroes with points to spend, and the camp can give the points back.
+Every hero has three paths of five talents. They get a talent point at level 2 and one every third level after that, about 8 by the time they reach the Elder Dragon, so you have to choose: one whole path and part of another, or a little of each. Each path is learned from the top. Spend the points on the third page of a hero's stats (world menu or camp, Party). A gold star marks heroes with points to spend, and the camp can give the points back.
 
 ### Warrior talents
 
@@ -134,16 +134,21 @@ Every hero has two paths of five talents. They get a talent point at level 2 and
 | Guardian  | 4     | Last Stand   | Survive one deadly blow in every battle                  |
 | Guardian  | 5     | Aegis        | The whole party takes 15% less damage                    |
 | Berserker | 1     | Brutality    | Do 10% more damage                                       |
-| Berserker | 2     | Blood Rage   | Do 35% more damage while below half HP                   |
+| Berserker | 2     | Blood Rage   | Do 30% more damage while below half HP                   |
 | Berserker | 3     | Guardbreaker | Hitting a weakness wears down guard by 1 more            |
-| Berserker | 4     | Executioner  | Do 30% more damage to staggered or ailing foes           |
+| Berserker | 4     | Executioner  | Do 20% more damage to staggered or ailing foes           |
 | Berserker | 5     | Relentless   | Breaking a foe's guard gives you another turn            |
+| Warlord   | 1     | Battle Lust  | Your Burst gauge fills 30% faster                        |
+| Warlord   | 2     | Second Wind  | Felling a foe restores 12% of your HP                    |
+| Warlord   | 3     | Vanguard     | Start every battle with Power                            |
+| Warlord   | 4     | Rallying Cry | Your Burst move gives the party Power and Protect        |
+| Warlord   | 5     | Endless Fury | Your Burst gauge stays 40% full after a Burst move       |
 
 ### Mage talents
 
 | Path         | Order | Talent         | What it does                                            |
 | ------------ | ----- | -------------- | ------------------------------------------------------- |
-| Elementalist | 1     | Attunement     | Do 20% more damage when hitting a weakness              |
+| Elementalist | 1     | Attunement     | Do 25% more damage when hitting a weakness              |
 | Elementalist | 2     | Lingering      | Your spells cause ailments more often                   |
 | Elementalist | 3     | Wide Weave     | Spells that hit every foe do 20% more damage            |
 | Elementalist | 4     | Siphon         | Hitting a weakness restores 5% of your MP               |
@@ -153,21 +158,31 @@ Every hero has two paths of five talents. They get a talent point at level 2 and
 | Lightkeeper  | 3     | Blessing       | The party starts every battle recovering HP             |
 | Lightkeeper  | 4     | Mana Spring    | Regain 5% of your MP every turn                         |
 | Lightkeeper  | 5     | Guardian Angel | The first ally to fall in a battle gets back up instead |
+| Arcanist     | 1     | Arcane Bolt    | Attack with a free bolt of magic, not your staff        |
+| Arcanist     | 2     | Full Well      | Do 20% more damage while above half MP                  |
+| Arcanist     | 3     | Mana Shield    | MP absorbs 35% of the damage you take, at half cost     |
+| Arcanist     | 4     | Stargazer      | Start battles with the Burst gauge at least half full   |
+| Arcanist     | 5     | Echo           | A 30% chance to act again after an attack               |
 
 ### Ranger talents
 
-| Path         | Order | Talent      | What it does                                   |
-| ------------ | ----- | ----------- | ---------------------------------------------- |
-| Sharpshooter | 1     | Keen Eye    | Critical hits are 10% more likely              |
-| Sharpshooter | 2     | Weak Spot   | Do 20% more damage when hitting a weakness     |
-| Sharpshooter | 3     | Deadeye     | Critical hits do far more damage               |
-| Sharpshooter | 4     | Thrill      | Critical hits fill your Burst gauge faster     |
-| Sharpshooter | 5     | Double Shot | A 30% chance to act again after an attack      |
-| Trickster    | 1     | Head Start  | Start every battle with Haste                  |
-| Trickster    | 2     | Toxins      | Your attacks cause ailments more often         |
-| Trickster    | 3     | Scavenger   | Find 40% more gold                             |
-| Trickster    | 4     | Opportunist | Do 30% more damage to staggered or ailing foes |
-| Trickster    | 5     | Phantom     | A 25% chance to dodge any attack               |
+| Path         | Order | Talent       | What it does                                   |
+| ------------ | ----- | ------------ | ---------------------------------------------- |
+| Sharpshooter | 1     | Keen Eye     | Critical hits are 15% more likely              |
+| Sharpshooter | 2     | Weak Spot    | Do 20% more damage when hitting a weakness     |
+| Sharpshooter | 3     | Deadeye      | Critical hits do far more damage               |
+| Sharpshooter | 4     | Thrill       | Critical hits fill your Burst gauge faster     |
+| Sharpshooter | 5     | Double Shot  | A 30% chance to act again after an attack      |
+| Trickster    | 1     | Head Start   | Start every battle with Haste                  |
+| Trickster    | 2     | Toxins       | Your attacks have a 40% chance to poison       |
+| Trickster    | 3     | Scavenger    | Find 40% more gold                             |
+| Trickster    | 4     | Opportunist  | Do 30% more damage to staggered or ailing foes |
+| Trickster    | 5     | Phantom      | A 25% chance to dodge any attack               |
+| Survivalist  | 1     | Know-how     | Items you use in battle are 50% stronger       |
+| Survivalist  | 2     | Wild Heart   | Regain 5% of your HP every turn                |
+| Survivalist  | 3     | Big Game     | Do 25% more damage to foes above half HP       |
+| Survivalist  | 4     | Deep Pockets | A 50% chance not to use up an item in battle   |
+| Survivalist  | 5     | Ambush       | Every foe starts the battle exposed            |
 
 ## Items and equipment
 
@@ -191,7 +206,7 @@ The Camp Kit only works outside battle, and the Antidote and Phoenix Plume only 
 
 ### Battle items
 
-These only work in battle.
+These only work in battle. Thrown items do 12% more damage for every level of the hero who throws them.
 
 | Item        | Found from | What it does                |
 | ----------- | ---------- | --------------------------- |
@@ -279,7 +294,7 @@ HP is for floor 1 and grows with every floor. Skills marked (charged) are prepar
 | Frost Wisp | 3          | 75  | Fire, Blade            | Ice     | 2     | Frost, Hailstorm                      |
 | O. Dragon  | 3          | 175 | Ice, Arrow             | Fire    | 4     | Scorch, Inferno (charged)             |
 | Dark Mage  | 4          | 125 | Light, Arrow, Blade    | Dark    | 3     | Shadow Bolt, Hex Storm, Dark Mending  |
-| B. Dragon  | 5          | 275 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero (charged) |
+| B. Dragon  | 5          | 240 | Lightning, Blade, Fire | Ice     | 5     | Frost Breath, Absolute Zero (charged) |
 
 ### Bosses
 
@@ -290,8 +305,8 @@ A boss acts twice a round. At half its HP it rages: it shakes off its ailments, 
 | Boss         | Floor | HP    | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
 | ------------ | ----- | ----- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
 | Ogre Chief   | 5     | 2352  | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
-| Crimson Sage | 10    | 7874  | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
-| Elder Dragon | 15    | 11263 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
+| Crimson Sage | 10    | 8288  | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
+| Elder Dragon | 15    | 12844 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
 
 ## The dungeon
 
@@ -357,10 +372,11 @@ Newest first.
 
 ### 2026-12-05
 
-- Talents: two paths for each hero
+- Talents: three paths for each hero
 - Gold, and a camp between floors with a trader, a forge and retraining
 - An ending: slay the Elder Dragon on floor 15
 - Enemies and bosses on deeper floors are tougher, to match the stronger heroes
+- Meteor is weaker and Blizzard stronger, and thrown items grow with the hero's level
 - Burst gauge and a signature move for each hero
 - Three bosses guarding the stairs, with their own music and accessories
 - Tougher enemies, so battles last longer, and some MP back after each win

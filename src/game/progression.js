@@ -18,7 +18,7 @@ export const Progression = {
     const depth = floor - 1
     return {
       hp: 1 + 0.5 * depth + 0.06 * depth * depth,
-      damage: 1 + 0.21 * depth + 0.018 * depth * depth,
+      damage: 1 + 0.23 * depth + 0.013 * depth * depth,
       speed: 1 + 0.05 * depth,
       xp: 1 + 0.25 * depth,
       defense: Math.floor(depth / 2),

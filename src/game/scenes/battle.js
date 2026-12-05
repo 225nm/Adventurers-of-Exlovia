@@ -17,7 +17,7 @@ import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
 import { STATUSES, KINDS, BURST, attackKinds, itemAction } from '../combat'
 import { burstSkills } from '../skills/burstSkills'
-import { Talents } from '../talents'
+import { Talents, arcaneBolt } from '../talents'
 import { Gold } from '../gold'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
@@ -199,6 +199,10 @@ export var BattleScene = new Phaser.Class({
       enemy.glow = Fx.creatureGlow(this, enemy, enemy.texture.key, 1.6)
       this.enemies.push(enemy)
     }
+    this.heroes
+      .flatMap((hero) => hero.perks.foeStart || [])
+      .forEach((name) => this.enemies.forEach((foe) => foe.addStatus(name)))
+
     // array with both parties, who will attack
     this.units = this.heroes.concat(this.enemies)
 
@@ -230,6 +234,8 @@ export var BattleScene = new Phaser.Class({
     this.heroes.forEach((hero) => {
       hero.takenPart = (hero.perks.taken || 0) + all('partyTaken')
       hero.mpRegen += Math.ceil((hero.perks.mpTurn || 0) * hero.maxMp)
+      hero.regen += Math.ceil((hero.perks.hpTurn || 0) * hero.maxHp)
+      hero.burst = Math.max(hero.burst, hero.perks.burstStart || 0)
       hero.saves = [{ left: hero.perks.lastStand || 0 }, angel]
       ;(hero.perks.start || [])
         .concat(partyStart)
@@ -448,8 +454,10 @@ export var BattleScene = new Phaser.Class({
     }
     return gameOver
   },
-  // The hero's skill or the party's item with this name, as a skill. Null for a basic attack
+  // The hero's skill or the party's item with this name, as a skill. Null for a basic attack, unless a
+  // talent makes a spell of it
   findAction: function (hero, name) {
+    if (name === 'attack') return hero.perks.arcane ? arcaneBolt : null
     let burst = burstSkills[hero.type]
     if (burst && burst.name === name) return burst
     return (
@@ -500,13 +508,17 @@ export var BattleScene = new Phaser.Class({
       return
     }
 
-    let skill = action === 'attack' ? null : this.findAction(attacker, action)
+    let skill = this.findAction(attacker, action)
     if (skill && attacker.mp < attacker.costOf(skill)) {
       this.events.emit('noMana')
       return
     }
     if (skill && skill.burst) {
-      attacker.burst = 0
+      let { burstKeep, burstGives } = attacker.perks
+      attacker.burst = burstKeep || 0
+      ;(burstGives || []).forEach((name) =>
+        this.heroes.forEach((hero) => hero.addStatus(name))
+      )
       this.events.emit('Message', `${attacker.type} unleashes ${skill.name}!`)
       BattleAnimations.burstIntro(this, attacker, skill, () =>
         this.performAction(
@@ -519,7 +531,11 @@ export var BattleScene = new Phaser.Class({
       return
     }
     if (skill && itemIndex[action]) {
-      this.game.inventory.removeItem(action, 1)
+      if (Math.random() < (attacker.perks.keepItem || 0)) {
+        BattleAnimations.callout(this, attacker, { kept: true })
+      } else {
+        this.game.inventory.removeItem(action, 1)
+      }
     } else if (skill) {
       // Deduct mana before the animation, the attacker's bars must not redraw mid-dash
       attacker.mp -= attacker.costOf(skill)
@@ -607,7 +623,7 @@ export var BattleScene = new Phaser.Class({
       }
       target.updateBadges()
       this.fillBurst(attacker, target, dealt, hit, skill, targets.length)
-      this.talentsAfterHit(attacker, target, hit, skill)
+      this.talentsAfterHit(attacker, target, hit, skill, !results.length)
       results.push(dealt)
       // report once every target has been hit
       if (results.length === targets.length) {
@@ -625,6 +641,7 @@ export var BattleScene = new Phaser.Class({
   },
   gainBurst: function (hero, gain) {
     if (hero.burst === undefined || hero.burst >= 100 || !hero.living) return
+    gain *= 1 + (hero.perks.burstGain || 0)
     hero.burst = Math.min(100, hero.burst + gain)
     if (hero.burst === 100) {
       Sfx.boost()
@@ -636,14 +653,21 @@ export var BattleScene = new Phaser.Class({
     unit.survived = false
     BattleAnimations.callout(this, unit, { survived: true })
   },
-  // Talents that answer a hit: MP from weaknesses, another turn, and striking back at whoever came close
-  talentsAfterHit: function (attacker, target, hit, skill) {
-    let { weakMp, followUp, again, critBurst } = attacker.perks
+  // Talents that answer a hit: HP and MP gained, another turn, and striking back at whoever came close.
+  // first is whether this is the first foe the attack hits
+  talentsAfterHit: function (attacker, target, hit, skill, first) {
+    let { weakMp, followUp, again, critBurst, killHeal } = attacker.perks
+    if (killHeal && !target.living) {
+      let healed = attacker.heal(Math.ceil(attacker.maxHp * killHeal))
+      if (healed)
+        BattleAnimations.damageNumber(this, attacker, healed, 0x8dff7a)
+    }
     if (hit.weak && weakMp) {
       attacker.heal(0, Math.ceil(attacker.maxMp * weakMp))
     }
     if (hit.crit && critBurst) this.gainBurst(attacker, critBurst)
-    let extra = (hit.staggered && followUp) || Math.random() < (again || 0)
+    let extra =
+      (hit.staggered && followUp) || (first && Math.random() < (again || 0))
     // once a round at most, and not for thrown items
     if (
       extra &&
@@ -669,6 +693,9 @@ export var BattleScene = new Phaser.Class({
   // Rolls for the status an attack can leave behind, returns what to tell the player if it took hold
   inflictStatus: function (attacker, target, skill) {
     let inflict = skill ? skill.inflict : attacker.weaponInflict
+    if (!inflict && attacker.perks.venom && !(skill && skill.fixed)) {
+      inflict = { status: 'poison', chance: attacker.perks.venom }
+    }
     let chance = inflict && inflict.chance + (attacker.perks.inflict || 0)
     if (!inflict || Math.random() > chance) return null
     if (!target.addStatus(inflict.status)) return null
@@ -683,10 +710,11 @@ export var BattleScene = new Phaser.Class({
         (skill.healValue || 0) +
         part(skill.healPart, target.maxHp) +
         Math.round((skill.heal || 0) * (user.magic + user.magicBonus))
-      if (!itemIndex[skill.name]) {
-        hp = Math.round(hp * (1 + (user.perks.heal || 0)))
-      }
       let mp = (skill.manaValue || 0) + part(skill.manaPart, target.maxMp || 0)
+      let { itemPower, heal } = user.perks
+      let stronger = 1 + ((itemIndex[skill.name] ? itemPower : heal) || 0)
+      hp = Math.round(hp * stronger)
+      mp = Math.round(mp * stronger)
       let before = target.mp
       let healed = target.heal(hp, mp)
       let gained = target.mp - before
@@ -1557,9 +1585,7 @@ export var UIScene = new Phaser.Class({
     let attacker = battle.units[battle.index]
     let target = battle.enemies[this.enemiesMenu.menuItemIndex]
     if (!attacker || !target) return
-    let skill = this.selectedAction
-      ? battle.findAction(attacker, this.selectedAction)
-      : null
+    let skill = battle.findAction(attacker, this.selectedAction || 'attack')
     battle.showDamagePreview(attacker, skill, [target])
     battle.setTargetBlink(target)
     let name = skill ? skill.name : 'Attack'

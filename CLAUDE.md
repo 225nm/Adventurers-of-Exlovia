@@ -73,7 +73,7 @@ Prettier style: no semicolons, single quotes, 2-space indent, `trailingComma: 'e
 
 **Talents, gold and the camp**:
 
-- `talents.js` holds two paths of five talents per hero and `Talents.perks(hero)`, which adds up what the learned ones give. `hero.talents` is how many are learned in each path. `BattleScene` copies the perks to the hero sprites (`applyTalents`), and `units.js` and `talentsAfterHit` act on them. A new kind of perk has to be handled in one of those. `equipment.js` adds the forged upgrades (`hero.forge`).
+- `talents.js` holds three paths of five talents per hero and `Talents.perks(hero)`, which adds up what the learned ones give. `hero.talents` is how many are learned in each path, read it with `Talents.learned(hero)` since older saves have fewer paths. `BattleScene` copies the perks to the hero sprites (`applyTalents`), and `units.js` and `talentsAfterHit` act on them. A new kind of perk has to be handled in one of those. `equipment.js` adds the forged upgrades (`hero.forge`).
 - `gold.js` holds prices, rewards and the trader's stock. Gold per enemy is set in `Progression.scaleEnemy`.
 - The stairs save and open `CampScene` (`scenes/camp.js`), with `registry.atCamp` set so Continue returns there. It opens `PartyScene` and `ItemScene` with `registry.menuHome` set, which tells them which scene to resume.
 - Beating the boss of `Progression.finalFloor` (15) for the first time sets `finished` and shows `EndingScene` after `VictoryScene`.

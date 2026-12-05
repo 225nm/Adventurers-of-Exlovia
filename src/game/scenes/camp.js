@@ -452,7 +452,7 @@ export let CampScene = new Phaser.Class({
     this.openList('RETRAIN', () =>
       this.registry.get('partyData').map((hero) => {
         const price = Gold.retrainPrice(hero)
-        const learned = hero.talents[0] + hero.talents[1]
+        const learned = Talents.learned(hero).reduce((a, b) => a + b, 0)
         return {
           label: `${hero.type}, ${learned} talent${learned === 1 ? '' : 's'}`,
           detail: `${price} G`,

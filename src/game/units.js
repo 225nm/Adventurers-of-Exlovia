@@ -5,6 +5,7 @@ import {
   RESIST_FACTOR,
   CRIT_FACTOR,
   CRIT_CHANCE,
+  ITEM_GROWTH,
   attackKinds,
 } from './combat'
 import { Icons } from './icons'
@@ -319,23 +320,28 @@ export var Unit = new Phaser.Class({
   },
   // The extra damage this unit's talents give against the target
   perkFactor: function (target, weak, skill) {
-    let { damage, lowHp, ailing, weak: weakPart, wide } = this.perks
+    let perk = (name, active = true) => (active && this.perks[name]) || 0
     let ails = Object.keys(target.statuses).some(
       (name) => STATUSES[name].bad || name === 'stagger'
     )
     return (
       1 +
-      (damage || 0) +
-      (this.hp < this.maxHp / 2 ? lowHp || 0 : 0) +
-      (ails ? ailing || 0 : 0) +
-      (weak ? weakPart || 0 : 0) +
-      (skill && skill.target === 'all' ? wide || 0 : 0)
+      perk('damage') +
+      perk('lowHp', this.hp < this.maxHp / 2) +
+      perk('fullMp', this.mp > this.maxMp / 2) +
+      perk('ailing', ails) +
+      perk('healthy', target.hp > target.maxHp / 2) +
+      perk('weak', weak) +
+      perk('wide', skill && skill.target === 'all')
     )
   },
   // Damage before the target's defenses: physical uses attack plus weapon bonus, magic uses magic plus
-  // staff bonus. Items deal a fixed amount
+  // staff bonus. Items deal a fixed amount that grows with the level of whoever throws them
   rawDamage: function (skill) {
-    if (skill && skill.fixed) return skill.fixed
+    if (skill && skill.fixed) {
+      let grown = 1 + ITEM_GROWTH * ((this.level || 1) - 1)
+      return Math.round(skill.fixed * grown * (1 + (this.perks.itemPower || 0)))
+    }
     let power = (skill ? skill.power : 1) * this.statusFactor('attack')
     let stat =
       skill && skill.type === 'magic'
@@ -367,6 +373,14 @@ export var Unit = new Phaser.Class({
   // factor changes the damage left after defenses (weaknesses, critical hits, statuses)
   takeDamage: function (damage, type = 'physical', factor = 1) {
     damage = Math.max(1, Math.round(this.reduceDamage(damage, type) * factor))
+    if (this.perks.mpShield) {
+      let shielded = Math.min(
+        this.mp * 2,
+        Math.floor(damage * this.perks.mpShield)
+      )
+      this.mp -= Math.ceil(shielded / 2)
+      damage -= shielded
+    }
     this.loseHp(damage)
     return damage
   },
@@ -376,7 +390,7 @@ export var Unit = new Phaser.Class({
     let save = this.hp <= 0 && this.saves.find((s) => s.left > 0)
     if (save) {
       save.left -= 1
-      this.hp = Math.ceil(this.maxHp * 0.15)
+      this.hp = Math.ceil(this.maxHp * 0.25)
       this.survived = true
     } else if (this.hp <= 0) {
       this.hp = 0
