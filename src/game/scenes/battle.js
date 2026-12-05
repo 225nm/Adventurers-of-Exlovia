@@ -22,6 +22,7 @@ import { Run } from '../run'
 import { Legacy } from '../legacy'
 import { Town, RENOWN } from '../town'
 import { Gold } from '../gold'
+import { Trials } from '../trials'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
 
@@ -210,6 +211,8 @@ export var BattleScene = new Phaser.Class({
         Run.kind(this.registry),
         Run.of(this.registry).part
       )
+      // and harder still on a trial
+      Trials.toughen(enemy, Run.of(this.registry))
       enemy.tested = bestiary[type] = bestiary[type] || []
       this.add.existing(enemy)
       // wisps and the like light up the field around them
@@ -409,7 +412,8 @@ export var BattleScene = new Phaser.Class({
       // bosses act twice a round, what they prepare comes in the next one at the earliest
       return this.round > enemy.chargeRound ? enemy.charging : null
     }
-    if (Math.random() > (enemy.boss ? 0.6 : 0.35)) return null
+    const cunning = Trials.mods(Run.of(this.registry)).foeSkill || 0
+    if (Math.random() > (enemy.boss ? 0.6 : 0.35) + cunning) return null
     let usable = enemy.skills.filter(
       (skill) =>
         (!skill.rage || enemy.enraged) &&
@@ -850,14 +854,26 @@ export var BattleScene = new Phaser.Class({
     let totalXp = 0
     // opens the stairs it guarded
     let ending = false
+    const run = Run.of(this.registry)
     if (this.enemies.some((enemy) => enemy.boss)) {
-      const part = Run.of(this.registry).part
+      const type = run.area.boss
       ending = Run.beatBoss(this.registry)
-      Town.earn(this.registry, RENOWN.boss * Math.min(part, 3))
+      Town.earn(this.registry, RENOWN.boss * Math.min(run.part, 3))
       this.earn((legacy) => {
         legacy.bosses += 1
-        if (ending) legacy.wins += 1
+        if (type && !legacy.beatenTypes.includes(type)) {
+          legacy.beatenTypes.push(type)
+        }
+        if (ending) {
+          legacy.wins += 1
+          // every hero in the party shares the glory
+          this.heroes.forEach((hero) => {
+            legacy.classWins[hero.type] = (legacy.classWins[hero.type] || 0) + 1
+          })
+        }
       })
+      // slaying the dragon on a trial opens the next one
+      if (ending) this.registry.set('trialOpened', Trials.clear(run))
     }
     let totalLoot = []
     // add enemies xp and loot to totals, every loot table entry has its own drop chance
@@ -877,7 +893,13 @@ export var BattleScene = new Phaser.Class({
     Town.earn(this.registry, RENOWN.battle)
 
     let gold = Gold.reward(this.enemies, this.heroes)
+    gold = Math.round(gold * (1 + (Trials.mods(run).gold || 0)))
     this.registry.set('gold', (this.registry.get('gold') || 0) + gold)
+    // counted for the bounties on the town's notice board
+    Legacy.record((legacy) => {
+      legacy.stats.foes = (legacy.stats.foes || 0) + this.enemies.length
+      legacy.stats.gold = (legacy.stats.gold || 0) + gold
+    })
     this.registry.set('wins', (this.registry.get('wins') || 0) + 1)
 
     const lootData = {

@@ -44,28 +44,36 @@ Enemies get stronger and loot gets better with every area.
 
 A shrine offers three boons, and you take one. Boons help the whole party and last for the run. Walk into a shrine to use it. With X you can leave it for later, and it will offer the same three. The party's boons are listed in the world menu and at the camp.
 
-| Boon            | What it does                                  |
-| --------------- | --------------------------------------------- |
-| Ember Idol      | Everyone does 12% more damage                 |
-| Stone Heart     | Everyone takes 12% less damage                |
-| Hunter's Horn   | 20% more damage to foes above half HP         |
-| Crow Feather    | 20% more damage to staggered or ailing foes   |
-| Prism           | 20% more damage when hitting a weakness       |
-| Cracked Shield  | Hitting a weakness wears down guard by 1 more |
-| Blood Chalice   | Felling a foe restores 10% HP                 |
-| Storm Drum      | Burst gauges fill 30% faster                  |
-| Undying Ember   | Burst gauges stay 25% full after a Burst move |
-| Silver Thorn    | A 30% chance to strike back at foes up close  |
-| Moon Veil       | A 10% chance to dodge any attack              |
-| Clover Crown    | Critical hits are 12% more likely             |
-| Broken Crown    | Critical hits do far more damage              |
-| Spring Water    | Everyone regains 4% of their HP each turn     |
-| Star Shard      | Everyone regains 4% of their MP each turn     |
-| Quill of Thrift | Skills cost 15% less MP                       |
-| Serpent Tooth   | Attacks have a 25% chance to poison           |
-| War Banner      | Everyone starts battles with Power            |
-| Tower Banner    | Everyone starts battles with Protect          |
-| Second Chance   | Everyone survives one deadly blow a battle    |
+| Boon            | What it does                                   |
+| --------------- | ---------------------------------------------- |
+| Ember Idol      | Everyone does 12% more damage                  |
+| Stone Heart     | Everyone takes 12% less damage                 |
+| Hunter's Horn   | 20% more damage to foes above half HP          |
+| Crow Feather    | 20% more damage to staggered or ailing foes    |
+| Prism           | 20% more damage when hitting a weakness        |
+| Cracked Shield  | Hitting a weakness wears down guard by 1 more  |
+| Blood Chalice   | Felling a foe restores 10% HP                  |
+| Storm Drum      | Burst gauges fill 30% faster                   |
+| Undying Ember   | Burst gauges stay 25% full after a Burst move  |
+| Silver Thorn    | A 30% chance to strike back at foes up close   |
+| Moon Veil       | A 10% chance to dodge any attack               |
+| Clover Crown    | Critical hits are 12% more likely              |
+| Broken Crown    | Critical hits do far more damage               |
+| Spring Water    | Everyone regains 4% of their HP each turn      |
+| Star Shard      | Everyone regains 4% of their MP each turn      |
+| Quill of Thrift | Skills cost 15% less MP                        |
+| Serpent Tooth   | Attacks have a 25% chance to poison            |
+| War Banner      | Everyone starts battles with Power             |
+| Tower Banner    | Everyone starts battles with Protect           |
+| Second Chance   | Everyone survives one deadly blow a battle     |
+| Quick Wind      | A 12% chance to act twice in a row             |
+| Frost Lily      | Every foe starts battles chilled               |
+| Lucky Rabbit    | 40% more gold, critical hits 6% more likely    |
+| Healer's Bell   | Healing 30% stronger, regain 3% HP a turn      |
+| Bat Fang        | Heal 12% of the damage you deal                |
+| Spell Ink       | 30% more damage with skills that hit all foes  |
+| Lion Heart      | 35% more damage while below half HP            |
+| Twin Charm      | Items work 40% better, 25% chance to keep them |
 
 ### Keepsakes
 
@@ -80,9 +88,32 @@ At the start of a run you pick one keepsake to bring along. They are earned by h
 | Torn Map      | One more path to choose from at every camp | Beat 3 bosses, over any number of runs |
 | Dragon Crown  | Start with two random boons                | Slay the Elder Dragon                  |
 
+### Trials
+
+Slaying the Elder Dragon opens the first **trial**: a harder run for a party that has won before. When trials are open, the signpost in town asks which one to take on before you choose your party. Each trial brings its own hardship on top of those of every trial before it, so trial 5 has the hardships of trials 1 to 5. Slaying the Elder Dragon on a trial opens the next one, up to trial 10. Every trial makes the run earn 10% more renown, so trial 10 earns twice as much.
+
+The trial is shown under the area's name when the party arrives, on the party selection screen and on the game over screen. The ending says which trial was cleared and which one it opened.
+
+| Trial | Name            | Its hardship                       |
+| ----- | --------------- | ---------------------------------- |
+| 1     | Hardened Foes   | Foes have 15% more HP              |
+| 2     | Sharp Claws     | Foes do 10% more damage            |
+| 3     | Lean Purses     | Battles give 25% less gold         |
+| 4     | Fierce Bosses   | Bosses have 20% more HP            |
+| 5     | Restless Nights | Camps restore a third of HP and MP |
+| 6     | Cunning Foes    | Foes use their skills more often   |
+| 7     | Costly Trade    | The camp's trader asks 25% more    |
+| 8     | Iron Hides      | Foes have another 15% more HP      |
+| 9     | Swift Foes      | Foes are 15% faster                |
+| 10    | Dragon's Wrath  | Bosses do 15% more damage          |
+
+"Foes use their skills more often" means 15% more often than usual: a foe that would use a skill 35% of the time uses one 50% of the time.
+
+If you slew the Elder Dragon before trials were added, trial 1 is already open.
+
 ## The town
 
-Between runs your heroes live in the town of Hearthvale. New Game takes you there, and so does the end of every run. Walk to the signpost on the right to choose your party and set out. Use left and right to pick a building and Z to build it or look inside.
+Between runs your heroes live in the town of Hearthvale. New Game takes you there, and so does the end of every run. Walk to the signpost on the right to choose your party and set out (and a trial, once you have slain the Elder Dragon, see [Trials](#trials)). The notice board in front of the Armory lists the town's bounties. Use left and right to pick a building and Z to build it or look inside.
 
 Every run earns **renown**, which the town keeps even when the party falls:
 
@@ -92,7 +123,7 @@ Every run earns **renown**, which the town keeps even when the party falls:
 
 The camp shows what each area earned, and the game over screen what the whole run did. A run that falls in the second part earns about 100, a run that slays the Elder Dragon about 350.
 
-Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs a fully built town wins about 57% of runs, against 33% for a bare one. Everything together costs 2450 renown.
+Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs a fully built town wins about 60% of runs, against 34% for a bare one. Everything together costs 2450 renown.
 
 | Building      | Cost to build         | What it offers                       |
 | ------------- | --------------------- | ------------------------------------ |
@@ -142,6 +173,39 @@ Renown builds the town's buildings and buys their upgrades. An upgrade with seve
 The Armory's weapons and armor depend on the hero: the Warrior gets an Iron Sword and Chain Mail, the Ranger a Hunting Bow and Leather Armor, and the Mage, Warlock and Priest an Oak Staff and a Mage Robe. The Market's supplies come on top of your keepsake.
 
 If you played before the town was built, you start with renown for your past runs: 25 for each run, 40 for each boss beaten, 120 for each win and 5 for each area of your deepest run.
+
+### Notice board
+
+The notice board stands from the start. It posts bounties: goals reached over any number of runs, each paying renown once. A gold ! bobs over the board when a bounty is done, and Z on it claims the renown. Bounties to claim are listed first and claimed ones last. Selecting the board shows how many runs you have made and how many times you have slain the Elder Dragon.
+
+| Bounty            | Goal                                 | Renown |
+| ----------------- | ------------------------------------ | ------ |
+| Pest Control      | Slay 50 foes                         | 25     |
+| Monster Hunter    | Slay 250 foes                        | 60     |
+| Scourge of Beasts | Slay 1000 foes                       | 150    |
+| Wayfarer          | Clear 15 areas                       | 25     |
+| Pathfinder        | Clear 60 areas                       | 70     |
+| Treasure Seeker   | Open 25 chests                       | 25     |
+| Hoarder           | Open 120 chests                      | 70     |
+| Pilgrim           | Take 10 boons at shrines             | 25     |
+| Devout            | Take 50 boons at shrines             | 70     |
+| Coin Purse        | Win 2000 gold in battle              | 30     |
+| Dragon's Hoard    | Win 15000 gold in battle             | 80     |
+| Giant Slayer      | Beat 5 bosses                        | 40     |
+| Bane of Tyrants   | Beat 25 bosses                       | 120    |
+| Full Gallery      | Beat every boss at least once (6)    | 100    |
+| Dragonslayer      | Slay the Elder Dragon                | 100    |
+| Warrior's Glory   | Slay the Elder Dragon with a Warrior | 50     |
+| Mage's Glory      | Slay the Elder Dragon with a Mage    | 50     |
+| Ranger's Glory    | Slay the Elder Dragon with a Ranger  | 50     |
+| Warlock's Glory   | Slay the Elder Dragon with a Warlock | 50     |
+| Priest's Glory    | Slay the Elder Dragon with a Priest  | 50     |
+| Trial 1           | Slay the Elder Dragon on trial 1     | 80     |
+| Trial 3           | Slay the Elder Dragon on trial 3     | 150    |
+| Trial 5           | Slay the Elder Dragon on trial 5     | 250    |
+| Trial 10          | Slay the Elder Dragon on trial 10    | 500    |
+
+All of them together pay 2220 renown. "Win gold in battle" counts the gold battles give, not what you spend. A hero's Glory counts for every hero in the party when the dragon falls. The counts of foes, areas, chests, boons and gold start from your first run after the notice board was added, while bosses beaten and dragons slain count from the beginning.
 
 ## Combat
 
@@ -575,6 +639,8 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 | Boons and shrines             | `boons.js`, `scenes/boon.js`         |
 | Keepsakes                     | `legacy.js`                          |
 | The town and renown           | `town.js`, `scenes/town.js`          |
+| Bounties                      | `bounties.js`                        |
+| Trials                        | `trials.js`                          |
 | Enemy strength and levels     | `progression.js`                     |
 | Talents                       | `talents.js`                         |
 | Gold, prices and the forge    | `gold.js`                            |
@@ -592,6 +658,9 @@ Newest first.
 
 ### 2026-12-05
 
+- Trials: after slaying the Elder Dragon, take on ten harder runs, one by one, each earning more renown
+- The notice board in town, with 24 bounties that pay renown for goals over every run
+- Eight new boons: Quick Wind, Frost Lily, Lucky Rabbit, Healer's Bell, Bat Fang, Spell Ink, Lion Heart and Twin Charm
 - The town of Hearthvale: runs earn renown, which builds the Guild Hall's, Training Yard's, Armory's and Market's upgrades for every run after
 - The Warlock and Priest join through the town's Guild Hall
 - The end of a run returns to the town, and New Game starts there

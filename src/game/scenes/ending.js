@@ -5,6 +5,7 @@ import { HD } from '../hd'
 import { Fx } from '../fx'
 import { Ui } from '../ui'
 import { Scenery } from '../fx/scenery'
+import { Run } from '../run'
 
 // Shown once, when the Elder Dragon has fallen. The adventure can go on deeper from here
 export let EndingScene = new Phaser.Class({
@@ -56,6 +57,7 @@ export let EndingScene = new Phaser.Class({
         .pixelText(160, 30, 'THE DRAGON HAS FALLEN', 18)
         .setFont('pressstarty'),
       this.add.pixelText(160, 56, 'Light returns to Exlovia'),
+      this.add.pixelText(160, 72, this.trialText()).setFont('pressstarty'),
       Ui.window(this, 10, 180, 300, 50),
       this.add.pixelText(160, 193, levels.join('    ')),
       this.add
@@ -68,6 +70,7 @@ export let EndingScene = new Phaser.Class({
     Fx.uiCamera(this, text)
     Music.play('title')
     this.cameras.main.fadeIn(1500, 255, 250, 230)
+    this.registry.set('trialOpened', null)
     // a key held from the battle doesn't skip the screen
     this.time.delayedCall(1500, () =>
       this.input.keyboard.once('keydown-Z', () => {
@@ -76,5 +79,13 @@ export let EndingScene = new Phaser.Class({
         this.scene.wake('WorldScene')
       })
     )
+  },
+  // The trial cleared and the one it opened (see trials.js)
+  trialText: function () {
+    const trial = Run.of(this.registry).trial || 0
+    const opened = this.registry.get('trialOpened')
+    const cleared = trial ? `Trial ${trial} cleared   ` : ''
+    if (opened) return `${cleared}Trial ${opened} awaits on Hearthvale's road`
+    return cleared
   },
 })

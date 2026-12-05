@@ -57,7 +57,8 @@ const KEEPSAKES = [
 ]
 
 export const Legacy = {
-  // renown and town are the town's (see town.js)
+  // renown and town are the town's (see town.js), stats, classWins, beatenTypes and claimed the bounties'
+  // (see bounties.js), trials and bestTrial the trials' (see trials.js)
   load: function () {
     const empty = { runs: 0, wins: 0, deepest: 0, bosses: 0, town: {} }
     let legacy
@@ -75,7 +76,23 @@ export const Legacy = {
         5 * legacy.deepest
     }
     legacy.town = { ...legacy.town }
+    // counts kept for the bounties: foes, areas, chests, boons and gold
+    legacy.stats = { ...legacy.stats }
+    legacy.classWins = { ...legacy.classWins }
+    legacy.beatenTypes = [...(legacy.beatenTypes || [])]
+    legacy.claimed = [...(legacy.claimed || [])]
+    // whoever has slain the Elder Dragon before can take on the first trial
+    if (legacy.trials === undefined) legacy.trials = legacy.wins > 0 ? 1 : 0
+    if (legacy.bestTrial === undefined) {
+      legacy.bestTrial = legacy.wins > 0 ? 0 : -1
+    }
     return legacy
+  },
+  // Adds to one of the counts the bounties follow
+  count: function (stat, amount = 1) {
+    this.record((legacy) => {
+      legacy.stats[stat] = (legacy.stats[stat] || 0) + amount
+    })
   },
   // Changes the legacy and returns the names of the keepsakes that earned
   record: function (change) {

@@ -8,6 +8,8 @@ import { Scenery } from '../fx/scenery'
 import { Legacy } from '../legacy'
 import { Town, BUILDINGS } from '../town'
 import { BATTLE_PIXEL } from '../art/pixel'
+import { Bounties } from '../bounties'
+import { Trials, TRIALS } from '../trials'
 
 const ADD = Phaser.BlendModes.ADD
 const TOWN_NAME = 'HEARTHVALE'
@@ -16,6 +18,7 @@ const SPOTS = [
   { key: 'market', x: -6, y: 172, texture: 'town-market' },
   { key: 'training', x: 54, y: 138, texture: 'town-training' },
   { key: 'guild', x: 160, y: 118, texture: 'town-guild' },
+  { key: 'board', x: 224, y: 184, texture: 'town-board' },
   { key: 'armory', x: 266, y: 138, texture: 'town-armory' },
   { key: 'road', x: 342, y: 176, texture: 'town-signpost' },
 ]
@@ -26,6 +29,8 @@ const HERO_GAP = 26
 const PANEL_W = 214
 const PANEL_TOP = 34
 const ROW_H = 17
+// rows a panel shows at once, longer lists scroll
+const VISIBLE_ROWS = 6
 
 // The town the party sets out from, and comes back to when they fall. Renown from every run builds its
 // buildings and buys their upgrades (see town.js), which make every run after a little stronger
@@ -49,6 +54,8 @@ export let TownScene = new Phaser.Class({
     this.pointer = Ui.pointer(this).setDepth(600).setVisible(false)
     Fx.toUi(this, [this.pointer])
     this.refresh()
+    this.readyMark = null
+    this.showReady()
 
     Music.play('title')
     this.cameras.main.fadeIn(700, 0, 0, 0)
@@ -108,7 +115,10 @@ export let TownScene = new Phaser.Class({
     this.placeHeroes()
   },
   textureOf: function (spot) {
-    if (spot.key === 'road' || Town.built(spot.key, this.legacy)) {
+    if (
+      ['road', 'board'].includes(spot.key) ||
+      Town.built(spot.key, this.legacy)
+    ) {
       return spot.texture
     }
     return 'town-plot'
@@ -200,8 +210,28 @@ export let TownScene = new Phaser.Class({
       .setScale(image.displayWidth / 40, image.displayHeight / 50)
     if (spot.key === 'road') {
       this.name.setText('THE ROAD OUT')
-      this.about.setText('Choose your party and set out on a new run')
+      this.about
+        .setText(
+          Trials.open()
+            ? 'Choose a trial and your party, and set out'
+            : 'Choose your party and set out on a new run'
+        )
+        .setFont('pressstart')
       this.hint.setText('Z: SET OUT    X: TITLE')
+      return
+    }
+    if (spot.key === 'board') {
+      const ready = Bounties.ready()
+      const { runs, wins } = this.legacy
+      this.name.setText('NOTICE BOARD')
+      this.about
+        .setText(
+          ready
+            ? `${ready} bount${ready === 1 ? 'y' : 'ies'} to claim`
+            : `Runs: ${runs}    Dragons slain: ${wins}`
+        )
+        .setFont(ready ? 'pressstarty' : 'pressstart')
+      this.hint.setText('Z: READ    X: TITLE')
       return
     }
     const building = BUILDINGS.find((b) => b.key === spot.key)
@@ -233,11 +263,9 @@ export let TownScene = new Phaser.Class({
       const step = { ArrowUp: -1, ArrowDown: 1 }[code]
       if (step) {
         Sfx.cursor()
-        const count = this.panel.building.upgrades.length
-        this.panel.index = (this.panel.index + step + count) % count
-        this.drawPanel()
+        this.movePanel(step)
       } else if (confirm) {
-        this.buyUpgrade()
+        this.panel.pick(this.panel.rows()[this.panel.index])
       } else if (back) {
         Sfx.cancel()
         this.closePanel()
@@ -257,28 +285,37 @@ export let TownScene = new Phaser.Class({
     }
   },
 
-  // Z on a building: set out from the road, build a plot or look inside
+  // Z on a building: set out from the road (choosing a trial first, once there are any), read the
+  // bounties, build a plot or look inside
   enter: function () {
     const { spot } = this.buildings[this.spot]
     if (spot.key === 'road') {
       Sfx.confirm()
-      this.leave('PartySelectScene')
+      if (Trials.open()) this.openPanel(this.trialPanel())
+      else this.leave('PartySelectScene', { trial: 0 })
+      return
+    }
+    if (spot.key === 'board') {
+      Sfx.confirm()
+      this.openPanel(this.bountyPanel())
       return
     }
     const building = BUILDINGS.find((b) => b.key === spot.key)
     if (Town.built(building.key, this.legacy)) {
       Sfx.confirm()
-      this.openPanel(building)
+      this.openPanel(this.upgradePanel(building))
     } else if (Town.buy(building.key, building.cost)) {
       this.raise(this.buildings[this.spot])
     } else {
       Sfx.error()
     }
   },
-  leave: function (key) {
+  leave: function (key, data = {}) {
     this.busy = true
     this.cameras.main.fadeOut(400, 0, 0, 0)
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(key))
+    this.cameras.main.once('camerafadeoutcomplete', () =>
+      this.scene.start(key, data)
+    )
   },
 
   // A new building rises from its plot in a cloud of dust and golden sparks
@@ -334,16 +371,19 @@ export let TownScene = new Phaser.Class({
     this.time.delayedCall(900, () => sparks.destroy())
   },
 
-  // ---- a building's upgrades ----
+  // ---- panels: a building's upgrades, the bounties and the trials ----
 
+  // A panel is a list of rows, beside the spot it was opened at. Each row has a label, may have rank
+  // gems (pips) and something on its right (detail), and tells about itself in the box below the list
+  // (info and state). pick is called with the row chosen with Z
   rowY: function (row) {
     return PANEL_TOP + 32 + row * ROW_H
   },
-  openPanel: function (building) {
+  openPanel: function ({ title, rows, pick, index = 0 }) {
     const { spot } = this.buildings[this.spot]
     // beside the building, so it stays in sight
     const x = spot.x > 150 ? -44 : 372 - PANEL_W
-    this.panel = { building, x, index: 0, parts: null }
+    this.panel = { title, rows, pick, x, index, top: 0, parts: null }
     this.caption.setVisible(false)
     this.pointer.setVisible(true)
     this.drawPanel()
@@ -355,86 +395,137 @@ export let TownScene = new Phaser.Class({
     this.pointer.setVisible(false)
     this.refresh()
   },
+  movePanel: function (step) {
+    const panel = this.panel
+    const count = panel.rows().length
+    panel.index = (panel.index + step + count) % count
+    this.drawPanel()
+  },
   drawPanel: function () {
     const panel = this.panel
-    const { building, x } = panel
+    const { x } = panel
     if (panel.parts) panel.parts.destroy()
     this.legacy = Legacy.load()
+    const rows = panel.rows()
+    // long lists scroll, keeping the chosen row in sight
+    panel.top = Phaser.Math.Clamp(
+      panel.top,
+      Math.max(0, panel.index - VISIBLE_ROWS + 1),
+      Math.min(panel.index, Math.max(0, rows.length - VISIBLE_ROWS))
+    )
+    const shown = rows.slice(panel.top, panel.top + VISIBLE_ROWS)
     const middle = x + PANEL_W / 2
-    const rows = building.upgrades.length
-    const height = 40 + rows * ROW_H
+    const height = 40 + shown.length * ROW_H
     const parts = [
       Ui.window(this, x, PANEL_TOP, PANEL_W, height),
       this.add
-        .pixelText(middle, PANEL_TOP + 14, building.name.toUpperCase())
+        .pixelText(middle, PANEL_TOP + 14, panel.title)
         .setFont('pressstarty'),
     ]
-    building.upgrades.forEach((upgrade, i) => {
+    shown.forEach((row, i) => {
       const y = this.rowY(i)
-      const rank = Town.rank(upgrade.key, this.legacy)
-      const price = Town.price(upgrade, this.legacy)
-      const selected = i === panel.index
+      const selected = panel.top + i === panel.index
+      const font = row.dim
+        ? 'pressstartg'
+        : selected
+          ? 'pressstarty'
+          : 'pressstart'
+      parts.push(
+        this.add.gameText(x + 30, y, font, row.label).setOrigin(0, 0.5)
+      )
+      // a gem for every rank, lit for those bought
+      if (row.pips) {
+        for (let r = 0; r < row.pips.count; r++) {
+          const lit = r < row.pips.lit
+          parts.push(
+            this.add
+              .circle(x + 146 + r * 7, y, 2.4, lit ? 0xffd060 : 0x1a1c34)
+              .setStrokeStyle(1, lit ? 0xfff0b0 : 0x6a6e94)
+          )
+        }
+      }
       parts.push(
         this.add
           .gameText(
-            x + 30,
+            x + PANEL_W - 12,
             y,
-            price === null
-              ? 'pressstartg'
-              : selected
-                ? 'pressstarty'
-                : 'pressstart',
-            upgrade.name
+            row.detailFont || 'pressstart',
+            row.detail
           )
-          .setOrigin(0, 0.5)
-      )
-      // a gem for every rank, lit for those bought
-      upgrade.prices.forEach((_, r) => {
-        parts.push(
-          this.add
-            .circle(x + 146 + r * 7, y, 2.4, r < rank ? 0xffd060 : 0x1a1c34)
-            .setStrokeStyle(1, r < rank ? 0xfff0b0 : 0x6a6e94)
-        )
-      })
-      const label = price === null ? 'MAX' : `${price}`
-      const font =
-        price === null
-          ? 'pressstartg'
-          : price > this.legacy.renown
-            ? 'pressstartr'
-            : 'pressstart'
-      parts.push(
-        this.add.gameText(x + PANEL_W - 12, y, font, label).setOrigin(1, 0.5)
+          .setOrigin(1, 0.5)
       )
     })
-    // what the selected upgrade does, and how far along it is
-    const upgrade = building.upgrades[panel.index]
-    const rank = Town.rank(upgrade.key, this.legacy)
-    const price = Town.price(upgrade, this.legacy)
-    const ranks = upgrade.prices.length
-    const state =
-      price === null
-        ? ranks > 1
-          ? `All ${ranks} ranks learned`
-          : 'Done'
-        : `${ranks > 1 ? `Rank ${rank}/${ranks}, next` : 'Costs'} ${price} renown`
+    // little arrows where the list goes on
+    const arrow = (y, up) =>
+      this.add
+        .triangle(
+          middle,
+          y,
+          0,
+          up ? 4 : 0,
+          4,
+          up ? 0 : 4,
+          8,
+          up ? 4 : 0,
+          0xffe27a
+        )
+        .setOrigin(0.5)
+    if (panel.top > 0) parts.push(arrow(PANEL_TOP + 24, true))
+    if (panel.top + VISIBLE_ROWS < rows.length) {
+      parts.push(arrow(PANEL_TOP + height - 7, false))
+    }
+    // what the chosen row is about, and how far along it is
+    const row = rows[panel.index]
     const infoTop = PANEL_TOP + height + 4
     parts.push(
       Ui.window(this, x, infoTop, PANEL_W, 48, { fill: 'dusk' }),
       this.add
-        .pixelText(middle, infoTop + 17, upgrade.description)
+        .pixelText(middle, infoTop + 17, row.info)
         .setMaxWidth(PANEL_W - 16)
         .setCenterAlign(),
       this.add
-        .pixelText(middle, infoTop + 37, state)
-        .setFont(price === null ? 'pressstartg' : 'pressstartb')
+        .pixelText(middle, infoTop + 37, row.state)
+        .setFont(row.stateFont || 'pressstartb')
     )
     panel.parts = this.add.container(0, 0, parts).setDepth(500)
     Fx.toUi(this, [panel.parts])
     this.refresh()
   },
-  buyUpgrade: function () {
-    const upgrade = this.panel.building.upgrades[this.panel.index]
+
+  // A building's upgrades, with a gem for every rank and the price of the next
+  upgradePanel: function (building) {
+    return {
+      title: building.name.toUpperCase(),
+      rows: () =>
+        building.upgrades.map((upgrade) => {
+          const rank = Town.rank(upgrade.key, this.legacy)
+          const price = Town.price(upgrade, this.legacy)
+          const ranks = upgrade.prices.length
+          const done = price === null
+          return {
+            label: upgrade.name,
+            dim: done,
+            pips: { count: ranks, lit: rank },
+            detail: done ? 'MAX' : `${price}`,
+            detailFont: done
+              ? 'pressstartg'
+              : price > this.legacy.renown
+                ? 'pressstartr'
+                : 'pressstart',
+            info: upgrade.description,
+            state: done
+              ? ranks > 1
+                ? `All ${ranks} ranks learned`
+                : 'Done'
+              : `${ranks > 1 ? `Rank ${rank}/${ranks}, next` : 'Costs'} ${price} renown`,
+            stateFont: done ? 'pressstartg' : 'pressstartb',
+            upgrade,
+          }
+        }),
+      pick: (row) => this.buyUpgrade(row.upgrade),
+    }
+  },
+  buyUpgrade: function (upgrade) {
     const price = Town.price(upgrade, this.legacy)
     if (!Town.buy(upgrade.key, price)) {
       Sfx.error()
@@ -449,9 +540,119 @@ export let TownScene = new Phaser.Class({
       )
       if (hero) this.sparkle(hero.x, hero.y - 16)
     } else {
-      const { spot, image } = this.buildings[this.spot]
-      this.sparkle(spot.x, spot.y - image.displayHeight / 2)
+      this.sparkleSpot()
     }
     this.drawPanel()
+  },
+  sparkleSpot: function () {
+    const { spot, image } = this.buildings[this.spot]
+    this.sparkle(spot.x, spot.y - image.displayHeight / 2)
+  },
+
+  // The bounties: those ready to claim first, then those still open, then those claimed
+  bountyPanel: function () {
+    const order = (b) => (b.done ? (b.claimed ? 2 : 0) : 1)
+    return {
+      title: 'BOUNTIES',
+      rows: () =>
+        Bounties.all(this.legacy)
+          .map((bounty, i) => ({ bounty, i }))
+          .sort((a, b) => order(a.bounty) - order(b.bounty) || a.i - b.i)
+          .map(({ bounty }) => {
+            const ready = bounty.done && !bounty.claimed
+            return {
+              label: bounty.name,
+              dim: bounty.claimed,
+              detail: bounty.claimed
+                ? 'DONE'
+                : ready
+                  ? `+${bounty.reward}`
+                  : `${bounty.progress}/${bounty.goal}`,
+              detailFont: bounty.claimed
+                ? 'pressstartg'
+                : ready
+                  ? 'pressstarty'
+                  : 'pressstartb',
+              info: bounty.description,
+              state: bounty.claimed
+                ? `Claimed: ${bounty.reward} renown`
+                : ready
+                  ? `Z: claim ${bounty.reward} renown`
+                  : `Pays ${bounty.reward} renown`,
+              stateFont: bounty.claimed
+                ? 'pressstartg'
+                : ready
+                  ? 'pressstarty'
+                  : 'pressstartb',
+              bounty,
+            }
+          }),
+      pick: (row) => {
+        if (!Bounties.claim(row.bounty.key)) {
+          Sfx.error()
+          return
+        }
+        Sfx.itemGet()
+        this.sparkleSpot()
+        this.drawPanel()
+        this.showReady()
+      },
+    }
+  },
+  // A gold mark bobbing over the notice board while bounties wait to be claimed
+  showReady: function () {
+    const ready = Bounties.ready()
+    if (!this.readyMark) {
+      const { spot, image } = this.buildings.find((b) => b.spot.key === 'board')
+      this.readyMark = this.add
+        .pixelText(spot.x + 13, spot.y - image.displayHeight - 4, '!', 14)
+        .setFont('pressstarty')
+        .setDepth(520)
+      Fx.toUi(this, [this.readyMark])
+      this.tweens.add({
+        targets: this.readyMark,
+        y: this.readyMark.y - 3,
+        duration: 600,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      })
+    }
+    this.readyMark.setVisible(ready > 0)
+  },
+
+  earlier: function (level) {
+    if (level === 2) return ', and trial 1'
+    return level > 2 ? `, and trials 1-${level - 1}` : ''
+  },
+  // The trials on the road, once the Elder Dragon has fallen: the run as it was, or a harder one
+  trialPanel: function () {
+    const open = Trials.open()
+    return {
+      title: 'CHOOSE A TRIAL',
+      index: open,
+      rows: () =>
+        [0, ...TRIALS.slice(0, open).map((_, i) => i + 1)].map((level) => {
+          const trial = TRIALS[level - 1]
+          const cleared = this.legacy.bestTrial >= level
+          return {
+            label: level ? `Trial ${level}` : 'No trial',
+            detail: level ? trial.name : '',
+            detailFont: cleared ? 'pressstartg' : 'pressstartb',
+            info: level
+              ? trial.description + this.earlier(level)
+              : 'The run as it has always been',
+            state: level
+              ? `+${level * 10}% renown` + (cleared ? '   Cleared' : '')
+              : '',
+            stateFont: 'pressstarty',
+            level,
+          }
+        }),
+      pick: (row) => {
+        Sfx.confirm()
+        this.leave('PartySelectScene', { trial: row.level })
+      },
+    }
   },
 })

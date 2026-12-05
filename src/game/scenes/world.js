@@ -516,7 +516,14 @@ export var WorldScene = new Phaser.Class({
     ]
 
     // what there is to know about the place, under its name
-    const lines = [[`Area ${this.floor}: ${AREA_KINDS[kind].label}`, '#ffe27a']]
+    const trial = Run.of(this.registry).trial
+    const lines = [
+      [
+        `Area ${this.floor}: ${AREA_KINDS[kind].label}` +
+          (trial ? `   Trial ${trial}` : ''),
+        '#ffe27a',
+      ],
+    ]
     const message = this.registry.get('floorMessage')
     if (message) lines.push([message, '#ffffff'])
     this.registry.set('floorMessage', null)
@@ -677,6 +684,7 @@ export var WorldScene = new Phaser.Class({
     // a burst of golden light as the chest opens
     Fx.pulseLight(this, chest.x, chest.y, [1, 0.85, 0.4], 50, 600)
     this.done.chests.push(chest.id)
+    Legacy.count('chests')
     this.rememberPlace()
     saveSystem.saveGame(this.registry)
     Fx.removeLight(this, chest.light)
@@ -689,13 +697,16 @@ export var WorldScene = new Phaser.Class({
     if (this.descending || this.transitioning || this.boss) return
     this.descending = true
     // renown for the area just cleared, kept by the town
-    const renown = Town.areaRenown(this.registry.get('floor'))
-    Town.earn(this.registry, renown)
+    const renown = Town.earn(
+      this.registry,
+      Town.areaRenown(this.registry.get('floor'))
+    )
     const message = Run.leaveArea(this.registry)
     this.registry.set('floorMessage', `${message}   +${renown} renown`)
     const deepest = this.registry.get('floor')
     const earned = Legacy.record((legacy) => {
       legacy.deepest = Math.max(legacy.deepest, deepest)
+      legacy.stats.areas = (legacy.stats.areas || 0) + 1
     })
     this.registry.set(
       'earned',

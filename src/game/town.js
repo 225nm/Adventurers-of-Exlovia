@@ -1,6 +1,7 @@
 import { Legacy } from './legacy'
 import { Party } from './party'
 import { Run } from './run'
+import { Trials } from './trials'
 
 // The town: where the party sets out from, and what grows between runs. Every run earns renown (see
 // RENOWN), which is spent on the town's buildings and their upgrades. They last, so every run after is
@@ -195,12 +196,16 @@ export const Town = {
     })
     return bought
   },
-  // Renown the party earned, kept at once so it is never lost. The run counts it too, for the game over screen
+  // Renown the party earned, kept at once so it is never lost. The run counts it too, for the game over
+  // screen. Returns how much it was
   earn: function (registry, amount) {
-    if (!amount) return
+    // trials pay more renown
+    amount = Math.round(amount * Trials.renownFactor(Run.of(registry)))
+    if (!amount) return 0
     Legacy.record((legacy) => (legacy.renown += amount))
     const run = Run.of(registry)
     if (run) run.renown = (run.renown || 0) + amount
+    return amount
   },
   // Renown for leaving an area for the camp
   areaRenown: function (depth) {

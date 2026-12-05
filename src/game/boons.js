@@ -101,6 +101,49 @@ export const boons = [
     description: 'Everyone survives one deadly blow a battle',
     lastStand: 1,
   },
+  {
+    name: 'Quick Wind',
+    description: 'A 12% chance to act twice in a row',
+    again: 0.12,
+  },
+  {
+    name: 'Frost Lily',
+    description: 'Every foe starts battles chilled',
+    foeStart: ['chill'],
+  },
+  {
+    name: 'Lucky Rabbit',
+    description: '40% more gold, critical hits 6% more likely',
+    gold: 0.4,
+    crit: 6,
+  },
+  {
+    name: "Healer's Bell",
+    description: 'Healing 30% stronger, regain 3% HP a turn',
+    heal: 0.3,
+    hpTurn: 0.03,
+  },
+  {
+    name: 'Bat Fang',
+    description: 'Heal 12% of the damage you deal',
+    leech: 0.12,
+  },
+  {
+    name: 'Spell Ink',
+    description: '30% more damage with skills that hit all foes',
+    wide: 0.3,
+  },
+  {
+    name: 'Lion Heart',
+    description: '35% more damage while below half HP',
+    lowHp: 0.35,
+  },
+  {
+    name: 'Twin Charm',
+    description: 'Items work 40% better, 25% chance to keep them',
+    itemPower: 0.4,
+    keepItem: 0.25,
+  },
 ]
 
 export const boonNamed = (name) => boons.find((boon) => boon.name === name)

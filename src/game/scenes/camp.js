@@ -14,6 +14,7 @@ import { enemiesIndex } from '../units/enemies/enemiesIndex'
 import { itemIndex } from '../items/itemIndex'
 import { heroesIndex } from '../units/heroes/heroesIndex'
 import { Town } from '../town'
+import { Trials } from '../trials'
 
 const ADD = Phaser.BlendModes.ADD
 const FIRE = { x: 214, y: 186 }
@@ -397,7 +398,8 @@ export let CampScene = new Phaser.Class({
   buyRow: function (item) {
     const inventory = this.game.inventory
     const owned = inventory.items.find(({ name }) => name === item.name)
-    const price = Math.round(Gold.price(item) * Town.priceFactor())
+    const costly = 1 + (Trials.mods(Run.of(this.registry)).prices || 0)
+    const price = Math.round(Gold.price(item) * Town.priceFactor() * costly)
     return {
       label: item.name + (owned ? `  (${owned.qty})` : ''),
       detail: `${price} G`,

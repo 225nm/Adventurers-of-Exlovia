@@ -31,7 +31,12 @@ export let GameOverScene = new Phaser.Class({
     this.registry.set('earned', [])
     const text = [
       this.add.pixelText(160, 52, 'THE RUN IS OVER', 16),
-      this.add.pixelText(160, 84, `Your party fell in ${run.area.name}`),
+      this.add.pixelText(
+        160,
+        84,
+        `Your party fell in ${run.area.name}` +
+          (run.trial ? ` on trial ${run.trial}` : '')
+      ),
       this.add
         .pixelText(
           160,

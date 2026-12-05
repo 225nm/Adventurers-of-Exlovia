@@ -864,6 +864,59 @@ export const signpost = () => {
   return p.toString()
 }
 
+// The notice board of bounties: a plank board under a little roof, papers pinned to it with a wax seal
+export const noticeBoard = () => {
+  const p = new Painting(36, 46)
+  // the posts, and the board between them
+  box(p, TIMBER, 40, 70, 74, 452, 6)
+  box(p, TIMBER, 286, 70, 320, 452, 6)
+  const board = rect(30, 110, 330, 330)
+  mat(p, board, TIMBER, [30, 110, 330, 330])
+  planks(p, board, [30, 110, 330, 330], 44, true)
+  // a little roof of tiles over it
+  const roof = poly([
+    [8, 112],
+    [60, 30],
+    [300, 30],
+    [352, 112],
+  ])
+  mat(p, roof, TILE, [8, 30, 352, 112], 6)
+  shingles(p, roof, TILE, [8, 30, 352, 112], 28, 44)
+  // the papers, a little askew, with lines of writing
+  const PAPER = ['#fffaf0', '#efe2c2', '#c2a87c', '#4a3820']
+  ;[
+    [50, 134, 140, 240, -4],
+    [150, 128, 230, 214, 3],
+    [238, 140, 314, 250, -2],
+    [120, 228, 210, 316, 2],
+    [222, 258, 300, 318, -3],
+  ].forEach(([x1, y1, x2, y2, angle], i) => {
+    const cx = (x1 + x2) / 2
+    p.add(`<g transform="rotate(${angle} ${cx} ${y1})">`)
+    const sheet = rect(x1, y1, x2, y2)
+    mat(p, sheet, PAPER, [x1, y1, x2, y2], 4)
+    const marks = []
+    for (let y = y1 + 26; y < y2 - 10; y += 16) {
+      const end = x2 - 12 - ((y * 7 + i * 13) % 24)
+      marks.push(line(`M${x1 + 12},${y} H${end}`, PAPER[3], 4, 0.4))
+    }
+    inside(p, sheet, marks)
+    // a brass pin at the top
+    p.add(
+      `<circle cx="${cx}" cy="${y1 + 9}" r="6" fill="${BRASS[1]}" stroke="${BRASS[3]}" stroke-width="3"/>`
+    )
+    p.add('</g>')
+  })
+  // the wax seal of the guild on the biggest bounty
+  p.add(
+    `<circle cx="96" cy="214" r="15" fill="${CRIMSON[1]}" stroke="${CRIMSON[3]}" stroke-width="4"/>` +
+      `<circle cx="92" cy="210" r="5" fill="${CRIMSON[0]}" opacity="0.7"/>`
+  )
+  shrub(p, 60, 446, 34)
+  shrub(p, 300, 450, 28)
+  return p.toString()
+}
+
 // The town square: cobbles laid in rows that fade into the grass at the edges
 export const townSquare = () => {
   const p = new Painting(260, 90)

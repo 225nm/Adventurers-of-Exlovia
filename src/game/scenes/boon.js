@@ -4,6 +4,7 @@ import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
 import { HD } from '../hd'
 import { Run } from '../run'
+import { Legacy } from '../legacy'
 
 const ADD = Phaser.BlendModes.ADD
 const CARD_W = 112
@@ -113,6 +114,7 @@ export let BoonScene = new Phaser.Class({
       const run = Run.of(this.registry)
       run.boons.push(this.offer[this.index].name)
       run.done.shrines.push(this.shrine)
+      Legacy.count('boons')
       saveSystem.saveGame(this.registry)
       Sfx.boost()
       this.close()

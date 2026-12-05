@@ -21,6 +21,7 @@ import {
   market,
   buildingPlot,
   signpost,
+  noticeBoard,
   townSquare,
 } from './town'
 
@@ -47,6 +48,7 @@ const PAINTINGS = [
   { paint: market, keys: { 'town-market': 1 } },
   { paint: buildingPlot, keys: { 'town-plot': 1 } },
   { paint: signpost, keys: { 'town-signpost': 1 } },
+  { paint: noticeBoard, keys: { 'town-board': 1 } },
   { paint: townSquare, keys: { 'town-square': 1 } },
   // backdrops, as wide as the screen
   { paint: battlefield, keys: { 'battle-bg': 1 } },

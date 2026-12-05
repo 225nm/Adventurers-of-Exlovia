@@ -3,6 +3,7 @@ import { heroesIndex } from '../units/heroes/heroesIndex'
 import { Town } from '../town'
 import { Run } from '../run'
 import { Legacy } from '../legacy'
+import { TRIALS } from '../trials'
 import { saveSystem } from '../save'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
@@ -26,6 +27,11 @@ export let PartySelectScene = new Phaser.Class({
 
   initialize: function PartySelectScene() {
     Phaser.Scene.call(this, { key: 'PartySelectScene' })
+  },
+
+  // trial: the trial chosen on the town's road, 0 for none (see trials.js)
+  init: function (data) {
+    this.trial = (data && data.trial) || 0
   },
 
   create: function () {
@@ -57,7 +63,8 @@ export let PartySelectScene = new Phaser.Class({
         160,
         28,
         `Pick ${PARTY_SIZE}, a third joins you soon after` +
-          (this.level > 1 ? `   Level ${this.level}` : '')
+          (this.level > 1 ? `   Level ${this.level}` : '') +
+          (this.trial ? `   Trial ${this.trial}` : '')
       )
       .setFont('pressstartg')
 
@@ -321,7 +328,7 @@ export let PartySelectScene = new Phaser.Class({
     this.registry.set('earned', [])
     this.registry.set('menuHome', null)
     this.registry.set('floorMessage', 'Find and slay the Elder Dragon')
-    Run.begin(this.registry)
+    Run.begin(this.registry).trial = this.trial
     this.keepsakes[this.keepsake].give({
       registry: this.registry,
       inventory: this.game.inventory,

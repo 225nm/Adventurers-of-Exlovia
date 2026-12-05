@@ -5,6 +5,7 @@ import { Party } from './party'
 import { Progression } from './progression'
 import { heroesIndex } from './units/heroes/heroesIndex'
 import { Town } from './town'
+import { Trials } from './trials'
 
 // A run is one adventure: areas the player picks a path through, each different every time. It is made
 // of parts that each end in the lair of a boss. The third boss is the Elder Dragon, and beating it wins
@@ -173,9 +174,11 @@ export const Run = {
     const party = registry.get('partyData')
     const depth = registry.get('floor') + 1
     let message = 'Your party rests and recovers'
+    // half their HP and MP, less on the harder trials
+    const rest = Trials.mods(run).rest ?? 0.5
     party.forEach((hero) => {
-      hero.hp = Math.min(hero.maxHp, hero.hp + Math.ceil(hero.maxHp / 2))
-      hero.mp = Math.min(hero.maxMp, hero.mp + Math.ceil(hero.maxMp / 2))
+      hero.hp = Math.min(hero.maxHp, hero.hp + Math.ceil(hero.maxHp * rest))
+      hero.mp = Math.min(hero.maxMp, hero.mp + Math.ceil(hero.maxMp * rest))
     })
     if (party.length < PARTY_MAX && !run.recruits && depth >= run.recruitAt) {
       // the heroes the town's guild has
