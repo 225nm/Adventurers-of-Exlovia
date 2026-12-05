@@ -3,6 +3,7 @@ import { hdTexture, HD } from '../../hd'
 import { warriorSprite } from './warrior'
 import { mageSprite } from './mage'
 import { rangerSprite } from './ranger'
+import { campfireSprite } from './campfire'
 import {
   slimeSprite,
   batSprite,
@@ -47,6 +48,7 @@ const SPRITES = [
       'title-mage': TITLE_PIXEL,
     },
   },
+  { make: campfireSprite, keys: { campfire: BATTLE_PIXEL } },
   {
     make: rangerSprite,
     keys: { 'battler-ranger': BATTLE_PIXEL, 'map-ranger': MAP_PIXEL },

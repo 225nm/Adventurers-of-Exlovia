@@ -5,6 +5,7 @@ import { Progression } from '../progression'
 import { skillsIndex } from '../skills/skillsIndex'
 import { Ui } from '../ui'
 import { KINDS } from '../combat'
+import { Talents, talentPaths } from '../talents'
 import { burstSkills } from '../skills/burstSkills'
 
 // what the skills page calls each kind of target
@@ -17,6 +18,7 @@ const TARGET_NAMES = {
 }
 // skills shown at once, the rest scrolls
 const SKILL_ROWS = 6
+const PAGES = ['stats', 'skills', 'talents']
 
 // Scene for a hero's stats in the party menu, with a second page listing the class's skills
 export let StatsScene = new Phaser.Class({
@@ -42,6 +44,7 @@ export let StatsScene = new Phaser.Class({
     this.header = this.add.pixelText(160, 35, '')
     this.statsPage = this.createStatsPage()
     this.skillsPage = this.createSkillsPage()
+    this.talentsPage = this.createTalentsPage()
 
     this.add.pixelText(160, 205, '< > PAGE   X BACK')
 
@@ -120,6 +123,77 @@ export let StatsScene = new Phaser.Class({
     return page
   },
 
+  // The hero's two talent paths side by side, each learned from the top
+  createTalentsPage: function () {
+    let page = this.add.container(0, 0)
+    this.talentCursor = 0
+    this.talentRows = talentPaths[this.hero.type].flatMap((path, p) => {
+      let x = 64 + p * 110
+      page.add(
+        this.add.colorText(x, 52, path.name, '#9fd0ff').setOrigin(0, 0.5)
+      )
+      return path.talents.map((talent, i) => {
+        let text = this.add.pixelText(x, 66 + i * 13, talent.name)
+        page.add(text.setOrigin(0, 0.5))
+        return { talent, path: p, step: i, text }
+      })
+    })
+    this.talentMarker = this.add.pixelText(0, 0, '>').setFont('pressstarty')
+    this.talentText = this.add
+      .pixelText(160, 157, '')
+      .setMaxWidth(206)
+      .setCenterAlign()
+    this.talentState = this.add.colorText(160, 183, '', '#9fb3d9')
+    page.add([
+      Ui.window(this, 50, 136, 220, 58, { fill: 'dusk' }),
+      this.talentMarker,
+      this.talentText,
+      this.talentState,
+    ])
+    this.updateTalents()
+    return page
+  },
+  updateTalents: function () {
+    let left = Talents.left(this.hero)
+    let state = ({ path, step }) => {
+      let learned = this.hero.talents[path]
+      return step < learned ? 'learned' : step === learned ? 'next' : 'locked'
+    }
+    let fonts = {
+      learned: 'pressstarty',
+      next: 'pressstart',
+      locked: 'pressstartg',
+    }
+    this.talentRows.forEach((row) => row.text.setFont(fonts[state(row)]))
+    let row = this.talentRows[this.talentCursor]
+    this.talentMarker.setPosition(row.text.x - 8, row.text.y)
+    this.talentText.setText(row.talent.description)
+    this.talentState.setText(
+      {
+        learned: 'Learned',
+        next: left > 0 ? `Z: learn it, ${left} to learn` : this.nextPoint(),
+        locked: 'Learn the talents above it first',
+      }[state(row)]
+    )
+  },
+  // When the hero can learn another talent
+  nextPoint: function () {
+    let level = this.hero.level + 1
+    while (Talents.points(level) === Talents.points(this.hero.level)) level++
+    return `Next talent at level ${level}`
+  },
+  learnTalent: function () {
+    let { path, step } = this.talentRows[this.talentCursor]
+    let next = step === this.hero.talents[path]
+    if (!next || !Talents.learn(this.hero, path)) {
+      Sfx.error()
+      return
+    }
+    Sfx.levelUp()
+    this.registry.set('partyData', this.registry.get('partyData'))
+    this.updateTalents()
+  },
+
   updateSkillDetails: function () {
     let skill = this.skills[this.skillCursor]
     if (!skill) {
@@ -157,8 +231,8 @@ export let StatsScene = new Phaser.Class({
     this.page = page
     this.statsPage.visible = page === 'stats'
     this.skillsPage.visible = page === 'skills'
-    let title = page === 'stats' ? 'STATS' : 'SKILLS'
-    this.header.setText(`${this.hero.type.toUpperCase()} ${title}`)
+    this.talentsPage.visible = page === 'talents'
+    this.header.setText(`${this.hero.type.toUpperCase()} ${page.toUpperCase()}`)
   },
 
   // Left/Right switch pages, Up/Down pick a skill on the skills page, X returns to the party menu
@@ -168,7 +242,19 @@ export let StatsScene = new Phaser.Class({
       this.closeStats()
     } else if (event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
       Sfx.cursor()
-      this.showPage(this.page === 'stats' ? 'skills' : 'stats')
+      let step = event.code === 'ArrowRight' ? 1 : PAGES.length - 1
+      let page = PAGES.indexOf(this.page) + step
+      this.showPage(PAGES[page % PAGES.length])
+    } else if (this.page === 'talents') {
+      let step = { ArrowUp: -1, ArrowDown: 1 }[event.code]
+      let count = this.talentRows.length
+      if (step) {
+        Sfx.cursor()
+        this.talentCursor = (this.talentCursor + step + count) % count
+        this.updateTalents()
+      } else if (event.code === 'KeyZ' || event.code === 'Enter') {
+        this.learnTalent()
+      }
     } else if (
       this.page === 'skills' &&
       this.skills.length > 0 &&

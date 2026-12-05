@@ -58,6 +58,12 @@ export var Unit = new Phaser.Class({
     // HP and MP restored every turn by equipment
     this.regen = 0
     this.mpRegen = 0
+    // what the hero's talents do (see talents.js), and the change in damage taken they make together
+    this.perks = {}
+    this.takenPart = 0
+    // deadly blows this unit can survive: { left }, shared by the party for a guardian angel
+    this.saves = []
+    this.survived = false
     // turns left of each status
     this.statuses = {}
     // a strong attack being prepared for the next turn
@@ -249,11 +255,19 @@ export var Unit = new Phaser.Class({
   setMenuItem: function (item) {
     this.menuItem = item
   },
+  // MP a skill costs this unit
+  costOf: function (skill) {
+    return Math.ceil((skill.mpCost || 0) * (1 + (this.perks.cost || 0)))
+  },
   // attack the target unit, skill is left out for basic attacks. Returns the damage actually dealt,
-  // and leaves the rest of what happened in lastHit: { crit, weak, resisted, staggered }
+  // and leaves the rest of what happened in lastHit: { crit, weak, resisted, staggered, dodged }
   attack: function (target, skill) {
     this.lastHit = {}
     if (!target.living) {
+      return 0
+    }
+    if (Math.random() < (target.perks.dodge || 0)) {
+      this.lastHit.dodged = true
       return 0
     }
     let type = (skill && skill.type) || 'physical'
@@ -266,7 +280,8 @@ export var Unit = new Phaser.Class({
       if (!target.tested.includes(kind)) target.tested.push(kind)
     })
     // the guard breaks after the hit, so the extra damage starts with the next one
-    let factor = this.hitFactor(target, kinds) * (crit ? CRIT_FACTOR : 1)
+    let factor =
+      this.hitFactor(target, kinds, skill) * (crit ? this.critFactor() : 1)
     let dealt = target.takeDamage(this.rawDamage(skill), type, factor)
     let staggered = false
     if (
@@ -274,7 +289,9 @@ export var Unit = new Phaser.Class({
       target.living &&
       target.guard > 0
     ) {
-      target.guard = Math.max(0, target.guard - ((skill && skill.breaks) || 1))
+      let lost =
+        ((skill && skill.breaks) || 1) + (weak ? this.perks.weakGuard || 0 : 0)
+      target.guard = Math.max(0, target.guard - lost)
       staggered = target.guard === 0 && target.addStatus('stagger')
     }
     this.lastHit = {
@@ -285,15 +302,34 @@ export var Unit = new Phaser.Class({
     }
     return dealt
   },
-  // How much the target's weaknesses, resistances and statuses change a hit made of these kinds
-  hitFactor: function (target, kinds) {
+  critFactor: function () {
+    return CRIT_FACTOR + (this.perks.critDamage || 0)
+  },
+  // How much the target's weaknesses, resistances and statuses, and this unit's talents, change a hit
+  // made of these kinds
+  hitFactor: function (target, kinds, skill) {
     let has = (list) => kinds.some((kind) => list.includes(kind))
+    let weak = has(target.weak)
     return (
-      (has(target.weak)
-        ? WEAK_FACTOR
-        : has(target.resist)
-          ? RESIST_FACTOR
-          : 1) * target.statusFactor('taken')
+      (weak ? WEAK_FACTOR : has(target.resist) ? RESIST_FACTOR : 1) *
+      target.statusFactor('taken') *
+      (1 + target.takenPart) *
+      (skill && skill.fixed ? 1 : this.perkFactor(target, weak, skill))
+    )
+  },
+  // The extra damage this unit's talents give against the target
+  perkFactor: function (target, weak, skill) {
+    let { damage, lowHp, ailing, weak: weakPart, wide } = this.perks
+    let ails = Object.keys(target.statuses).some(
+      (name) => STATUSES[name].bad || name === 'stagger'
+    )
+    return (
+      1 +
+      (damage || 0) +
+      (this.hp < this.maxHp / 2 ? lowHp || 0 : 0) +
+      (ails ? ailing || 0 : 0) +
+      (weak ? weakPart || 0 : 0) +
+      (skill && skill.target === 'all' ? wide || 0 : 0)
     )
   },
   // Damage before the target's defenses: physical uses attack plus weapon bonus, magic uses magic plus
@@ -317,10 +353,10 @@ export var Unit = new Phaser.Class({
       target.tested.includes(kind)
     )
     let damage = target.reduceDamage(this.rawDamage(skill), type)
-    let crit = skill && skill.crit >= 100 ? CRIT_FACTOR : 1
+    let crit = skill && skill.crit >= 100 ? this.critFactor() : 1
     return Math.max(
       1,
-      Math.round(damage * this.hitFactor(target, known) * crit)
+      Math.round(damage * this.hitFactor(target, known, skill) * crit)
     )
   },
   // armor reduces physical damage and robes reduce magic damage, but a hit always deals at least 1
@@ -337,7 +373,12 @@ export var Unit = new Phaser.Class({
   // Loses HP whatever the defenses, and falls at 0
   loseHp: function (damage) {
     this.hp -= damage
-    if (this.hp <= 0) {
+    let save = this.hp <= 0 && this.saves.find((s) => s.left > 0)
+    if (save) {
+      save.left -= 1
+      this.hp = Math.ceil(this.maxHp * 0.15)
+      this.survived = true
+    } else if (this.hp <= 0) {
       this.hp = 0
       this.menuItem.unitKilled()
       this.living = false

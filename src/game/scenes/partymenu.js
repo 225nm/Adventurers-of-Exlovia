@@ -4,6 +4,7 @@ import { useOnHero } from '../items/useItem'
 import { Equipment } from '../equipment'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
+import { Talents } from '../talents'
 
 // Party menu scene for world menu
 export let PartyScene = new Phaser.Class({
@@ -46,6 +47,10 @@ export let PartyScene = new Phaser.Class({
         `${hero.type} LVL:${hero.level}`
       )
       this.menuItems.push(nameText)
+      // talent points waiting to be spent
+      if (Talents.left(hero) > 0) {
+        this.add.image(240, yPos, 'icon-burst').setScale(1.3)
+      }
 
       // Hero statistics display layout
       this.add.pixelText(
@@ -156,7 +161,11 @@ export let PartyScene = new Phaser.Class({
       this.scene.start('ItemScene')
     } else if (this.mode === 'VIEW') {
       this.scene.stop()
-      if (this.scene.get('WorldMenuScene').scene.isSleeping()) {
+      // the camp opens this menu too
+      const home = this.registry.get('menuHome')
+      if (home) {
+        this.scene.resume(home)
+      } else if (this.scene.get('WorldMenuScene').scene.isSleeping()) {
         this.scene.wake('WorldMenuScene')
       } else {
         this.scene.start('WorldMenuScene')

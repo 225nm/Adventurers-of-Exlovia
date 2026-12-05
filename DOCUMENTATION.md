@@ -6,9 +6,11 @@ What is in Adventurers of Exlovia and how it works. The history at the end lists
 
 - [Combat](#combat)
 - [Heroes and skills](#heroes-and-skills)
+- [Talents](#talents)
 - [Items and equipment](#items-and-equipment)
 - [Enemies and bosses](#enemies-and-bosses)
 - [The dungeon](#the-dungeon)
+- [Gold and the camp](#gold-and-the-camp)
 - [Menus, saving and sound](#menus-saving-and-sound)
 - [Where things are in the code](#where-things-are-in-the-code)
 - [History](#history)
@@ -118,9 +120,58 @@ Fast, with a bow (arrow attacks) and a knack for critical hits.
 | Star Arrow      | 11    | 26  | One foe     | An arrow of light through one foe |
 | **Eagle Storm** | Burst | 0   | All foes    | A critical hit on every foe       |
 
+## Talents
+
+Every hero has two paths of five talents. They get a talent point at level 2 and one every third level after that, about 8 by the time they reach the Elder Dragon, so nobody can learn all ten in time. Each path is learned from the top. Spend the points on the third page of a hero's stats (world menu or camp, Party). A gold star marks heroes with points to spend, and the camp can give the points back.
+
+### Warrior talents
+
+| Path      | Order | Talent       | What it does                                             |
+| --------- | ----- | ------------ | -------------------------------------------------------- |
+| Guardian  | 1     | Thick Skin   | Take 10% less damage                                     |
+| Guardian  | 2     | Challenge    | Defending also draws the attacks of every foe            |
+| Guardian  | 3     | Riposte      | A 50% chance to strike back when a foe hits you up close |
+| Guardian  | 4     | Last Stand   | Survive one deadly blow in every battle                  |
+| Guardian  | 5     | Aegis        | The whole party takes 15% less damage                    |
+| Berserker | 1     | Brutality    | Do 10% more damage                                       |
+| Berserker | 2     | Blood Rage   | Do 35% more damage while below half HP                   |
+| Berserker | 3     | Guardbreaker | Hitting a weakness wears down guard by 1 more            |
+| Berserker | 4     | Executioner  | Do 30% more damage to staggered or ailing foes           |
+| Berserker | 5     | Relentless   | Breaking a foe's guard gives you another turn            |
+
+### Mage talents
+
+| Path         | Order | Talent         | What it does                                            |
+| ------------ | ----- | -------------- | ------------------------------------------------------- |
+| Elementalist | 1     | Attunement     | Do 20% more damage when hitting a weakness              |
+| Elementalist | 2     | Lingering      | Your spells cause ailments more often                   |
+| Elementalist | 3     | Wide Weave     | Spells that hit every foe do 20% more damage            |
+| Elementalist | 4     | Siphon         | Hitting a weakness restores 5% of your MP               |
+| Elementalist | 5     | Cataclysm      | Critical hits are 20% more likely, and far stronger     |
+| Lightkeeper  | 1     | Kind Hands     | Your healing is 30% stronger                            |
+| Lightkeeper  | 2     | Thrift         | Your skills cost 20% less MP                            |
+| Lightkeeper  | 3     | Blessing       | The party starts every battle recovering HP             |
+| Lightkeeper  | 4     | Mana Spring    | Regain 5% of your MP every turn                         |
+| Lightkeeper  | 5     | Guardian Angel | The first ally to fall in a battle gets back up instead |
+
+### Ranger talents
+
+| Path         | Order | Talent      | What it does                                   |
+| ------------ | ----- | ----------- | ---------------------------------------------- |
+| Sharpshooter | 1     | Keen Eye    | Critical hits are 10% more likely              |
+| Sharpshooter | 2     | Weak Spot   | Do 20% more damage when hitting a weakness     |
+| Sharpshooter | 3     | Deadeye     | Critical hits do far more damage               |
+| Sharpshooter | 4     | Thrill      | Critical hits fill your Burst gauge faster     |
+| Sharpshooter | 5     | Double Shot | A 30% chance to act again after an attack      |
+| Trickster    | 1     | Head Start  | Start every battle with Haste                  |
+| Trickster    | 2     | Toxins      | Your attacks cause ailments more often         |
+| Trickster    | 3     | Scavenger   | Find 40% more gold                             |
+| Trickster    | 4     | Opportunist | Do 30% more damage to staggered or ailing foes |
+| Trickster    | 5     | Phantom     | A 25% chance to dodge any attack               |
+
 ## Items and equipment
 
-Items come from chests and defeated enemies. "Found from" is the first floor where chests can hold them.
+Items come from chests, defeated enemies and the trader at the camp. "Found from" is the first floor where chests can hold them.
 
 ### Healing and support
 
@@ -236,45 +287,69 @@ On every 5th floor a boss guards the stairs, which stay closed until it is beate
 
 A boss acts twice a round. At half its HP it rages: it shakes off its ailments, restores its guard, hits harder and unlocks the skills marked (rage).
 
-| Boss         | Floor | HP   | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
-| ------------ | ----- | ---- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
-| Ogre Chief   | 5     | 1948 | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
-| Crimson Sage | 10    | 3593 | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
-| Elder Dragon | 15    | 5936 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
+| Boss         | Floor | HP    | Weak to                | Resists     | Guard | Skills                                                              | Always drops            |
+| ------------ | ----- | ----- | ---------------------- | ----------- | ----- | ------------------------------------------------------------------- | ----------------------- |
+| Ogre Chief   | 5     | 2352  | Arrow, Fire, Lightning | Dark        | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion |
+| Crimson Sage | 10    | 7874  | Light, Blade, Ice      | Dark, Fire  | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir  |
+| Elder Dragon | 15    | 11263 | Ice, Arrow, Dark       | Fire, Light | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia  |
 
 ## The dungeon
 
+- The goal is to slay the Elder Dragon on floor 15, which brings the ending. You can go on after it, and the floors below are endless.
 - Every floor is a map with chests, roaming enemies and stairs down. The enemy you touch leads the battle.
-- Going down the stairs restores half the party's HP and MP and saves the game. Enemies get stronger and loot gets better with each floor.
+- The stairs lead to the camp, which restores half the party's HP and MP and saves the game. From there you go down to the next floor. Enemies get stronger and loot gets better with each floor.
 - Winning a battle restores 10% of max MP, and the game saves.
 - Heroes who fell in a battle you won get up with 1 HP. If everyone falls the game is over, and Continue loads the last save.
 - Floors have their own light and weather: day, afternoon, dusk, night and rain, and a violet abyss from floor 10.
 
+## Gold and the camp
+
+Enemies carry gold, more on deeper floors, and bosses carry 12 times as much. Between two floors the party rests at a camp, where you can:
+
+- **Party** and **Items**: the same pages as in the world menu.
+- **Trade**: buy consumables, a few pieces of equipment and a seed. The equipment and the seed change with each floor. Things sell for half their price.
+- **Forge**: upgrade a hero's weapon or armor, up to 10 times each. The first upgrade costs 60 gold, and each one after it 60 more than the last. A weapon upgrade gives +2 attack (+2 magic for the Mage) and an armor upgrade +1 defense and +1 magic defense. Upgrades belong to the hero, so they stay when you change equipment.
+- **Retrain**: forget a hero's talents and get the points back, for 30 gold and 10 more per level.
+- **Go down** to the next floor.
+
+There isn't enough gold for everything, so choose what your party needs most.
+
+| Found from | Consumables | Equipment |
+| ---------- | ----------- | --------- |
+| Floor 1    | 25 gold     | 70 gold   |
+| Floor 3    | 70 gold     | 240 gold  |
+| Floor 6    | 180 gold    | 700 gold  |
+
+Seeds cost 260 gold, the Camp Kit 160 and the Phoenix Plume 60.
+
 ## Menus, saving and sound
 
-- **World menu** (C): party, items, save, options and quit. The party page leads to each hero's stats and skills.
-- **Saving**: the game saves after each victory, on the stairs and from the menu. Saves from older versions still load.
+- **World menu** (C): party, items, save, options and quit, and the party's gold. The party page leads to each hero's stats, skills and talents.
+- **Saving**: the game saves after each victory, when you reach the camp or leave it, and from the menu. Saves from older versions still load.
 - **Sound**: all music and sound effects are made by the game itself, and the volumes are in the options.
 
 ## Where things are in the code
 
 Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture in detail.
 
-| What                                  | Where                    |
-| ------------------------------------- | ------------------------ |
-| Combat rules and numbers              | `combat.js`, `units.js`  |
-| Battle flow and battle menus          | `scenes/battle.js`       |
-| Battle animations                     | `battleAnimations.js`    |
-| Skills and signature moves            | `skills/`                |
-| Items and equipment                   | `items/`, `equipment.js` |
-| Enemies and bosses                    | `units/enemies/`         |
-| Floors, enemy strength and boss order | `progression.js`         |
-| Loot                                  | `loot.js`                |
-| Map                                   | `scenes/world.js`        |
-| Pictures                              | `art/`                   |
-| Light, weather and effects            | `fx/`                    |
-| Music and sound                       | `audio/`                 |
-| Saving                                | `save.js`                |
+| What                                  | Where                                |
+| ------------------------------------- | ------------------------------------ |
+| Combat rules and numbers              | `combat.js`, `units.js`              |
+| Battle flow and battle menus          | `scenes/battle.js`                   |
+| Battle animations                     | `battleAnimations.js`                |
+| Skills and signature moves            | `skills/`                            |
+| Items and equipment                   | `items/`, `equipment.js`             |
+| Enemies and bosses                    | `units/enemies/`                     |
+| Floors, enemy strength and boss order | `progression.js`                     |
+| Talents                               | `talents.js`                         |
+| Gold, prices and the forge            | `gold.js`                            |
+| Camp and ending                       | `scenes/camp.js`, `scenes/ending.js` |
+| Loot                                  | `loot.js`                            |
+| Map                                   | `scenes/world.js`                    |
+| Pictures                              | `art/`                               |
+| Light, weather and effects            | `fx/`                                |
+| Music and sound                       | `audio/`                             |
+| Saving                                | `save.js`                            |
 
 ## History
 
@@ -282,6 +357,10 @@ Newest first.
 
 ### 2026-12-05
 
+- Talents: two paths for each hero
+- Gold, and a camp between floors with a trader, a forge and retraining
+- An ending: slay the Elder Dragon on floor 15
+- Enemies and bosses on deeper floors are tougher, to match the stronger heroes
 - Burst gauge and a signature move for each hero
 - Three bosses guarding the stairs, with their own music and accessories
 - Tougher enemies, so battles last longer, and some MP back after each win

@@ -245,7 +245,10 @@ export let ItemScene = new Phaser.Class({
     this.scene.stop('PartyScene')
     this.scene.stop()
 
-    if (this.scene.isSleeping('WorldMenuScene')) {
+    const home = this.registry.get('menuHome')
+    if (home) {
+      this.scene.resume(home)
+    } else if (this.scene.isSleeping('WorldMenuScene')) {
       this.scene.wake('WorldMenuScene')
     } else {
       this.scene.resume('WorldScene')

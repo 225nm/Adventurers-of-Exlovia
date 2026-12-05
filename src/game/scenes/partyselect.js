@@ -264,6 +264,15 @@ export let PartySelectScene = new Phaser.Class({
     this.registry.set('floor', 1)
     this.registry.set('bestiary', {})
     this.registry.set('bossFloor', 0)
+    this.registry.set('gold', 0)
+    this.registry.set('wins', 0)
+    this.registry.set('finished', false)
+    this.registry.set('atCamp', false)
+    this.registry.set('menuHome', null)
+    this.registry.set(
+      'floorMessage',
+      `Slay the Elder Dragon on floor ${Progression.finalFloor}`
+    )
     this.scene.start('WorldScene')
   },
 })

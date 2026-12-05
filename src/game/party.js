@@ -30,6 +30,9 @@ export const Party = {
       speed: base.speed + growth.speed * levels,
       // own object, so equipping never changes the class's baseStats
       equipment: { weapon: null, armor: null, accessory: null },
+      // talents learned in each path, and upgrades from the forge
+      talents: [0, 0],
+      forge: { weapon: 0, armor: 0 },
     }
   },
 }

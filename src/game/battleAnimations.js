@@ -437,15 +437,21 @@ export const BattleAnimations = {
   callout: function (scene, target, hit) {
     const [text, color] = hit.ready
       ? ['BURST READY!', '#ffe27a']
-      : hit.staggered
-        ? ['STAGGER!', '#ffe27a']
-        : hit.crit
-          ? ['CRITICAL!', '#ff8a5a']
-          : hit.weak
-            ? ['WEAK', '#ffb84a']
-            : hit.resisted
-              ? ['RESIST', '#9fb3d9']
-              : []
+      : hit.survived
+        ? ['SURVIVED!', '#ffe27a']
+        : hit.again
+          ? ['AGAIN!', '#9fe8ff']
+          : hit.dodged
+            ? ['DODGE', '#9fe8ff']
+            : hit.staggered
+              ? ['STAGGER!', '#ffe27a']
+              : hit.crit
+                ? ['CRITICAL!', '#ff8a5a']
+                : hit.weak
+                  ? ['WEAK', '#ffb84a']
+                  : hit.resisted
+                    ? ['RESIST', '#9fb3d9']
+                    : []
     if (!text) return
     if (hit.staggered) {
       Sfx.stagger()

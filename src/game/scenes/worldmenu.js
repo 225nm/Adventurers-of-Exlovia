@@ -3,6 +3,7 @@ import { saveSystem } from '../save'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
 import { HD } from '../hd'
+import { Talents } from '../talents'
 // World menu class
 export let WorldMenuScene = new Phaser.Class({
   Extends: Phaser.Scene,
@@ -16,6 +17,15 @@ export let WorldMenuScene = new Phaser.Class({
 
     // Menu box
     this.graphics = Ui.window(this, 50, 20, 100, 180)
+
+    Ui.window(this, 50, 203, 100, 22)
+    this.add
+      .pixelText(100, 214, `${this.registry.get('gold') || 0} GOLD`)
+      .setFont('pressstarty')
+    // talent points waiting to be spent
+    if (this.registry.get('partyData').some((h) => Talents.left(h) > 0)) {
+      this.add.image(134, 40, 'icon-burst').setScale(1.3)
+    }
 
     // Menu options
     this.menuItems = []

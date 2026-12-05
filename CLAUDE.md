@@ -49,9 +49,9 @@ Prettier style: no semicolons, single quotes, 2-space indent, `trailingComma: 'e
 
 **Shared state lives in `this.registry`**, not on scene instances:
 
-- `partyData`: array of plain hero stat objects (`type`, `hp`, `maxHp`, `mp`, `maxMp`, `xp`, `level`, `damage`, `magic`, `speed`, `burst`, `skills`, `equipment: { weapon, armor, accessory }`). This is the source of truth between battles.
+- `partyData`: array of plain hero stat objects (`type`, `hp`, `maxHp`, `mp`, `maxMp`, `xp`, `level`, `damage`, `magic`, `speed`, `burst`, `skills`, `equipment: { weapon, armor, accessory }`, `talents`, `forge: { weapon, armor }`). This is the source of truth between battles.
 - `inventory`: `[{ name, qty }]`, wrapped by `Inventory` (`src/game/inventory.js`), which is reachable as `this.game.inventory` and writes back to the registry on every change.
-- `bestiary`: the attack kinds tried on each enemy type, so menus only show weaknesses the party has found. `bossFloor`: the last floor whose boss was beaten. Both are saved, and reset in `PartySelectScene.beginAdventure`.
+- `bestiary`: the attack kinds tried on each enemy type, so menus only show weaknesses the party has found. `bossFloor`: the last floor whose boss was beaten. `gold`, `wins` (battles won), `finished` (the ending was shown) and `atCamp`. All are saved, and reset in `PartySelectScene.beginAdventure`.
 - `usedItem`: hands off which item was chosen between `ItemScene` and `PartyScene`.
 
 `saveSystem` (`src/game/save.js`) saves `partyData` + `inventory` + a `version` to `localStorage` under the key `party_data`. When adding a hero stat, bump `SAVE_VERSION` and fill the stat in `migrateHero` so old saves still load. Audio settings are stored separately (`exlovia_settings`, `src/game/audio/settings.js`).
@@ -67,9 +67,16 @@ Prettier style: no semicolons, single quotes, 2-space indent, `trailingComma: 'e
 - **Charged attacks**: enemy skills with `charge` are announced a turn ahead. Stunning or staggering the enemy cancels them.
 - **Burst**: heroes' gauges fill as they hit and get hit (`BURST`) and carry over between battles. When full, the hero's signature move (`burstSkills.js`) tops their skill list.
 - **Bosses** guard the stairs on every 5th floor (`Progression.bossOf`, `WorldScene.placeBoss`), which stay closed until the boss is beaten. They set `boss` both as a static and in their `stats`, have no `minFloor` (so they never roam), act twice a round, and rage at half their HP, which unlocks their skills with `rage: true`. They drop the tier 9 accessories.
-- **Balance**: the numbers were tuned by playing thousands of automatic battles. Normal fights should take 2-3 rounds, bosses 6-13.
+- **Balance**: the numbers were tuned by playing thousands of automatic battles. Normal fights should take 2-3 rounds, bosses 6-13, for a party that learns its talents and spends its gold.
 
-**Dungeon progression** (`src/game/progression.js`, `src/game/loot.js`): the stairs take the party one floor deeper (`registry.floor`, saved). On the way down the party recovers 50% HP/MP and the game autosaves, and the hero class not picked at the start joins on `Progression.recruitFloor` (3) at the party's average level. Enemy stats are written as floor 1 values, and `Progression.scaleEnemy` scales them per floor. Each enemy's `minFloor` decides when it appears (`enemyPool`/`pickEnemy`), and old types retire 3 floors later. Item `tier` decides when items show up in chests (tier 2 from floor 3, tier 3 from floor 6), and enemy drops roll each `{ item, chance }` entry. XP per level is `Progression.xpToNext`. Roaming map enemies show their type and lead the battle (`registry.encounter`). If every hero falls, `GameOverScene` returns to the title, so Continue loads the last save.
+**Dungeon progression** (`src/game/progression.js`, `src/game/loot.js`): the stairs take the party one floor deeper (`registry.floor`, saved), by way of the camp. On the way down the party recovers 50% HP/MP and the game autosaves, and the hero class not picked at the start joins on `Progression.recruitFloor` (3) at the party's average level. Enemy stats are written as floor 1 values, and `Progression.scaleEnemy` scales them per floor. Each enemy's `minFloor` decides when it appears (`enemyPool`/`pickEnemy`), and old types retire 3 floors later. Item `tier` decides when items show up in chests (tier 2 from floor 3, tier 3 from floor 6), and enemy drops roll each `{ item, chance }` entry. XP per level is `Progression.xpToNext`. Roaming map enemies show their type and lead the battle (`registry.encounter`). If every hero falls, `GameOverScene` returns to the title, so Continue loads the last save.
+
+**Talents, gold and the camp**:
+
+- `talents.js` holds two paths of five talents per hero and `Talents.perks(hero)`, which adds up what the learned ones give. `hero.talents` is how many are learned in each path. `BattleScene` copies the perks to the hero sprites (`applyTalents`), and `units.js` and `talentsAfterHit` act on them. A new kind of perk has to be handled in one of those. `equipment.js` adds the forged upgrades (`hero.forge`).
+- `gold.js` holds prices, rewards and the trader's stock. Gold per enemy is set in `Progression.scaleEnemy`.
+- The stairs save and open `CampScene` (`scenes/camp.js`), with `registry.atCamp` set so Continue returns there. It opens `PartyScene` and `ItemScene` with `registry.menuHome` set, which tells them which scene to resume.
+- Beating the boss of `Progression.finalFloor` (15) for the first time sets `finished` and shows `EndingScene` after `VictoryScene`.
 
 **Audio** (`src/game/audio/`) is synthesized with the Web Audio API; there are no audio files. `audioEngine.js` is the mixer (music/SFX buses with an SNES-style echo) and becomes a no-op where Web Audio is missing (jsdom). `Sfx.<name>()` plays effects. `Music.play(name)` plays songs from `songs.js`, which are written as a chord list plus a melody string. Each melody must add up to exactly 4 beats per chord, or it drifts out of time with the chords on every loop.
 

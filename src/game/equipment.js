@@ -1,17 +1,41 @@
 import { itemIndex } from './items/itemIndex'
+import { Talents } from './talents'
+
+// What each level of upgrades from the camp's forge gives. They belong to the hero, so they stay when
+// the gear is changed
+const FORGED = {
+  weapon: (hero) => (hero.type === 'Mage' ? { magic: 2 } : { attack: 2 }),
+  armor: () => ({ defense: 1, magicDefense: 1 }),
+}
 
 // Equipment module, works on the plain hero objects stored in partyData
 export const Equipment = {
   slots: ['weapon', 'armor', 'accessory'],
   stats: ['attack', 'magic', 'defense', 'magicDefense', 'speed', 'crit'],
 
-  // Sums a stat (one of the stats above) over everything the hero has equipped
+  // A stat the hero's forged gear gives, or everything one upgrade of a slot gives
+  forged: function (hero, stat) {
+    const levels = hero.forge || {}
+    return Object.keys(FORGED).reduce(
+      (total, slot) =>
+        total + (FORGED[slot](hero)[stat] || 0) * (levels[slot] || 0),
+      0
+    )
+  },
+  upgrade: function (hero, slot) {
+    return FORGED[slot](hero)
+  },
+
+  // Sums a stat (one of the stats above) over everything the hero has equipped, forged and learned
   getBonus: function (hero, stat) {
     const equipped = hero.equipment || {}
-    return this.slots.reduce((total, slot) => {
-      const itemData = itemIndex[equipped[slot]]
-      return total + ((itemData && itemData[stat]) || 0)
-    }, 0)
+    return this.slots.reduce(
+      (total, slot) => {
+        const itemData = itemIndex[equipped[slot]]
+        return total + ((itemData && itemData[stat]) || 0)
+      },
+      this.forged(hero, stat) + (Talents.perks(hero)[stat] || 0)
+    )
   },
 
   // Everything the hero's equipment lists under wards (statuses) or resist (kinds of attack)

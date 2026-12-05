@@ -14,6 +14,7 @@ export var VictoryScene = new Phaser.Class({
   // Create method to set up the victory screen, including background, loot display, and input handling.
   // Its windows open over the paused battlefield
   create: function (lootData) {
+    this.ending = lootData.ending
     // a flash of light, a slowly turning sunburst behind the banner and gold sparkles drifting down
     this.celebrate()
 
@@ -34,7 +35,11 @@ export var VictoryScene = new Phaser.Class({
     Ui.window(this, 24, 52, 272, 116)
 
     // Experience award text
-    this.add.pixelText(160, 70, `Your heroes gained ${lootData.xp} XP!`)
+    this.add.pixelText(
+      160,
+      70,
+      `Your heroes gained ${lootData.xp} XP and ${lootData.gold || 0} gold!`
+    )
 
     // Loot awards logic display block
     if (lootData.loot && lootData.loot.length > 0) {
@@ -54,7 +59,7 @@ export var VictoryScene = new Phaser.Class({
         .colorText(
           160,
           126 + i * 14,
-          `${hero.type} reached LV ${hero.level}!`,
+          `${hero.type} reached LV ${hero.level}!${hero.talent ? '  New talent point!' : ''}`,
           '#f8ff38'
         )
         .setAlpha(0)
@@ -171,6 +176,7 @@ export var VictoryScene = new Phaser.Class({
     this.scene.stop('BattleScene')
     this.scene.stop('UIScene')
 
-    this.scene.wake('WorldScene')
+    if (this.ending) this.scene.start('EndingScene')
+    else this.scene.wake('WorldScene')
   },
 })

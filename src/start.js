@@ -12,6 +12,8 @@ import { StatsScene } from './game/scenes/heroStats'
 import { OptionsScene } from './game/scenes/options'
 import { GameOverScene } from './game/scenes/gameover'
 import { PartySelectScene } from './game/scenes/partyselect'
+import { CampScene } from './game/scenes/camp'
+import { EndingScene } from './game/scenes/ending'
 import { PIPELINES } from './game/fx'
 import { HD, installCameras } from './game/hd'
 import { registerTextFactories } from './game/text'
@@ -49,6 +51,8 @@ var config = {
     WorldScene,
     BattleScene,
     UIScene,
+    CampScene,
+    EndingScene,
     VictoryScene,
     PartyScene,
     WorldMenuScene,

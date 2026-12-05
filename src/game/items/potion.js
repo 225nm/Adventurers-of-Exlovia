@@ -32,6 +32,7 @@ export const Antidote = {
 
 export const PhoenixPlume = {
   name: 'Phoenix Plume',
+  price: 60,
   description: 'Revives a fallen ally',
   revive: 0.5,
   target: 'fallen',
@@ -41,6 +42,7 @@ export const PhoenixPlume = {
 
 export const CampKit = {
   name: 'Camp Kit',
+  price: 160,
   description: 'Rest: restores the whole party',
   healPart: 1,
   manaPart: 1,

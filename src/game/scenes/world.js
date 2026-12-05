@@ -485,10 +485,16 @@ export var WorldScene = new Phaser.Class({
 
   // Floor number in the corner, and a banner announcing the floor when it starts
   createFloorHud: function () {
+    // how far it is to the final boss, until it has fallen
+    const goal = this.registry.get('finished')
+      ? ''
+      : ` / ${Progression.finalFloor}`
     const hud = [
-      Ui.window(this, 2, 2, 76, 18).setScrollFactor(0).setDepth(HUD_DEPTH),
+      Ui.window(this, 2, 2, goal ? 92 : 76, 18)
+        .setScrollFactor(0)
+        .setDepth(HUD_DEPTH),
       this.add
-        .pixelText(10, 11, `FLOOR ${this.floor}`)
+        .pixelText(10, 11, `FLOOR ${this.floor}${goal}`)
         .setOrigin(0, 0.5)
         .setScrollFactor(0)
         .setDepth(HUD_DEPTH),
@@ -718,13 +724,16 @@ export var WorldScene = new Phaser.Class({
     this.registry.set('partyData', partyData)
     this.registry.set('floor', floor)
     this.registry.set('floorMessage', message)
+    this.registry.set('atCamp', true)
     saveSystem.saveGame(this.registry)
 
     Sfx.descend()
     this.player.body.setVelocity(0)
     this.cameras.main.fadeOut(500, 0, 0, 0)
     this.fadeHud(false, 500)
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart())
+    this.cameras.main.once('camerafadeoutcomplete', () =>
+      this.scene.start('CampScene')
+    )
   },
   // Keeps the leader in the middle of the screen without showing past the map's edges. During the
   // battle transition the camera zooms in on them

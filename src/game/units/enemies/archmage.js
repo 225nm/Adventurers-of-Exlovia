@@ -19,10 +19,10 @@ archmage.sprite = {
 archmage.stats = {
   name: 'Crimson Sage',
   boss: true,
-  hp: 563,
+  hp: 760,
   damage: 8,
   speed: 11,
-  magic: 15,
+  magic: 16,
   defense: 2,
   magicDefense: 6,
   xp: 130,

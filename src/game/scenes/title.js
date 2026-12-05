@@ -178,7 +178,8 @@ export var TitleScene = new Phaser.Class({
   continueGame: function () {
     saveSystem.loadGame(this.registry)
     this.game.inventory.items = this.registry.get('inventory') || []
-    this.scene.start('WorldScene')
+    this.registry.set('menuHome', null)
+    this.scene.start(this.registry.get('atCamp') ? 'CampScene' : 'WorldScene')
   },
 
   // Starts a new game: the party selection screen sets up the party and clears the old save

@@ -7,7 +7,8 @@ const save_key = 'party_data'
 // Version 3: the dungeon floor is saved, older saves start on floor 1
 // Version 4: heroes have speed
 // Version 5: heroes wear accessories, and what the party knows about enemies is saved
-const SAVE_VERSION = 5
+// Version 6: heroes have talents and forged gear, and the party has gold
+const SAVE_VERSION = 6
 
 // Fills in stats that older saves don't have, as if the hero had them since level 1
 export function migrateHero(hero) {
@@ -19,6 +20,8 @@ export function migrateHero(hero) {
     ...hero,
     magic: hero.magic ?? (base.magic || 0) + levels * (growth.magic || 0),
     speed: hero.speed ?? (base.speed || 10) + levels * (growth.speed || 0),
+    talents: hero.talents || [0, 0],
+    forge: hero.forge || { weapon: 0, armor: 0 },
     equipment: {
       weapon: null,
       armor: null,
@@ -42,6 +45,12 @@ export const saveSystem = {
       bestiary: registry.get('bestiary') || {},
       // the last floor whose boss has been beaten
       bossFloor: registry.get('bossFloor') || 0,
+      gold: registry.get('gold') || 0,
+      // battles won, and whether the final boss has fallen
+      wins: registry.get('wins') || 0,
+      finished: !!registry.get('finished'),
+      // saved at the camp between two floors
+      atCamp: !!registry.get('atCamp'),
     }
     if (partyData) {
       localStorage.setItem(save_key, JSON.stringify(fullSaveData))
@@ -63,6 +72,10 @@ export const saveSystem = {
       registry.set('floor', jsonData.floor || 1)
       registry.set('bestiary', jsonData.bestiary || {})
       registry.set('bossFloor', jsonData.bossFloor || 0)
+      registry.set('gold', jsonData.gold || 0)
+      registry.set('wins', jsonData.wins || 0)
+      registry.set('finished', !!jsonData.finished)
+      registry.set('atCamp', !!jsonData.atCamp)
     }
   },
   // Resets game data

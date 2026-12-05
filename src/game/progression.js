@@ -6,6 +6,10 @@ import { enemiesIndex } from './units/enemies/enemiesIndex'
 const RETIRE_AFTER = 3
 // A boss guards the stairs on every floor this is a factor of, in this order
 const BOSS_EVERY = 5
+// gold an enemy carries: this much, and more for every floor
+const GOLD = 8
+const GOLD_PER_FLOOR = 4
+const BOSS_GOLD = 12
 const BOSSES = ['ogreChief', 'archmage', 'elderDragon']
 
 export const Progression = {
@@ -13,8 +17,8 @@ export const Progression = {
   enemyScaling: function (floor) {
     const depth = floor - 1
     return {
-      hp: 1 + 0.4 * depth + 0.022 * depth * depth,
-      damage: 1 + 0.15 * depth,
+      hp: 1 + 0.5 * depth + 0.06 * depth * depth,
+      damage: 1 + 0.21 * depth + 0.018 * depth * depth,
       speed: 1 + 0.05 * depth,
       xp: 1 + 0.25 * depth,
       defense: Math.floor(depth / 2),
@@ -32,6 +36,7 @@ export const Progression = {
     enemy.defense += scale.defense
     enemy.magicDefense += scale.defense
     enemy.xpDrop = Math.round(enemy.xpDrop * scale.xp)
+    enemy.gold = (GOLD + GOLD_PER_FLOOR * floor) * (enemy.boss ? BOSS_GOLD : 1)
     enemy.updateStatusBar()
   },
 
@@ -76,6 +81,9 @@ export const Progression = {
   xpToNext: function (level) {
     return Math.round(20 * Math.pow(level, 1.4))
   },
+
+  // The floor whose boss is the goal of the adventure, the floors go on after it
+  finalFloor: 15,
 
   // Floor where the hero class not picked at the start joins the party
   recruitFloor: 3,
