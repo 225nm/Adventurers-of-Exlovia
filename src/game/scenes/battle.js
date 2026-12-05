@@ -23,6 +23,7 @@ import { Legacy } from '../legacy'
 import { Town, RENOWN } from '../town'
 import { Gold } from '../gold'
 import { Settings } from '../audio/settings'
+import { Pet } from '../pet'
 import { Trials } from '../trials'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
@@ -43,6 +44,10 @@ const ENEMY_SLOTS = {
 }
 // part of their max MP heroes regain after each victory
 const WIN_MP = 0.1
+// time between the blows of a skill that strikes several times (hits)
+const HIT_GAP = 340
+// how long the pet's bite takes, after its master's action
+const BITE_TIME = 650
 const BOSS_SLOT = [82, 154]
 const HERO_SLOTS = {
   1: [[258, 136]],
@@ -133,6 +138,7 @@ export var BattleScene = new Phaser.Class({
     this.units = []
     this.heroes = []
     this.enemies = []
+    this.pets = []
     this.index = -1
     this.time.removeAllEvents()
     this.applySpeed()
@@ -179,6 +185,8 @@ export var BattleScene = new Phaser.Class({
       hero.weaponInflict = Equipment.getTraits(partyData[i], 'inflict')[0]
       hero.perks = Talents.perks(partyData[i])
       Talents.addPerks(hero.perks, townPerks)
+      // what the hero's class always has, like the Knight's armor
+      Talents.addPerks(hero.perks, heroesIndex[partyData[i].type].traits || {})
       Run.boons(this.registry).forEach((boon) => {
         Talents.addPerks(hero.perks, boon)
         hero.crit += boon.crit || 0
@@ -192,6 +200,9 @@ export var BattleScene = new Phaser.Class({
     }
 
     this.applyTalents()
+    this.heroes
+      .filter((hero) => heroesIndex[hero.type].pet)
+      .forEach((hero) => this.addPet(hero))
 
     // array with enemies: the one touched on the map leads, the rest are natives of the area too,
     // all scaled to the current floor
@@ -254,6 +265,14 @@ export var BattleScene = new Phaser.Class({
       callbackScope: this,
     })
   },
+  // The Beastmaster's hound stands a little in front of its master, toward the foes (see pet.js)
+  addPet: function (master) {
+    const pet = new Pet(this, master)
+    placeUnit(pet, [master.x - 25, master.groundY + 6])
+    master.pet = pet
+    this.pets.push(pet)
+    this.add.existing(pet)
+  },
   // Talents that protect the party or work from the start of the battle
   applyTalents: function () {
     let all = (perk) =>
@@ -295,6 +314,7 @@ export var BattleScene = new Phaser.Class({
       })
     }
     this.heroes.forEach((hero, i) => enter(hero, i, 70))
+    this.pets.forEach((pet) => enter(pet, this.heroes.indexOf(pet.master), 70))
     this.enemies.forEach((enemy, i) => enter(enemy, i, -50))
   },
   // Schedules the next turn, once the current action has played out
@@ -397,6 +417,17 @@ export var BattleScene = new Phaser.Class({
       targets = [
         Phaser.Utils.Array.GetRandom(provoking.length ? provoking : heroes),
       ]
+      // a knight steps in front of the hero they cover
+      let guard = targets[0].coveredBy
+      if (
+        targets[0].statuses.cover !== undefined &&
+        guard &&
+        guard.living &&
+        guard !== targets[0]
+      ) {
+        targets = [guard]
+        BattleAnimations.callout(this, guard, { covered: true })
+      }
     }
     this.performAction(enemy, targets, skill)
     this.endTurn(2000)
@@ -540,8 +571,8 @@ export var BattleScene = new Phaser.Class({
     }
 
     let skill = this.findAction(attacker, action)
-    if (skill && attacker.mp < attacker.costOf(skill)) {
-      this.events.emit('noMana')
+    if (skill && !attacker.canUse(skill)) {
+      this.events.emit('noMana', attacker.mp >= attacker.costOf(skill))
       return
     }
     if (skill && skill.burst) {
@@ -558,7 +589,7 @@ export var BattleScene = new Phaser.Class({
           skill
         )
       )
-      this.endTurn(2200)
+      this.endTurn(2200 + (attacker.hitsOf(skill) - 1) * HIT_GAP)
       return
     }
     if (skill && itemIndex[action]) {
@@ -570,10 +601,41 @@ export var BattleScene = new Phaser.Class({
     } else if (skill) {
       // Deduct mana before the animation, the attacker's bars must not redraw mid-dash
       attacker.mp -= attacker.costOf(skill)
+      this.payBlood(attacker, skill)
       attacker.updateStatusBar()
     }
-    this.performAction(attacker, this.targetsOf(attacker, skill, target), skill)
-    this.endTurn(1300)
+    let targets = this.targetsOf(attacker, skill, target)
+    this.performAction(attacker, targets, skill)
+    let blows = (attacker.hitsOf(skill) - 1) * HIT_GAP
+    this.endTurn(1300 + blows + this.petFollow(attacker, targets, skill, blows))
+  },
+  // Blood skills cost HP, which never takes the last of it
+  payBlood: function (hero, skill) {
+    let blood = Math.min(hero.bloodOf(skill), hero.hp - 1)
+    if (blood <= 0) return
+    hero.hp -= blood
+    BattleAnimations.damageNumber(this, hero, blood, 0xff7a7a)
+  },
+  // After its master attacks, the pet bites the same foe (another if that one fell), and sometimes
+  // twice. Returns how much longer the turn takes
+  petFollow: function (master, targets, skill, after) {
+    let pet = master.pet
+    let support = skill && (skill.type === 'support' || skill.byPet)
+    if (!pet || support || (skill && itemIndex[skill.name])) return 0
+    let bites = Math.random() < (master.perks.petTwice || 0) ? 2 : 1
+    for (let i = 0; i < bites; i++) {
+      BattleAnimations.later(this, 600 + after + i * BITE_TIME, () =>
+        this.petBite(pet, targets[0])
+      )
+    }
+    return bites * BITE_TIME
+  },
+  petBite: function (pet, target) {
+    let foes = this.enemies.filter((enemy) => enemy.living)
+    if (!pet.master.living || !foes.length) return
+    let foe = target && target.living && foes.includes(target) ? target : null
+    pet.sync()
+    this.performAction(pet, [foe || Phaser.Utils.Array.GetRandom(foes)], null)
   },
   // Yellow numbers above the targets showing the damage the attacker's skill (null = basic attack) would deal
   showDamagePreview: function (attacker, skill, targets) {
@@ -630,6 +692,31 @@ export var BattleScene = new Phaser.Class({
     this.clearDamagePreview()
     if (skill && skill.type === 'support') {
       this.performSupport(attacker, targets, skill)
+      return
+    }
+    // the hero's pet does this one
+    if (skill && skill.byPet && attacker.pet) {
+      attacker.pet.sync()
+      attacker = attacker.pet
+    }
+    // skills that strike several times: one blow after another, moving on to another foe when the
+    // one struck falls
+    let hits = attacker.hitsOf(skill)
+    if (hits > 1) {
+      // the message keeps a running count of the blows and their damage
+      let blow = { ...skill, hits: 1, tally: { hits: 0, damage: 0 } }
+      for (let i = 0; i < hits; i++) {
+        BattleAnimations.later(this, i * HIT_GAP, () => {
+          let foes = this.enemies.filter((enemy) => enemy.living)
+          let alive = targets.filter((target) => target.living)
+          if (!alive.length && skill.target !== 'all' && foes.length) {
+            alive = [Phaser.Utils.Array.GetRandom(foes)]
+          }
+          if (alive.length && attacker.living) {
+            this.performAction(attacker, alive, blow)
+          }
+        })
+      }
       return
     }
     let color = BattleAnimations.colorFor(skill)
@@ -699,6 +786,8 @@ export var BattleScene = new Phaser.Class({
     this.gainBurst(target, (BURST.hurt * dealt) / target.maxHp)
   },
   gainBurst: function (hero, gain) {
+    // what a pet does fills its master's gauge
+    if (hero.master) hero = hero.master
     if (hero.burst === undefined || hero.burst >= 100 || !hero.living) return
     gain *= 1 + (hero.perks.burstGain || 0)
     hero.burst = Math.min(100, hero.burst + gain)
@@ -786,8 +875,8 @@ export var BattleScene = new Phaser.Class({
       // shields: from the skill, and from healing beyond full HP with the Overflow talent
       let { shieldPower, overflow, lasting, blessBurst } = user.perks
       let shield = Math.round(
-        (skill.shield || 0) *
-          (user.magic + user.magicBonus) *
+        ((skill.shield || 0) * (user.magic + user.magicBonus) +
+          (skill.shieldPart || 0) * user.maxHp) *
           (1 + (shieldPower || 0)) +
           (hp - healed) * (overflow || 0)
       )
@@ -803,6 +892,9 @@ export var BattleScene = new Phaser.Class({
       ;(skill.gives || []).forEach((name) =>
         target.addStatus(name, { extra: lasting || 0 })
       )
+      if (skill.cover && target !== user && target.addStatus('cover')) {
+        target.coveredBy = user
+      }
       if (skill.gives && blessBurst && target !== user) {
         this.gainBurst(target, blessBurst)
       }
@@ -831,7 +923,12 @@ export var BattleScene = new Phaser.Class({
       // damage differs per target because of defenses, so no number here
       let side = this.heroes.includes(attacker) ? 'enemies' : 'heroes'
       message = `${attacker.type} uses ${skill.name} on all ${side}!`
+    } else if (skill.tally && skill.tally.hits++ > 0) {
+      let tally = skill.tally
+      tally.damage += results[0]
+      message = `${attacker.type} uses ${skill.name}: ${tally.hits} hits, ${tally.damage} damage!`
     } else {
+      if (skill.tally) skill.tally.damage = results[0]
       message = `${attacker.type} uses ${skill.name}: ${results[0]} damage!`
     }
     // as many notes as fit on the second line
@@ -850,6 +947,8 @@ export var BattleScene = new Phaser.Class({
     for (var i = 0; i < this.units.length; i++) {
       this.units[i].destroy()
     }
+    ;(this.pets || []).forEach((pet) => pet.destroy())
+    this.pets = []
     // clear arrays
     this.heroes = []
     this.enemies = []
@@ -1126,7 +1225,13 @@ var Menu = new Phaser.Class({
     this.clear()
     for (var i = 0; i < units.length; i++) {
       var unit = units[i]
-      unit.setMenuItem(this.addMenuItem(unit.type))
+      var item = this.addMenuItem(unit.type)
+      // long names (Death Knight) shrink to end before the HP gauge
+      var room = this.nameRoom || Infinity
+      if (item.width > room) {
+        item.setFontSize(`${(8 * 1.35 * room) / item.width}px`)
+      }
+      unit.setMenuItem(item)
     }
     this.menuItemIndex = 0
   },
@@ -1344,13 +1449,13 @@ var PartyStatus = new Phaser.Class({
         )
         .join() + turn
     if (!force && state === this.state)
-      return // statuses between the name and the gauges
+      return // statuses beside the Burst gauge, under the name's end
     ;(this.icons || []).forEach((icon) => icon.destroy())
     this.icons = this.rows.flatMap((row) =>
       Icons.ofUnit(row.hero)
         .slice(0, 3)
         .map((name, i) =>
-          this.scene.add.image(160 + i * 6.6, row.y, `icon-${name}`)
+          this.scene.add.image(162 + i * 6.4, row.y + 7.5, `icon-${name}`)
         )
     )
     this.add(this.icons)
@@ -1497,6 +1602,7 @@ export var UIScene = new Phaser.Class({
 
     this.enemiesMenu = new EnemiesMenu(LEFT_X + 22, TEXT_Y, this)
     this.heroesMenu = new HeroesMenu(PARTY_X + 22, TEXT_Y - 1.6, this)
+    this.heroesMenu.nameRoom = HP_RIGHT - HP_W - PARTY_X - 24
     this.partyStatus = new PartyStatus(this)
     this.actionsMenu = new ActionsMenu(LEFT_X + 22, TEXT_Y, this)
     this.skillsMenu = new ListMenu(LEFT_X + 22, SKILLS_TOP + 13, this)
@@ -1651,8 +1757,10 @@ export var UIScene = new Phaser.Class({
     let hero = this.actor()
     let entries = hero.skills.map((skill) => ({
       name: skill.name,
-      detail: `${hero.costOf(skill)} MP`,
-      disabled: hero.mp < hero.costOf(skill),
+      detail: skill.hpCost
+        ? `${hero.bloodOf(skill)} HP`
+        : `${hero.costOf(skill)} MP`,
+      disabled: !hero.canUse(skill),
     }))
     let burst = burstSkills[hero.type]
     if (burst && hero.burst >= 100) {
@@ -1728,9 +1836,11 @@ export var UIScene = new Phaser.Class({
     let battle = this.battleScene
     let hero = this.actor()
     let skill = battle.findAction(hero, name)
-    if (hero.mp < hero.costOf(skill)) {
+    if (!hero.canUse(skill)) {
       Sfx.error()
-      this.message.showMessage('Not enough MP!')
+      this.message.showMessage(
+        hero.mp < hero.costOf(skill) ? 'Not enough MP!' : 'Not enough HP!'
+      )
       return
     }
     let fallen = skill.target === 'fallen'
@@ -1762,9 +1872,12 @@ export var UIScene = new Phaser.Class({
     }
   },
   // The battle refused a skill the hero can't afford
-  onNoMana: function () {
+  onNoMana: function (hasMp) {
     Sfx.error()
-    this.battleScene.events.emit('Message', 'Not enough MP!')
+    this.battleScene.events.emit(
+      'Message',
+      hasMp ? 'Not enough HP!' : 'Not enough MP!'
+    )
     this.onPlayerSelect(this.battleScene.index)
   },
   // A revived hero's name lights up again in the party window

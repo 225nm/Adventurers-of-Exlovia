@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { heroKey } from '../units/heroes/heroesIndex'
 import { Music } from '../audio/music'
 import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
@@ -154,14 +155,28 @@ export let TownScene = new Phaser.Class({
     this.heroes.forEach((hero) => hero.destroy())
     ;(this.shadows || []).forEach((shadow) => shadow.destroy())
     const classes = Town.classes()
+    // a line across the square, or two rows left of the notice board once there are more than five
+    const line = (count, middle, y, stagger, gap = HERO_GAP) =>
+      Array.from({ length: count }, (_, i) => [
+        Math.round(middle + (i - (count - 1) / 2) * gap),
+        y + (stagger ? (i % 2) * 6 : 0),
+        middle,
+      ])
+    const front = Math.ceil(classes.length / 2)
+    const spots =
+      classes.length > 5
+        ? [
+            ...line(front, 136, HERO_Y + 10, false, 30),
+            ...line(classes.length - front, 148, HERO_Y - 12, false, 30),
+          ]
+        : line(classes.length, 160, HERO_Y, true)
     this.heroes = classes.map((type, i) => {
-      const x = Math.round(160 + (i - (classes.length - 1) / 2) * HERO_GAP)
-      const y = HERO_Y + (i % 2) * 6
+      const [x, y, middle] = spots[i]
       return this.add
-        .image(x, y, `battler-${type.toLowerCase()}`)
+        .image(x, y, `battler-${heroKey(type)}`)
         .setOrigin(0.5, 1)
         .setScale(2 / BATTLE_PIXEL)
-        .setFlipX(x > 160)
+        .setFlipX(x > middle)
         .setDepth(y)
     })
     this.shadows = this.heroes.map((hero) =>
@@ -536,7 +551,7 @@ export let TownScene = new Phaser.Class({
     if (upgrade.hero) {
       this.placeHeroes()
       const hero = this.heroes.find(
-        (h) => h.texture.key === `battler-${upgrade.hero.toLowerCase()}`
+        (h) => h.texture.key === `battler-${heroKey(upgrade.hero)}`
       )
       if (hero) this.sparkle(hero.x, hero.y - 16)
     } else {

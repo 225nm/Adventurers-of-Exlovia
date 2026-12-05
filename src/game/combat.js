@@ -78,6 +78,8 @@ export const STATUSES = {
   shield: { name: 'Shield', verb: 'is shielded', turns: 3 },
   // ailments can't take hold
   grace: { name: 'Grace', verb: 'is in grace', turns: 3 },
+  // a knight takes the blows meant for this hero (Unit.coveredBy)
+  cover: { name: 'Cover', verb: 'is covered', turns: 3 },
   // foes attack this hero
   provoke: { name: 'Provoke', verb: 'provokes the foes', turns: 2, taken: 0.8 },
   // until the hero's next turn

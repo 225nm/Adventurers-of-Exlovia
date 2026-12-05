@@ -5,6 +5,12 @@ import { mageSprite } from './mage'
 import { rangerSprite } from './ranger'
 import { warlockSprite } from './warlock'
 import { priestSprite } from './priest'
+import { knightSprite as heroKnightSprite } from './knight'
+import { paladinSprite } from './paladin'
+import { deathKnightSprite } from './deathKnight'
+import { monkSprite } from './monk'
+import { beastmasterSprite } from './beastmaster'
+import { houndSprite } from './hound'
 import { campfireSprite } from './campfire'
 import {
   wolfSprite,
@@ -63,10 +69,17 @@ const SPRITES = [
     },
   },
   { make: campfireSprite, keys: { campfire: BATTLE_PIXEL } },
+  // the beastmaster's hound, in battle and beside its master on the party cards
+  { make: houndSprite, keys: { 'pet-hound': BATTLE_PIXEL } },
   ...[
     ['ranger', rangerSprite],
     ['warlock', warlockSprite],
     ['priest', priestSprite],
+    ['knight', heroKnightSprite],
+    ['paladin', paladinSprite],
+    ['death-knight', deathKnightSprite],
+    ['monk', monkSprite],
+    ['beastmaster', beastmasterSprite],
   ].map(([hero, make]) => ({
     make,
     keys: { [`battler-${hero}`]: BATTLE_PIXEL, [`map-${hero}`]: MAP_PIXEL },

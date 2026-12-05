@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { heroesIndex } from '../units/heroes/heroesIndex'
+import { heroesIndex, heroKey } from '../units/heroes/heroesIndex'
 import { Town } from '../town'
 import { Run } from '../run'
 import { Legacy } from '../legacy'
@@ -10,12 +10,16 @@ import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
 import { HD } from '../hd'
+import { PET } from '../pet'
 
 // Number of heroes picked at the start, a third joins a little later (see run.js)
 const PARTY_SIZE = 2
-// card size and spacing, the cards are centered
+// card size and spacing. Five cards are in view at once, the row slides to keep the cursor's card in
+// view (fewer are centered)
 const CARD_W = 78
 const CARD_GAP = 4
+const CARD_STEP = CARD_W + CARD_GAP
+const VISIBLE_CARDS = 5
 const CARD_TOP = 42
 const CARD_H = 156
 // the ground the heroes stand on
@@ -68,9 +72,32 @@ export let PartySelectScene = new Phaser.Class({
       )
       .setFont('pressstartg')
 
-    const middle = (this.classes.length - 1) / 2
-    this.cards = this.classes.map((type, i) =>
-      this.createCard(type, 160 + (i - middle) * (CARD_W + CARD_GAP))
+    // the cards sit in a row that slides sideways
+    this.row = this.add.container(0, 0)
+    this.rowStart = 0
+    const middle = (Math.min(this.classes.length, VISIBLE_CARDS) - 1) / 2
+    this.cards = this.classes.map((type, i) => {
+      const first = this.children.list.length
+      const card = this.createCard(type, 160 + (i - middle) * CARD_STEP)
+      card.box = this.add.container(0, 0, this.children.list.slice(first))
+      this.row.add(card.box)
+      return card
+    })
+    // arrows at the edges while more cards wait on that side
+    this.arrows = [-1, 1].map((side) =>
+      this.add
+        .pixelText(160 + side * 206, 120, side < 0 ? '<' : '>', 16)
+        .setFont('pressstarty')
+    )
+    this.arrows.forEach((arrow, i) =>
+      this.tweens.add({
+        targets: arrow,
+        x: arrow.x + (i ? 3 : -3),
+        duration: 500,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      })
     )
 
     this.add.pixelText(160, 215, 'Z: PICK   X: BACK')
@@ -108,9 +135,14 @@ export let PartySelectScene = new Phaser.Class({
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false)
     this.add.ellipse(x, 104, 30, 6, 0x05041a, 0.5)
+    // a hero with a pet stands aside for it
     const hero = this.add
-      .image(x, HERO_Y, `battler-${type.toLowerCase()}`)
+      .image(HeroClass.pet ? x - 8 : x, HERO_Y, `battler-${heroKey(type)}`)
       .setOrigin(0.5, 1)
+    const pet =
+      HeroClass.pet &&
+      this.add.image(x + 22, HERO_Y + 1, PET.texture).setOrigin(0.5, 1)
+    if (pet && locked) pet.setTint(0x141428)
     this.add
       .pixelText(x, 116, type.toUpperCase())
       .setFont(locked ? 'pressstartg' : 'pressstart')
@@ -221,6 +253,7 @@ export let PartySelectScene = new Phaser.Class({
   // The card under the cursor gets a gold frame and its hero steps into a warm light, bobbing
   // gently. Picked heroes show their pick number and stand on a glowing spot
   updateVisuals: function () {
+    this.scrollRow()
     this.classes.forEach((type, i) => {
       const card = this.cards[i]
       const pickIndex = this.picks.indexOf(type)
@@ -252,9 +285,44 @@ export let PartySelectScene = new Phaser.Class({
     })
   },
 
+  // Slides the row of cards so the cursor's card is in view
+  scrollRow: function () {
+    const last = Math.max(0, this.classes.length - VISIBLE_CARDS)
+    const start = Phaser.Math.Clamp(
+      this.rowStart,
+      this.cursor - VISIBLE_CARDS + 1,
+      this.cursor
+    )
+    this.rowStart = Phaser.Math.Clamp(start, 0, last)
+    this.arrows[0].setVisible(this.rowStart > 0)
+    this.arrows[1].setVisible(this.rowStart < last)
+    // only the cards in view show, the others would peek in at the screen's edges
+    const inView = () =>
+      this.cards.forEach((card, i) =>
+        card.box.setVisible(
+          i >= this.rowStart && i < this.rowStart + VISIBLE_CARDS
+        )
+      )
+    const x = -this.rowStart * CARD_STEP
+    if (this.row.x === x) {
+      inView()
+      return
+    }
+    this.tweens.killTweensOf(this.row)
+    this.cards.forEach((card) => card.box.setVisible(true))
+    this.tweens.add({
+      targets: this.row,
+      x,
+      duration: 180,
+      ease: 'Quad.easeOut',
+      onComplete: inView,
+    })
+  },
+
   // A burst of golden sparks and a ring of light around a hero who has just been picked
   pickBurst: function (card) {
-    const sparks = this.add.particles(card.x, 84, 'fx-mote', {
+    const x = card.x + this.row.x
+    const sparks = this.add.particles(x, 84, 'fx-mote', {
       speed: { min: 25, max: 70 },
       lifespan: 500,
       alpha: { start: 1, end: 0 },
@@ -263,7 +331,7 @@ export let PartySelectScene = new Phaser.Class({
       emitting: false,
     })
     const ring = this.add
-      .circle(card.x, 84, 10)
+      .circle(x, 84, 10)
       .setStrokeStyle(2, 0xfff0a0)
       .setBlendMode(Phaser.BlendModes.ADD)
     Fx.toUi(this, [sparks, ring])

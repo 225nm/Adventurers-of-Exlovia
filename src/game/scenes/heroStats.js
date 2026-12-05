@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { Equipment } from '../equipment'
 import { Sfx } from '../audio/sfx'
 import { Progression } from '../progression'
-import { skillsIndex } from '../skills/skillsIndex'
+import { skillsByHero } from '../skills/skillsIndex'
 import { Ui } from '../ui'
 import { KINDS } from '../combat'
 import { Talents, talentPaths } from '../talents'
@@ -89,7 +89,7 @@ export let StatsScene = new Phaser.Class({
   createSkillsPage: function () {
     this.skills = [
       burstSkills[this.hero.type],
-      ...(skillsIndex[`${this.hero.type.toLowerCase()}Skills`] || []),
+      ...(skillsByHero[this.hero.type] || []),
     ].filter(Boolean)
     this.skillCursor = 0
     let page = this.add.container(0, 0)
@@ -99,7 +99,10 @@ export let StatsScene = new Phaser.Class({
       let learned = this.hero.level >= skill.levelReq
       let color = learned ? '#ffffff' : '#7a86a8'
       let name = this.add.colorText(62, 0, skill.name, color).setOrigin(0, 0.5)
-      let cost = learned ? `${skill.mpCost} MP` : `LV ${skill.levelReq}`
+      let price = skill.hpCost
+        ? `${Math.round(skill.hpCost * 100)}% HP`
+        : `${skill.mpCost} MP`
+      let cost = learned ? price : `LV ${skill.levelReq}`
       if (skill.burst) cost = 'BURST'
       let right = this.add.colorText(262, 0, cost, color).setOrigin(1, 0.5)
       page.add([name, right])

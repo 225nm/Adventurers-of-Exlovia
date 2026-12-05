@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { heroKey } from '../units/heroes/heroesIndex'
 import { Music } from '../audio/music'
 import { Sfx } from '../audio/sfx'
 import { HD } from '../hd'
@@ -29,7 +30,7 @@ export let EndingScene = new Phaser.Class({
       const y = i === 1 ? 168 : 162
       this.add.ellipse(x, y - 1, 36, 7, 0x0a1a08, 0.4).setDepth(y - 0.5)
       this.add
-        .image(x, y, `battler-${hero.type.toLowerCase()}`)
+        .image(x, y, `battler-${heroKey(hero.type)}`)
         .setOrigin(0.5, 1)
         .setFlipX(i > 1)
         .setDepth(y)

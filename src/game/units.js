@@ -278,6 +278,20 @@ export var Unit = new Phaser.Class({
   costOf: function (skill) {
     return Math.ceil((skill.mpCost || 0) * (1 + (this.perks.cost || 0)))
   },
+  // HP a blood skill (hpCost, a part of max HP) costs this unit
+  bloodOf: function (skill) {
+    let part =
+      ((skill && skill.hpCost) || 0) * (1 + (this.perks.bloodCost || 0))
+    return Math.ceil(part * this.maxHp)
+  },
+  // Whether the unit has the MP and HP for a skill. Blood skills can't take the last of it
+  canUse: function (skill) {
+    return this.mp >= this.costOf(skill) && this.hp > this.bloodOf(skill)
+  },
+  // How many times a skill strikes: more than once for skills with hits, and once more with combo
+  hitsOf: function (skill) {
+    return skill && skill.hits > 1 ? skill.hits + (this.perks.combo || 0) : 1
+  },
   // attack the target unit, skill is left out for basic attacks. Returns the damage actually dealt,
   // and leaves the rest of what happened in lastHit: { crit, weak, resisted, staggered, dodged }
   attack: function (target, skill) {
@@ -373,16 +387,22 @@ export var Unit = new Phaser.Class({
   // (unless the skill always is).
   // Weaknesses the party hasn't found yet are left out
   previewDamage: function (target, skill) {
+    // skills the hero's pet does are its hits (see pet.js)
+    if (skill && skill.byPet && this.pet) {
+      this.pet.sync()
+      return this.pet.previewDamage(target, { ...skill, byPet: false })
+    }
     let type = (skill && skill.type) || 'physical'
     let known = attackKinds(this, skill).filter((kind) =>
       target.tested.includes(kind)
     )
     let damage = target.reduceDamage(this.rawDamage(skill), type)
     let crit = skill && skill.crit >= 100 ? this.critFactor() : 1
-    return Math.max(
+    let hit = Math.max(
       1,
       Math.round(damage * this.hitFactor(target, known, skill) * crit)
     )
+    return hit * this.hitsOf(skill)
   },
   // armor reduces physical damage and robes reduce magic damage, but a hit always deals at least 1
   reduceDamage: function (damage, type) {

@@ -123,7 +123,7 @@ Every run earns **renown**, which the town keeps even when the party falls:
 
 The camp shows what each area earned, and the game over screen what the whole run did. A run that falls in the second part earns about 100, a run that slays the Elder Dragon about 350.
 
-Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs a fully built town wins about 60% of runs, against 34% for a bare one. Everything together costs 2450 renown.
+Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties, a fully built town wins about half of the runs, against about 27% for a bare one with every hero unlocked (32% with only the first five heroes, whose parties more often have a Priest). Everything together costs 2870 renown.
 
 | Building      | Cost to build         | What it offers                       |
 | ------------- | --------------------- | ------------------------------------ |
@@ -138,6 +138,11 @@ Renown builds the town's buildings and buys their upgrades. An upgrade with seve
 | ------------------ | ------------------ | ------------------------------------- |
 | Priest             | 60                 | The Priest joins the guild            |
 | Warlock            | 60                 | The Warlock joins the guild           |
+| Knight             | 60                 | The Knight joins the guild            |
+| Paladin            | 80                 | The Paladin joins the guild           |
+| Monk               | 80                 | The Monk joins the guild              |
+| Beastmaster        | 100                | The Beastmaster joins the guild       |
+| Death Knight       | 100                | The Death Knight joins the guild      |
 | Veterans           | 200                | New parties set out a level higher    |
 | Seasoned Travelers | 100                | Heroes met at camp are a level higher |
 
@@ -170,42 +175,47 @@ Renown builds the town's buildings and buys their upgrades. An upgrade with seve
 | Phoenix Plumes | 70                 | Set out with a Phoenix Plume    |
 | Guild Prices   | 80, 160            | The camp's trader asks 10% less |
 
-The Armory's weapons and armor depend on the hero: the Warrior gets an Iron Sword and Chain Mail, the Ranger a Hunting Bow and Leather Armor, and the Mage, Warlock and Priest an Oak Staff and a Mage Robe. The Market's supplies come on top of your keepsake.
+The Armory's weapons and armor depend on the hero: the Warrior gets an Iron Sword and Chain Mail, the Ranger a Hunting Bow and Leather Armor, the Mage, Warlock and Priest an Oak Staff and a Mage Robe, the Knight, Paladin and Death Knight an Iron Sword and Chain Mail, the Monk Hand Wraps and Leather Armor, and the Beastmaster an Iron Sword and Leather Armor. The Market's supplies come on top of your keepsake.
 
 If you played before the town was built, you start with renown for your past runs: 25 for each run, 40 for each boss beaten, 120 for each win and 5 for each area of your deepest run.
 
 ### Notice board
 
-The notice board stands from the start. It posts bounties: goals reached over any number of runs, each paying renown once. A gold ! bobs over the board when a bounty is done, and Z on it claims the renown. Bounties to claim are listed first and claimed ones last. Selecting the board shows how many runs you have made and how many times you have slain the Elder Dragon.
+The notice board stands from the start. It posts 29 bounties: goals reached over any number of runs, each paying renown once. A gold ! bobs over the board when a bounty is done, and Z on it claims the renown. Bounties to claim are listed first and claimed ones last. Selecting the board shows how many runs you have made and how many times you have slain the Elder Dragon.
 
-| Bounty            | Goal                                 | Renown |
-| ----------------- | ------------------------------------ | ------ |
-| Pest Control      | Slay 50 foes                         | 25     |
-| Monster Hunter    | Slay 250 foes                        | 60     |
-| Scourge of Beasts | Slay 1000 foes                       | 150    |
-| Wayfarer          | Clear 15 areas                       | 25     |
-| Pathfinder        | Clear 60 areas                       | 70     |
-| Treasure Seeker   | Open 25 chests                       | 25     |
-| Hoarder           | Open 120 chests                      | 70     |
-| Pilgrim           | Take 10 boons at shrines             | 25     |
-| Devout            | Take 50 boons at shrines             | 70     |
-| Coin Purse        | Win 2000 gold in battle              | 30     |
-| Dragon's Hoard    | Win 15000 gold in battle             | 80     |
-| Giant Slayer      | Beat 5 bosses                        | 40     |
-| Bane of Tyrants   | Beat 25 bosses                       | 120    |
-| Full Gallery      | Beat every boss at least once (6)    | 100    |
-| Dragonslayer      | Slay the Elder Dragon                | 100    |
-| Warrior's Glory   | Slay the Elder Dragon with a Warrior | 50     |
-| Mage's Glory      | Slay the Elder Dragon with a Mage    | 50     |
-| Ranger's Glory    | Slay the Elder Dragon with a Ranger  | 50     |
-| Warlock's Glory   | Slay the Elder Dragon with a Warlock | 50     |
-| Priest's Glory    | Slay the Elder Dragon with a Priest  | 50     |
-| Trial 1           | Slay the Elder Dragon on trial 1     | 80     |
-| Trial 3           | Slay the Elder Dragon on trial 3     | 150    |
-| Trial 5           | Slay the Elder Dragon on trial 5     | 250    |
-| Trial 10          | Slay the Elder Dragon on trial 10    | 500    |
+| Bounty               | Goal                                      | Renown |
+| -------------------- | ----------------------------------------- | ------ |
+| Pest Control         | Slay 50 foes                              | 25     |
+| Monster Hunter       | Slay 250 foes                             | 60     |
+| Scourge of Beasts    | Slay 1000 foes                            | 150    |
+| Wayfarer             | Clear 15 areas                            | 25     |
+| Pathfinder           | Clear 60 areas                            | 70     |
+| Treasure Seeker      | Open 25 chests                            | 25     |
+| Hoarder              | Open 120 chests                           | 70     |
+| Pilgrim              | Take 10 boons at shrines                  | 25     |
+| Devout               | Take 50 boons at shrines                  | 70     |
+| Coin Purse           | Win 2000 gold in battle                   | 30     |
+| Dragon's Hoard       | Win 15000 gold in battle                  | 80     |
+| Giant Slayer         | Beat 5 bosses                             | 40     |
+| Bane of Tyrants      | Beat 25 bosses                            | 120    |
+| Full Gallery         | Beat every boss at least once (6)         | 100    |
+| Dragonslayer         | Slay the Elder Dragon                     | 100    |
+| Warrior's Glory      | Slay the Elder Dragon with a Warrior      | 50     |
+| Mage's Glory         | Slay the Elder Dragon with a Mage         | 50     |
+| Ranger's Glory       | Slay the Elder Dragon with a Ranger       | 50     |
+| Warlock's Glory      | Slay the Elder Dragon with a Warlock      | 50     |
+| Priest's Glory       | Slay the Elder Dragon with a Priest       | 50     |
+| Knight's Glory       | Slay the Elder Dragon with a Knight       | 50     |
+| Paladin's Glory      | Slay the Elder Dragon with a Paladin      | 50     |
+| Death Knight's Glory | Slay the Elder Dragon with a Death Knight | 50     |
+| Monk's Glory         | Slay the Elder Dragon with a Monk         | 50     |
+| Beastmaster's Glory  | Slay the Elder Dragon with a Beastmaster  | 50     |
+| Trial 1              | Slay the Elder Dragon on trial 1          | 80     |
+| Trial 3              | Slay the Elder Dragon on trial 3          | 150    |
+| Trial 5              | Slay the Elder Dragon on trial 5          | 250    |
+| Trial 10             | Slay the Elder Dragon on trial 10         | 500    |
 
-All of them together pay 2220 renown. "Win gold in battle" counts the gold battles give, not what you spend. A hero's Glory counts for every hero in the party when the dragon falls. The counts of foes, areas, chests, boons and gold start from your first run after the notice board was added, while bosses beaten and dragons slain count from the beginning.
+All of them together pay 2470 renown. "Win gold in battle" counts the gold battles give, not what you spend. A hero's Glory counts for every hero in the party when the dragon falls. The counts of foes, areas, chests, boons and gold start from your first run after the notice board was added, while bosses beaten and dragons slain count from the beginning.
 
 ## Combat
 
@@ -252,6 +262,7 @@ Statuses last for a number of the affected unit's own turns. Bosses act twice a 
 | Protect | 3     | Takes 35% less damage                                                      |
 | Haste   | 3     | Acts sooner                                                                |
 | Regen   | 3     | Regains 10% of max HP each turn                                            |
+| Cover   | 3     | The Knight takes the single-target attacks meant for this hero             |
 | Provoke | 2     | Enemies' single-target attacks go for this hero, who takes 20% less damage |
 | Curse   | 4     | Loses 6% of max HP each turn                                               |
 | Silence | 2     | Can't use skills, and loses an attack it was preparing                     |
@@ -262,7 +273,7 @@ Poison, burn, curse and regen have a quarter of their effect on bosses. Poison, 
 
 ## Heroes and skills
 
-There are five heroes. The Warrior, Mage and Ranger are in the guild from the start, and the Warlock and Priest join it through the Guild Hall in town. You pick two at the start, and at the first or second camp you choose which of the other heroes in the guild joins as the third, at the party's level. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
+There are ten heroes. The Warrior, Mage and Ranger are in the guild from the start, and the others join it through the Guild Hall in town. You pick two at the start (party selection shows five at a time, left and right scroll), and at the first or second camp three other heroes from the guild offer to join, and you choose one as the third, at the party's level. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
 
 ### Warrior
 
@@ -353,6 +364,91 @@ Heals, shields and blesses the party, and strikes with holy light. A shield take
 | Holy         | 9     | 22  | All foes    | Searing light on every foe         |
 | Benediction  | 11    | 30  | Whole party | Power and Protect for all          |
 | **Daybreak** | Burst | 0   | Whole party | Heals, cures and shields the party |
+
+### Knight
+
+The party's shield: the most HP, heavy armor and a sword (blade attacks). The Knight always takes 15% less damage. Cover puts the Cover status on an ally for 3 turns: the Knight takes every single-target attack meant for them, and a COVER! callout shows it. Taunt draws every attack to the Knight, and Shield Wall, Bulwark and Rally keep the whole party standing. Bulwark and Holdfast shield each hero for a part of the Knight's own max HP.
+
+| Skill        | Level | MP  | Target      | What it does                     |
+| ------------ | ----- | --- | ----------- | -------------------------------- |
+| Shield Bash  | 1     | 4   | One foe     | A blow with the shield, may stun |
+| Cover        | 2     | 4   | One ally    | Take the blows meant for an ally |
+| Taunt        | 3     | 6   | Self        | Draw every attack and stand firm |
+| Shield Wall  | 4     | 10  | Whole party | The party takes less damage      |
+| Lance Charge | 5     | 9   | One foe     | A charge that breaks guard       |
+| Rally        | 6     | 12  | Whole party | Heal the party a little          |
+| Fortress     | 7     | 8   | Self        | Stand fast and recover           |
+| Bulwark      | 8     | 16  | Whole party | Shield the party with your armor |
+| Judgment     | 11    | 22  | One foe     | A mighty blow that may stun      |
+| **Holdfast** | Burst | 0   | Whole party | Shields and protects the party   |
+
+### Paladin
+
+A holy warrior with a warhammer (blade attacks) whose strikes carry light. While the Paladin is in the party, every hero takes 8% less damage. Lay on Hands heals a third of an ally's max HP, Holy Shield's barrier grows with the Paladin's HP as well as their magic, and Hammer and Verdict stun and break guards.
+
+| Skill            | Level | MP  | Target      | What it does                    |
+| ---------------- | ----- | --- | ----------- | ------------------------------- |
+| Holy Strike      | 1     | 4   | One foe     | A blade blessed with light      |
+| Lay on Hands     | 2     | 6   | One ally    | Heal a third of an ally's HP    |
+| Holy Shield      | 3     | 6   | One ally    | A holy shield on an ally        |
+| Light Aura       | 4     | 10  | Whole party | The party recovers for a while  |
+| Hammer           | 5     | 8   | One foe     | A holy hammer that may stun     |
+| Consecrate       | 6     | 12  | All foes    | Holy light sears every foe      |
+| Cleanse          | 7     | 8   | Whole party | Cure the party's ailments       |
+| Avenging         | 8     | 12  | Self        | Hit harder and faster           |
+| Verdict          | 11    | 20  | One foe     | Holy judgment that breaks guard |
+| **Holy Avenger** | Burst | 0   | All foes    | Holy light breaks every guard   |
+
+### Death Knight
+
+Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Knight's max HP instead of MP. Paying never takes the last of it, and the cost shows in red in the skill list. Every hit heals the Death Knight for 12% of the damage it does, and Death Strike and Soul Reaper drink much more. Frost Strike, Plague and Howling Cold slow and poison foes.
+
+| Skill            | Level | MP     | Target   | What it does                    |
+| ---------------- | ----- | ------ | -------- | ------------------------------- |
+| Death Strike     | 1     | 4      | One foe  | A dark blow that drinks life    |
+| Frost Strike     | 2     | 5      | One foe  | An icy blow that slows a foe    |
+| Blood Boil       | 3     | 10% HP | All foes | Pay blood to hurt every foe     |
+| Plague           | 4     | 6      | One foe  | A rotten strike that poisons    |
+| Dark Pact        | 5     | 15% HP | Self     | Trade blood for power and speed |
+| Howling Cold     | 6     | 12     | All foes | Frost on every foe, may slow    |
+| Icebound         | 7     | 8      | Self     | Armor of ice for a while        |
+| Obliterate       | 8     | 12% HP | One foe  | A savage strike paid in blood   |
+| Soul Reaper      | 11    | 18     | One foe  | Reaps more for every ailment    |
+| **Soul Harvest** | Burst | 0      | All foes | Reaps every foe, drinking deep  |
+
+### Monk
+
+Fast and barehanded. The Monk's fists have no kind of their own, but the palms and kicks strike with lightning, fire and ice. Flurry, Whirl Kick, Fist Storm and Heaven Fist strike several times, one blow after another, and move on to another foe when the one struck falls; the message counts the blows and their damage. The Monk dodges 14% of attacks, and Inner Peace and Iron Skin keep them going without a healer.
+
+| Skill           | Level | MP  | Target   | What it does                      |
+| --------------- | ----- | --- | -------- | --------------------------------- |
+| Flurry          | 1     | 5   | One foe  | Three swift blows                 |
+| Thunder Palm    | 2     | 5   | One foe  | A shocking palm, may stun         |
+| Inner Peace     | 3     | 6   | Self     | Heal yourself and clear your mind |
+| Pressure        | 4     | 7   | One foe  | Strike a weak spot, exposing it   |
+| Dragon Kick     | 5     | 9   | One foe  | A blazing kick that may burn      |
+| Iron Skin       | 6     | 8   | Self     | Toughen up and quicken your step  |
+| Whirl Kick      | 7     | 14  | All foes | Two sweeping kicks at every foe   |
+| Frost Palm      | 8     | 10  | One foe  | A freezing palm that slows        |
+| Fist Storm      | 11    | 20  | One foe  | Six blows faster than the eye     |
+| **Heaven Fist** | Burst | 0   | One foe  | Eight blows, any of them critical |
+
+### Beastmaster
+
+Fights beside Ash, a grey wolfhound who stands in front of the Beastmaster in battle. After each of the Beastmaster's attacks and attack skills, Ash bites the same foe for 80% of the Beastmaster's attack, and the skills that name "your hound" are done by Ash instead. Ash's bites fill the Beastmaster's Burst gauge. Foes can't attack Ash, and Ash keeps them off the Beastmaster, who takes 8% less damage. While the Beastmaster is down, Ash lies down too. The Beastmaster's spear strikes as a blade.
+
+| Skill            | Level | MP  | Target      | What it does                       |
+| ---------------- | ----- | --- | ----------- | ---------------------------------- |
+| Sic 'Em          | 1     | 4   | One foe     | Your hound mauls a foe             |
+| Rend             | 2     | 5   | One foe     | A tearing strike that exposes      |
+| Pack Howl        | 3     | 12  | Whole party | A howl that rallies the party      |
+| Pounce           | 4     | 7   | One foe     | Your hound pins a foe down         |
+| Lick Wounds      | 5     | 6   | One ally    | Your hound tends an ally's wounds  |
+| Wild Hunt        | 6     | 12  | All foes    | Charge every foe together          |
+| Hamstring        | 7     | 8   | One foe     | Your hound slows a foe             |
+| Bond             | 8     | 12  | Self        | Hunt as one: hit hard, act fast    |
+| Feral Fury       | 11    | 18  | One foe     | Your hound's fiercest attack       |
+| **Alpha Strike** | Burst | 0   | One foe     | Your hound tears through any guard |
 
 ## Talents
 
@@ -458,6 +554,106 @@ Every hero has three paths of five talents. They get a talent point at level 2 a
 | Judgment | 4     | Zealot       | Do 25% more damage while above half MP                   |
 | Judgment | 5     | Wrath        | Hitting a weakness wears down guard by 1 more            |
 
+### Knight talents
+
+| Path     | Order | Talent        | What it does                                             |
+| -------- | ----- | ------------- | -------------------------------------------------------- |
+| Bastion  | 1     | Plate Mastery | Take 8% less damage                                      |
+| Bastion  | 2     | Stalwart      | Defending also gives Regen                               |
+| Bastion  | 3     | Sentinel      | The party takes 5% less damage                           |
+| Bastion  | 4     | Unbreakable   | Survive one deadly blow a battle                         |
+| Bastion  | 5     | Iron Will     | Regain 5% of your HP every turn                          |
+| Vanguard | 1     | Heavy Blows   | Do 12% more damage                                       |
+| Vanguard | 2     | Shield Slam   | Your stuns and ailments are 15% more likely              |
+| Vanguard | 3     | Counterblow   | A 35% chance to strike back when a foe hits you up close |
+| Vanguard | 4     | Breaker       | Hitting a weakness wears down guard by 1 more            |
+| Vanguard | 5     | Juggernaut    | 25% more damage to foes above half HP                    |
+| Oath     | 1     | Watchful      | Start every battle protected                             |
+| Oath     | 2     | Steady Breath | Regain 4% of your MP every turn                          |
+| Oath     | 3     | Resolve       | Your Burst gauge fills 30% faster                        |
+| Oath     | 4     | Shield Oath   | Your shields hold 40% more                               |
+| Oath     | 5     | Ever Ready    | Your Burst gauge starts battles 30% full                 |
+
+### Paladin talents
+
+| Path        | Order | Talent        | What it does                                             |
+| ----------- | ----- | ------------- | -------------------------------------------------------- |
+| Light       | 1     | Blessed Hands | Your healing is 25% stronger                             |
+| Light       | 2     | Devotion      | Your skills cost 15% less MP                             |
+| Light       | 3     | Beacon        | Healing past full HP becomes a shield                    |
+| Light       | 4     | Dawn Grace    | The party starts every battle regenerating               |
+| Light       | 5     | Martyr        | The first ally to fall in a battle gets back up instead  |
+| Retribution | 1     | Zeal          | Do 12% more damage                                       |
+| Retribution | 2     | Sacred Edge   | 20% more damage when hitting a weakness                  |
+| Retribution | 3     | Righteous     | Felling a foe restores 10% of your HP                    |
+| Retribution | 4     | Crusader      | Critical hits are 10% more likely                        |
+| Retribution | 5     | Final Verdict | 25% more damage to staggered or ailing foes              |
+| Protection  | 1     | Faith Armor   | Take 10% less damage                                     |
+| Protection  | 2     | Holy Bulwark  | Your shields hold 40% more                               |
+| Protection  | 3     | Aura Mastery  | The party takes another 5% less damage                   |
+| Protection  | 4     | Retaliate     | A 30% chance to strike back when a foe hits you up close |
+| Protection  | 5     | Guardian      | Survive one deadly blow a battle                         |
+
+### Death Knight talents
+
+| Path   | Order | Talent        | What it does                                |
+| ------ | ----- | ------------- | ------------------------------------------- |
+| Blood  | 1     | Bloodlust     | Heal 6% more of the damage you deal         |
+| Blood  | 2     | Iron Blood    | Blood skills cost 30% less HP               |
+| Blood  | 3     | Vampiric      | Felling a foe restores 12% of your HP       |
+| Blood  | 4     | Undying       | Survive one deadly blow a battle            |
+| Blood  | 5     | Blood Frenzy  | Do 30% more damage while below half HP      |
+| Frost  | 1     | Rime          | Your ailments are 15% more likely           |
+| Frost  | 2     | Frozen Heart  | Every foe starts battles chilled            |
+| Frost  | 3     | Shatter Ice   | 20% more damage when hitting a weakness     |
+| Frost  | 4     | Icy Talons    | A 10% chance to act twice in a row          |
+| Frost  | 5     | Deathchill    | 30% more damage to staggered or ailing foes |
+| Unholy | 1     | Dark Might    | Do 10% more damage                          |
+| Unholy | 2     | Plaguebringer | Attacks have a 25% chance to poison         |
+| Unholy | 3     | Festering     | Your ailments drain 50% more                |
+| Unholy | 4     | Contagion     | A felled foe's ailments pass to another     |
+| Unholy | 5     | Soul Feast    | Felling a foe restores 15% of your MP       |
+
+### Monk talents
+
+| Path   | Order | Talent       | What it does                                             |
+| ------ | ----- | ------------ | -------------------------------------------------------- |
+| Fist   | 1     | Hard Fists   | Do 10% more damage                                       |
+| Fist   | 2     | Combo        | Skills with several blows strike once more               |
+| Fist   | 3     | Weak Point   | Hitting a weakness wears down guard by 1 more            |
+| Fist   | 4     | Momentum     | A 12% chance to act twice in a row                       |
+| Fist   | 5     | Perfect Form | Critical hits are 15% more likely                        |
+| Wind   | 1     | Light Step   | Dodge 6% more of the attacks                             |
+| Wind   | 2     | Counter      | A 35% chance to strike back when a foe hits you up close |
+| Wind   | 3     | Flowing      | Defending also quickens you                              |
+| Wind   | 4     | Gale         | Your Burst gauge fills 30% faster                        |
+| Wind   | 5     | Untouchable  | Dodge another 8% of the attacks                          |
+| Spirit | 1     | Meditation   | Regain 5% of your MP every turn                          |
+| Spirit | 2     | Inner Fire   | Do 20% more damage while above half MP                   |
+| Spirit | 3     | Chi Flow     | Start every battle regenerating                          |
+| Spirit | 4     | Serenity     | Regain 4% of your HP every turn                          |
+| Spirit | 5     | Enlightened  | Your Burst gauge starts battles 40% full                 |
+
+### Beastmaster talents
+
+| Path   | Order | Talent        | What it does                                               |
+| ------ | ----- | ------------- | ---------------------------------------------------------- |
+| Hound  | 1     | Well Fed      | Your hound bites 25% harder                                |
+| Hound  | 2     | Pack Tactics  | A 25% chance your hound bites twice                        |
+| Hound  | 3     | Savage Bite   | A 30% chance your hound's bites expose foes                |
+| Hound  | 4     | Alpha         | Your hound bites another 35% harder                        |
+| Hound  | 5     | Loyal Guard   | Your hound guards the party: everyone takes 5% less damage |
+| Hunter | 1     | Tracker       | 20% more damage to foes above half HP                      |
+| Hunter | 2     | Keen Eye      | Critical hits are 10% more likely                          |
+| Hunter | 3     | Trapper       | Your ailments are 20% more likely                          |
+| Hunter | 4     | Predator      | 25% more damage to staggered or ailing foes                |
+| Hunter | 5     | Apex          | Felling a foe restores 10% of your HP                      |
+| Wild   | 1     | Thick Hide    | Take 8% less damage                                        |
+| Wild   | 2     | Wild Heart    | Regain 4% of your HP every turn                            |
+| Wild   | 3     | Call of Pack  | Your Burst gauge fills 30% faster                          |
+| Wild   | 4     | Feral Sense   | Dodge 8% of the attacks                                    |
+| Wild   | 5     | Nature's Bond | The party starts every battle regenerating                 |
+
 ## Items and equipment
 
 Items come from chests, defeated enemies and the trader at the camp. "Found from" is how many areas into a run chests can start to hold them.
@@ -507,6 +703,7 @@ Rare. They raise a hero's stats permanently, and are used from the inventory.
 
 | Item           | Found from | What it does                   |
 | -------------- | ---------- | ------------------------------ |
+| Hand Wraps     | Area 1     | Attack +3, speed +1            |
 | Hunting Bow    | Area 1     | Attack +3                      |
 | Iron Sword     | Area 1     | Attack +4                      |
 | Oak Staff      | Area 1     | Magic +3                       |
@@ -644,6 +841,7 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 | Trials                        | `trials.js`                          |
 | Enemy strength and levels     | `progression.js`                     |
 | Talents                       | `talents.js`                         |
+| Heroes and the hound          | `units/heroes/`, `pet.js`            |
 | Gold, prices and the forge    | `gold.js`                            |
 | Camp and ending               | `scenes/camp.js`, `scenes/ending.js` |
 | Loot                          | `loot.js`                            |
@@ -659,6 +857,12 @@ Newest first.
 
 ### 2026-12-05
 
+- Five new heroes who join through the Guild Hall: the Knight, a tank who covers allies; the Paladin, a holy warrior; the Death Knight, who pays for skills with blood; the Monk, whose skills strike several times; and the Beastmaster, who fights beside Ash the hound
+- Party selection scrolls, five heroes at a time, and the town square fits ten heroes in two rows
+- Hand Wraps, a new weapon for fighting barehanded
+- Skills that strike several times count their blows and damage in the message
+- Long hero names shrink to fit the battle's party window, and the statuses there sit beside the Burst gauge
+- The Warrior is a "Heavy hitter" on the party cards
 - A battle speed option: battles can play twice as fast
 - Trials: after slaying the Elder Dragon, take on ten harder runs, one by one, each earning more renown
 - The notice board in town, with 24 bounties that pay renown for goals over every run

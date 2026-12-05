@@ -25,6 +25,8 @@
 //   leech: part of the damage dealt healed            shieldPower: stronger shields
 //   overflow: part of the healing beyond full HP that becomes a shield
 //   blessBurst: Burst an ally gains from the hero's blessings
+//   petPower, petTwice, petExpose: the Beastmaster's hound bites harder, may bite twice, and may expose
+//   bloodCost: change in the HP blood skills cost     combo: more blows for skills that strike several times
 export const talentPaths = {
   Warrior: [
     {
@@ -483,6 +485,471 @@ export const talentPaths = {
           name: 'Wrath',
           description: 'Hitting a weakness wears down guard by 1 more',
           weakGuard: 1,
+        },
+      ],
+    },
+  ],
+  Knight: [
+    {
+      name: 'Bastion',
+      talents: [
+        {
+          name: 'Plate Mastery',
+          description: 'Take 8% less damage',
+          taken: -0.08,
+        },
+        {
+          name: 'Stalwart',
+          description: 'Defending also gives Regen',
+          defends: ['regen'],
+        },
+        {
+          name: 'Sentinel',
+          description: 'The party takes 5% less damage',
+          partyTaken: -0.05,
+        },
+        {
+          name: 'Unbreakable',
+          description: 'Survive one deadly blow a battle',
+          lastStand: 1,
+        },
+        {
+          name: 'Iron Will',
+          description: 'Regain 5% of your HP every turn',
+          hpTurn: 0.05,
+        },
+      ],
+    },
+    {
+      name: 'Vanguard',
+      talents: [
+        {
+          name: 'Heavy Blows',
+          description: 'Do 12% more damage',
+          damage: 0.12,
+        },
+        {
+          name: 'Shield Slam',
+          description: 'Your stuns and ailments are 15% more likely',
+          inflict: 0.15,
+        },
+        {
+          name: 'Counterblow',
+          description:
+            'A 35% chance to strike back when a foe hits you up close',
+          counter: 0.35,
+        },
+        {
+          name: 'Breaker',
+          description: 'Hitting a weakness wears down guard by 1 more',
+          weakGuard: 1,
+        },
+        {
+          name: 'Juggernaut',
+          description: '25% more damage to foes above half HP',
+          healthy: 0.25,
+        },
+      ],
+    },
+    {
+      name: 'Oath',
+      talents: [
+        {
+          name: 'Watchful',
+          description: 'Start every battle protected',
+          start: ['protect'],
+        },
+        {
+          name: 'Steady Breath',
+          description: 'Regain 4% of your MP every turn',
+          mpTurn: 0.04,
+        },
+        {
+          name: 'Resolve',
+          description: 'Your Burst gauge fills 30% faster',
+          burstGain: 0.3,
+        },
+        {
+          name: 'Shield Oath',
+          description: 'Your shields hold 40% more',
+          shieldPower: 0.4,
+        },
+        {
+          name: 'Ever Ready',
+          description: 'Your Burst gauge starts battles 30% full',
+          burstStart: 30,
+        },
+      ],
+    },
+  ],
+  Paladin: [
+    {
+      name: 'Light',
+      talents: [
+        {
+          name: 'Blessed Hands',
+          description: 'Your healing is 25% stronger',
+          heal: 0.25,
+        },
+        {
+          name: 'Devotion',
+          description: 'Your skills cost 15% less MP',
+          cost: -0.15,
+        },
+        {
+          name: 'Beacon',
+          description: 'Healing past full HP becomes a shield',
+          overflow: 1,
+        },
+        {
+          name: 'Dawn Grace',
+          description: 'The party starts every battle regenerating',
+          partyStart: ['regen'],
+        },
+        {
+          name: 'Martyr',
+          description:
+            'The first ally to fall in a battle gets back up instead',
+          angel: 1,
+        },
+      ],
+    },
+    {
+      name: 'Retribution',
+      talents: [
+        {
+          name: 'Zeal',
+          description: 'Do 12% more damage',
+          damage: 0.12,
+        },
+        {
+          name: 'Sacred Edge',
+          description: '20% more damage when hitting a weakness',
+          weak: 0.2,
+        },
+        {
+          name: 'Righteous',
+          description: 'Felling a foe restores 10% of your HP',
+          killHeal: 0.1,
+        },
+        {
+          name: 'Crusader',
+          description: 'Critical hits are 10% more likely',
+          crit: 10,
+        },
+        {
+          name: 'Final Verdict',
+          description: '25% more damage to staggered or ailing foes',
+          ailing: 0.25,
+        },
+      ],
+    },
+    {
+      name: 'Protection',
+      talents: [
+        {
+          name: 'Faith Armor',
+          description: 'Take 10% less damage',
+          taken: -0.1,
+        },
+        {
+          name: 'Holy Bulwark',
+          description: 'Your shields hold 40% more',
+          shieldPower: 0.4,
+        },
+        {
+          name: 'Aura Mastery',
+          description: 'The party takes another 5% less damage',
+          partyTaken: -0.05,
+        },
+        {
+          name: 'Retaliate',
+          description:
+            'A 30% chance to strike back when a foe hits you up close',
+          counter: 0.3,
+        },
+        {
+          name: 'Guardian',
+          description: 'Survive one deadly blow a battle',
+          lastStand: 1,
+        },
+      ],
+    },
+  ],
+  'Death Knight': [
+    {
+      name: 'Blood',
+      talents: [
+        {
+          name: 'Bloodlust',
+          description: 'Heal 6% more of the damage you deal',
+          leech: 0.06,
+        },
+        {
+          name: 'Iron Blood',
+          description: 'Blood skills cost 30% less HP',
+          bloodCost: -0.3,
+        },
+        {
+          name: 'Vampiric',
+          description: 'Felling a foe restores 12% of your HP',
+          killHeal: 0.12,
+        },
+        {
+          name: 'Undying',
+          description: 'Survive one deadly blow a battle',
+          lastStand: 1,
+        },
+        {
+          name: 'Blood Frenzy',
+          description: 'Do 30% more damage while below half HP',
+          lowHp: 0.3,
+        },
+      ],
+    },
+    {
+      name: 'Frost',
+      talents: [
+        {
+          name: 'Rime',
+          description: 'Your ailments are 15% more likely',
+          inflict: 0.15,
+        },
+        {
+          name: 'Frozen Heart',
+          description: 'Every foe starts battles chilled',
+          foeStart: ['chill'],
+        },
+        {
+          name: 'Shatter Ice',
+          description: '20% more damage when hitting a weakness',
+          weak: 0.2,
+        },
+        {
+          name: 'Icy Talons',
+          description: 'A 10% chance to act twice in a row',
+          again: 0.1,
+        },
+        {
+          name: 'Deathchill',
+          description: '30% more damage to staggered or ailing foes',
+          ailing: 0.3,
+        },
+      ],
+    },
+    {
+      name: 'Unholy',
+      talents: [
+        {
+          name: 'Dark Might',
+          description: 'Do 10% more damage',
+          damage: 0.1,
+        },
+        {
+          name: 'Plaguebringer',
+          description: 'Attacks have a 25% chance to poison',
+          venom: 0.25,
+        },
+        {
+          name: 'Festering',
+          description: 'Your ailments drain 50% more',
+          drainPower: 0.5,
+        },
+        {
+          name: 'Contagion',
+          description: "A felled foe's ailments pass to another",
+          spread: 1,
+        },
+        {
+          name: 'Soul Feast',
+          description: 'Felling a foe restores 15% of your MP',
+          killMp: 0.15,
+        },
+      ],
+    },
+  ],
+  Monk: [
+    {
+      name: 'Fist',
+      talents: [
+        {
+          name: 'Hard Fists',
+          description: 'Do 10% more damage',
+          damage: 0.1,
+        },
+        {
+          name: 'Combo',
+          description: 'Skills with several blows strike once more',
+          combo: 1,
+        },
+        {
+          name: 'Weak Point',
+          description: 'Hitting a weakness wears down guard by 1 more',
+          weakGuard: 1,
+        },
+        {
+          name: 'Momentum',
+          description: 'A 12% chance to act twice in a row',
+          again: 0.12,
+        },
+        {
+          name: 'Perfect Form',
+          description: 'Critical hits are 15% more likely',
+          crit: 15,
+        },
+      ],
+    },
+    {
+      name: 'Wind',
+      talents: [
+        {
+          name: 'Light Step',
+          description: 'Dodge 6% more of the attacks',
+          dodge: 0.06,
+        },
+        {
+          name: 'Counter',
+          description:
+            'A 35% chance to strike back when a foe hits you up close',
+          counter: 0.35,
+        },
+        {
+          name: 'Flowing',
+          description: 'Defending also quickens you',
+          defends: ['haste'],
+        },
+        {
+          name: 'Gale',
+          description: 'Your Burst gauge fills 30% faster',
+          burstGain: 0.3,
+        },
+        {
+          name: 'Untouchable',
+          description: 'Dodge another 8% of the attacks',
+          dodge: 0.08,
+        },
+      ],
+    },
+    {
+      name: 'Spirit',
+      talents: [
+        {
+          name: 'Meditation',
+          description: 'Regain 5% of your MP every turn',
+          mpTurn: 0.05,
+        },
+        {
+          name: 'Inner Fire',
+          description: 'Do 20% more damage while above half MP',
+          fullMp: 0.2,
+        },
+        {
+          name: 'Chi Flow',
+          description: 'Start every battle regenerating',
+          start: ['regen'],
+        },
+        {
+          name: 'Serenity',
+          description: 'Regain 4% of your HP every turn',
+          hpTurn: 0.04,
+        },
+        {
+          name: 'Enlightened',
+          description: 'Your Burst gauge starts battles 40% full',
+          burstStart: 40,
+        },
+      ],
+    },
+  ],
+  Beastmaster: [
+    {
+      name: 'Hound',
+      talents: [
+        {
+          name: 'Well Fed',
+          description: 'Your hound bites 25% harder',
+          petPower: 0.25,
+        },
+        {
+          name: 'Pack Tactics',
+          description: 'A 25% chance your hound bites twice',
+          petTwice: 0.25,
+        },
+        {
+          name: 'Savage Bite',
+          description: "A 30% chance your hound's bites expose foes",
+          petExpose: 0.3,
+        },
+        {
+          name: 'Alpha',
+          description: 'Your hound bites another 35% harder',
+          petPower: 0.35,
+        },
+        {
+          name: 'Loyal Guard',
+          description:
+            'Your hound guards the party: everyone takes 5% less damage',
+          partyTaken: -0.05,
+        },
+      ],
+    },
+    {
+      name: 'Hunter',
+      talents: [
+        {
+          name: 'Tracker',
+          description: '20% more damage to foes above half HP',
+          healthy: 0.2,
+        },
+        {
+          name: 'Keen Eye',
+          description: 'Critical hits are 10% more likely',
+          crit: 10,
+        },
+        {
+          name: 'Trapper',
+          description: 'Your ailments are 20% more likely',
+          inflict: 0.2,
+        },
+        {
+          name: 'Predator',
+          description: '25% more damage to staggered or ailing foes',
+          ailing: 0.25,
+        },
+        {
+          name: 'Apex',
+          description: 'Felling a foe restores 10% of your HP',
+          killHeal: 0.1,
+        },
+      ],
+    },
+    {
+      name: 'Wild',
+      talents: [
+        {
+          name: 'Thick Hide',
+          description: 'Take 8% less damage',
+          taken: -0.08,
+        },
+        {
+          name: 'Wild Heart',
+          description: 'Regain 4% of your HP every turn',
+          hpTurn: 0.04,
+        },
+        {
+          name: 'Call of Pack',
+          description: 'Your Burst gauge fills 30% faster',
+          burstGain: 0.3,
+        },
+        {
+          name: 'Feral Sense',
+          description: 'Dodge 8% of the attacks',
+          dodge: 0.08,
+        },
+        {
+          name: "Nature's Bond",
+          description: 'The party starts every battle regenerating',
+          partyStart: ['regen'],
         },
       ],
     },

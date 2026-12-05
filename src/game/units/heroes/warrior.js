@@ -55,7 +55,7 @@ export let Warrior = new Phaser.Class({
 // stats gained per level, also used to recruit heroes at higher levels and upgrade old saves
 Warrior.growth = { hp: 10, mp: 5, damage: 4, magic: 1, speed: 1 }
 // shown on the party selection screen
-Warrior.description = 'Melee tank'
+Warrior.description = 'Heavy hitter'
 Warrior.sprite = { texture: 'hero-warrior', frame: 'down0' }
 Warrior.baseStats = {
   type: 'Warrior',

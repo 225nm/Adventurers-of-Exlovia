@@ -20,6 +20,11 @@ const STARTER_GEAR = {
   Mage: { weapon: 'Oak Staff', armor: 'Mage Robe' },
   Warlock: { weapon: 'Oak Staff', armor: 'Mage Robe' },
   Priest: { weapon: 'Oak Staff', armor: 'Mage Robe' },
+  Knight: { weapon: 'Iron Sword', armor: 'Chain Mail' },
+  Paladin: { weapon: 'Iron Sword', armor: 'Chain Mail' },
+  'Death Knight': { weapon: 'Iron Sword', armor: 'Chain Mail' },
+  Monk: { weapon: 'Hand Wraps', armor: 'Leather Armor' },
+  Beastmaster: { weapon: 'Iron Sword', armor: 'Leather Armor' },
 }
 
 // The buildings, left to right as they stand in town. cost builds it, 0 means it stands from the start.
@@ -121,6 +126,19 @@ export const BUILDINGS = [
         prices: [60],
         hero: 'Warlock',
       },
+      ...[
+        ['Knight', 60],
+        ['Paladin', 80],
+        ['Monk', 80],
+        ['Beastmaster', 100],
+        ['Death Knight', 100],
+      ].map(([hero, price]) => ({
+        key: hero.toLowerCase().replace(/ /g, ''),
+        name: hero,
+        description: `The ${hero} joins the guild`,
+        prices: [price],
+        hero,
+      })),
       {
         key: 'veterans',
         name: 'Veterans',

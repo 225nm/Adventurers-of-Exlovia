@@ -12,7 +12,7 @@ import { Talents } from '../talents'
 import { Run, AREA_KINDS } from '../run'
 import { enemiesIndex } from '../units/enemies/enemiesIndex'
 import { itemIndex } from '../items/itemIndex'
-import { heroesIndex } from '../units/heroes/heroesIndex'
+import { heroesIndex, heroKey } from '../units/heroes/heroesIndex'
 import { Town } from '../town'
 import { Trials } from '../trials'
 
@@ -91,7 +91,7 @@ export let CampScene = new Phaser.Class({
       const [x, y, left] = PLACES[i]
       this.add.ellipse(x, y - 1, 34, 7, 0x050818, 0.5).setDepth(y - 0.5)
       this.add
-        .image(x, y, `battler-${hero.type.toLowerCase()}`)
+        .image(x, y, `battler-${heroKey(hero.type)}`)
         .setOrigin(0.5, 1)
         .setFlipX(left)
         .setDepth(y)

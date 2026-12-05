@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { heroKey } from '../units/heroes/heroesIndex'
 import { Music } from '../audio/music'
 import { Sfx } from '../audio/sfx'
 import { Fx } from '../fx'
@@ -115,7 +116,7 @@ export let GameOverScene = new Phaser.Class({
       const x = Math.round(160 + (i - (party.length - 1) / 2) * 62)
       Fx.shadow(this, x, 168, 46, 0.5)
       const body = this.add
-        .image(x, 152, `battler-${hero.type.toLowerCase()}`)
+        .image(x, 152, `battler-${heroKey(hero.type)}`)
         .setAngle(i % 2 ? 90 : -90)
         // the weapon points up, not into the ground
         .setFlipX(i % 2 === 1)

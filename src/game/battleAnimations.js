@@ -63,6 +63,7 @@ const CALLOUTS = [
   ['survived', 'SURVIVED!', '#ffe27a'],
   ['again', 'AGAIN!', '#9fe8ff'],
   ['kept', 'NOT USED UP!', '#9fe8ff'],
+  ['covered', 'COVER!', '#bfe4ff'],
   ['dodged', 'DODGE', '#9fe8ff'],
   ['staggered', 'STAGGER!', '#ffe27a'],
   ['crit', 'CRITICAL!', '#ff8a5a'],

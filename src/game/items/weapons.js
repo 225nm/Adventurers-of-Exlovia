@@ -19,6 +19,16 @@ export const HuntingBow = {
   tier: 1,
 }
 
+// light wraps for the Monk's fists
+export const HandWraps = {
+  name: 'Hand Wraps',
+  description: 'Attack +3, speed +1',
+  slot: 'weapon',
+  attack: 3,
+  speed: 1,
+  tier: 1,
+}
+
 export const OakStaff = {
   name: 'Oak Staff',
   description: 'Magic +3',

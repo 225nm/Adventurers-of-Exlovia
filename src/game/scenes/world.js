@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { heroKey } from '../units/heroes/heroesIndex'
 import { Music } from '../audio/music.js'
 import { Sfx } from '../audio/sfx.js'
 import { Progression } from '../progression.js'
@@ -96,7 +97,7 @@ export var WorldScene = new Phaser.Class({
     this.player = this.physics.add.sprite(
       this.done.x || layout.start.x,
       this.done.y || layout.start.y,
-      `map-${leader.toLowerCase()}`
+      `map-${heroKey(leader)}`
     )
     // collide with the feet only, so the head can overlap trees above
     const { width, height } = this.player
