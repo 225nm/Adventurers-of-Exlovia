@@ -4,8 +4,10 @@ import { Sfx } from '../audio/sfx'
 import { Fx } from '../fx'
 import { BATTLE_PIXEL } from '../art/pixel'
 import { Run } from '../run'
+import { Legacy } from '../legacy'
 
-// Shown when every hero has fallen, which ends the run. Returns to the title screen
+// Shown when every hero has fallen, which ends the run. The renown it earned stays with the town, where
+// the next run sets out from
 export let GameOverScene = new Phaser.Class({
   Extends: Phaser.Scene,
 
@@ -38,10 +40,19 @@ export let GameOverScene = new Phaser.Class({
         )
         .setFont('pressstartb'),
     ]
+    text.push(
+      this.add
+        .pixelText(
+          160,
+          116,
+          `+${run.renown || 0} renown for the town   (${Legacy.load().renown} to spend)`
+        )
+        .setFont('pressstarty')
+    )
     if (earned.length) {
       text.push(
         this.add
-          .pixelText(160, 112, `New keepsake: ${earned.join(', ')}`)
+          .pixelText(160, 130, `New keepsake: ${earned.join(', ')}`)
           .setFont('pressstarty')
       )
     }
@@ -63,7 +74,7 @@ export let GameOverScene = new Phaser.Class({
     })
 
     let prompt = this.add
-      .pixelText(160, 216, 'Press Z to return to the title')
+      .pixelText(160, 216, 'Press Z to return to town')
       .setAlpha(0)
     this.tweens.add({ targets: prompt, alpha: 1, delay: 1500, duration: 500 })
     // the words stay crisp, away from the scene's grading and vignette
@@ -71,7 +82,7 @@ export let GameOverScene = new Phaser.Class({
 
     // input only after a moment, so a key held from the battle doesn't skip the screen
     this.time.delayedCall(1500, () => {
-      this.input.keyboard.once('keydown-Z', this.returnToTitle, this)
+      this.input.keyboard.once('keydown-Z', this.returnToTown, this)
     })
   },
 
@@ -135,11 +146,11 @@ export let GameOverScene = new Phaser.Class({
     })
   },
 
-  returnToTitle: function () {
+  returnToTown: function () {
     Sfx.confirm()
     this.scene.stop('BattleScene')
     this.scene.stop('UIScene')
     this.scene.stop('WorldScene')
-    this.scene.start('TitleScene')
+    this.scene.start('TownScene')
   },
 })

@@ -5,6 +5,7 @@ import { Progression } from '../progression.js'
 import { Loot } from '../loot.js'
 import { Run, AREA_KINDS } from '../run.js'
 import { Legacy } from '../legacy.js'
+import { Town } from '../town'
 import { generateMap, TILE } from '../mapgen.js'
 import { saveSystem } from '../save.js'
 import { enemiesIndex } from '../units/enemies/enemiesIndex.js'
@@ -687,7 +688,11 @@ export var WorldScene = new Phaser.Class({
   onTakeStairs: function () {
     if (this.descending || this.transitioning || this.boss) return
     this.descending = true
-    this.registry.set('floorMessage', Run.leaveArea(this.registry))
+    // renown for the area just cleared, kept by the town
+    const renown = Town.areaRenown(this.registry.get('floor'))
+    Town.earn(this.registry, renown)
+    const message = Run.leaveArea(this.registry)
+    this.registry.set('floorMessage', `${message}   +${renown} renown`)
     const deepest = this.registry.get('floor')
     const earned = Legacy.record((legacy) => {
       legacy.deepest = Math.max(legacy.deepest, deepest)

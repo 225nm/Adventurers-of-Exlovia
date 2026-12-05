@@ -1,7 +1,8 @@
 import { Run } from './run'
 
-// What outlasts a run: how far the party has ever come, and the keepsakes that earned. One keepsake can
-// be taken along on each new run. Stored apart from the save, which is gone when the party falls
+// What outlasts a run: how far the party has ever come, the keepsakes that earned, and the town with the
+// renown to build it (see town.js). One keepsake can be taken along on each new run. Stored apart from
+// the save, which is gone when the party falls
 const KEY = 'exlovia_legacy'
 
 // earned is asked with the legacy: { runs, wins, deepest, bosses }
@@ -56,13 +57,25 @@ const KEEPSAKES = [
 ]
 
 export const Legacy = {
+  // renown and town are the town's (see town.js)
   load: function () {
-    const empty = { runs: 0, wins: 0, deepest: 0, bosses: 0 }
+    const empty = { runs: 0, wins: 0, deepest: 0, bosses: 0, town: {} }
+    let legacy
     try {
-      return { ...empty, ...JSON.parse(localStorage.getItem(KEY)) }
+      legacy = { ...empty, ...JSON.parse(localStorage.getItem(KEY)) }
     } catch {
-      return empty
+      legacy = { ...empty }
     }
+    // a legacy from before the town gets renown for what its runs did
+    if (legacy.renown === undefined) {
+      legacy.renown =
+        25 * legacy.runs +
+        40 * legacy.bosses +
+        120 * legacy.wins +
+        5 * legacy.deepest
+    }
+    legacy.town = { ...legacy.town }
+    return legacy
   },
   // Changes the legacy and returns the names of the keepsakes that earned
   record: function (change) {

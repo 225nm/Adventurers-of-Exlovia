@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { heroesIndex } from '../units/heroes/heroesIndex'
-import { Party } from '../party'
+import { Town } from '../town'
 import { Run } from '../run'
 import { Legacy } from '../legacy'
 import { saveSystem } from '../save'
@@ -30,6 +30,8 @@ export let PartySelectScene = new Phaser.Class({
 
   create: function () {
     this.classes = Object.keys(heroesIndex)
+    // the level the town's guild sends heroes out at
+    this.level = Town.startLevel()
     this.cursor = 0
     this.picks = []
     this.confirmBox = null
@@ -51,7 +53,12 @@ export let PartySelectScene = new Phaser.Class({
     const firstUi = this.children.list.length
     this.add.pixelText(160, 14, 'CHOOSE YOUR PARTY').setFont('pressstarty')
     this.add
-      .pixelText(160, 28, `Pick ${PARTY_SIZE}, a third joins you soon after`)
+      .pixelText(
+        160,
+        28,
+        `Pick ${PARTY_SIZE}, a third joins you soon after` +
+          (this.level > 1 ? `   Level ${this.level}` : '')
+      )
       .setFont('pressstartg')
 
     const middle = (this.classes.length - 1) / 2
@@ -67,11 +74,13 @@ export let PartySelectScene = new Phaser.Class({
     this.input.keyboard.on('keydown', this.handleInput, this)
   },
 
-  // A card with the hero's battle sprite, role and level 1 stats. The card is a window with a silver
-  // frame, swapped for a gold one while the cursor is on it
+  // A card with the hero's battle sprite, role and the stats they set out with. The card is a window with
+  // a silver frame, swapped for a gold one while the cursor is on it. Heroes who haven't joined the town's
+  // guild yet stand in shadow
   createCard: function (type, x) {
     const HeroClass = heroesIndex[type]
-    const stats = HeroClass.baseStats
+    const stats = Town.hero(type, this.level)
+    const locked = Town.locked(type)
     const left = x - CARD_W / 2
     const frames = {
       silver: Ui.window(this, left, CARD_TOP, CARD_W, CARD_H),
@@ -95,7 +104,25 @@ export let PartySelectScene = new Phaser.Class({
     const hero = this.add
       .image(x, HERO_Y, `battler-${type.toLowerCase()}`)
       .setOrigin(0.5, 1)
-    this.add.pixelText(x, 116, type.toUpperCase())
+    this.add
+      .pixelText(x, 116, type.toUpperCase())
+      .setFont(locked ? 'pressstartg' : 'pressstart')
+    if (locked) {
+      hero.setTint(0x141428)
+      this.add.pixelText(x, 136, 'Not in the').setFont('pressstartg')
+      this.add.pixelText(x, 148, 'guild yet').setFont('pressstartg')
+      this.add.pixelText(x, 168, 'Join at the').setFont('pressstartb')
+      this.add.pixelText(x, 180, 'Guild Hall').setFont('pressstartb')
+      return {
+        frames,
+        glow,
+        pedestal,
+        hero,
+        x,
+        locked,
+        badge: this.add.pixelText(0, 0, ''),
+      }
+    }
     this.add.pixelText(x, 128, HeroClass.description).setFont('pressstartb')
     ;[
       `HP  ${stats.maxHp}`,
@@ -156,7 +183,7 @@ export let PartySelectScene = new Phaser.Class({
         this.picks.pop()
       } else {
         this.input.keyboard.off('keydown', this.handleInput, this)
-        this.scene.start('TitleScene')
+        this.scene.start('TownScene')
         return
       }
     }
@@ -164,6 +191,10 @@ export let PartySelectScene = new Phaser.Class({
   },
 
   togglePick: function (type) {
+    if (Town.locked(type)) {
+      Sfx.error()
+      return
+    }
     if (this.picks.includes(type)) {
       Sfx.cancel()
       this.picks = this.picks.filter((pick) => pick !== type)
@@ -282,7 +313,7 @@ export let PartySelectScene = new Phaser.Class({
     this.game.inventory.items = []
     this.registry.set(
       'partyData',
-      this.picks.map((type) => Party.createHero(type, 1))
+      this.picks.map((type) => Town.hero(type, this.level))
     )
     this.registry.set('bestiary', {})
     this.registry.set('gold', 0)
@@ -295,6 +326,8 @@ export let PartySelectScene = new Phaser.Class({
       registry: this.registry,
       inventory: this.game.inventory,
     })
+    // and what the town's market sends along
+    Town.supplies({ registry: this.registry, inventory: this.game.inventory })
     this.scene.start('WorldScene')
   },
 })

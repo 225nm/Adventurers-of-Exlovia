@@ -12,6 +12,7 @@ import { StatsScene } from './game/scenes/heroStats'
 import { OptionsScene } from './game/scenes/options'
 import { GameOverScene } from './game/scenes/gameover'
 import { PartySelectScene } from './game/scenes/partyselect'
+import { TownScene } from './game/scenes/town'
 import { CampScene } from './game/scenes/camp'
 import { EndingScene } from './game/scenes/ending'
 import { BoonScene } from './game/scenes/boon'
@@ -49,6 +50,7 @@ var config = {
     BootScene,
     TitleScene,
     PartySelectScene,
+    TownScene,
     WorldScene,
     BattleScene,
     UIScene,

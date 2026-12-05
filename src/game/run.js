@@ -4,6 +4,7 @@ import { enemiesIndex } from './units/enemies/enemiesIndex'
 import { Party } from './party'
 import { Progression } from './progression'
 import { heroesIndex } from './units/heroes/heroesIndex'
+import { Town } from './town'
 
 // A run is one adventure: areas the player picks a path through, each different every time. It is made
 // of parts that each end in the lair of a boss. The third boss is the Elder Dragon, and beating it wins
@@ -12,7 +13,7 @@ import { heroesIndex } from './units/heroes/heroesIndex'
 // The run is a plain object in registry.run, saved with the game:
 //   seed, part (from 1), step (areas into the part), length (areas in this part, the last is the lair)
 //   beaten: bosses beaten   recruitAt: how deep the third hero joins   extraPath: from a keepsake
-//   names: area names used so far   boons: names of the boons found
+//   names: area names used so far   boons: names of the boons found   renown: earned on this run
 //   area: where the party is   paths: where they can go next (at camp)
 //   recruits: the heroes offering to join at the camp, one of them can
 //   done: what has happened in the area: { chests, foes, shrines } as indexes, boss, x, y
@@ -177,8 +178,9 @@ export const Run = {
       hero.mp = Math.min(hero.maxMp, hero.mp + Math.ceil(hero.maxMp / 2))
     })
     if (party.length < PARTY_MAX && !run.recruits && depth >= run.recruitAt) {
-      const others = Object.keys(heroesIndex).filter(
-        (type) => !party.some((hero) => hero.type === type)
+      // the heroes the town's guild has
+      const others = Town.classes().filter(
+        (type) => heroesIndex[type] && !party.some((hero) => hero.type === type)
       )
       run.recruits = shuffle(others).slice(0, RECRUITS)
       message = 'Travelers by the fire offer to join you'
@@ -195,17 +197,19 @@ export const Run = {
     run.paths = this.rollPaths(run, depth)
     return message
   },
-  // The level heroes join at: the party's average
+  // The level heroes join at: the party's average, and more with the town's Seasoned Travelers
   recruitLevel: function (registry) {
     const party = registry.get('partyData')
-    return Math.round(
-      party.reduce((sum, hero) => sum + hero.level, 0) / party.length
+    return (
+      Math.round(
+        party.reduce((sum, hero) => sum + hero.level, 0) / party.length
+      ) + Town.recruitBonus()
     )
   },
   // One of the heroes offering to join does
   recruit: function (registry, type) {
     const party = registry.get('partyData')
-    party.push(Party.createHero(type, this.recruitLevel(registry)))
+    party.push(Town.hero(type, this.recruitLevel(registry)))
     registry.set('partyData', party)
     this.of(registry).recruits = null
   },

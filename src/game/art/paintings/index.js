@@ -14,6 +14,15 @@ import {
   stairs,
   shrine,
 } from './mapArt'
+import {
+  guildHall,
+  trainingYard,
+  armory,
+  market,
+  buildingPlot,
+  signpost,
+  townSquare,
+} from './town'
 
 // Every painting, by the texture keys it is loaded as. Each painting is rasterized once per key, at
 // `size` times its layout size (sharp at that size, instead of scaling one picture down). The
@@ -31,6 +40,14 @@ const PAINTINGS = [
   { paint: chest, keys: { chest: 1 } },
   { paint: stairs, keys: { stairs: 1 } },
   { paint: shrine, keys: { shrine: 1 } },
+  // the town's buildings, the plot of one not built yet, its signpost and square
+  { paint: guildHall, keys: { 'town-guild': 1 } },
+  { paint: trainingYard, keys: { 'town-training': 1 } },
+  { paint: armory, keys: { 'town-armory': 1 } },
+  { paint: market, keys: { 'town-market': 1 } },
+  { paint: buildingPlot, keys: { 'town-plot': 1 } },
+  { paint: signpost, keys: { 'town-signpost': 1 } },
+  { paint: townSquare, keys: { 'town-square': 1 } },
   // backdrops, as wide as the screen
   { paint: battlefield, keys: { 'battle-bg': 1 } },
   { paint: nightCastle, keys: { 'title-bg': 1 } },

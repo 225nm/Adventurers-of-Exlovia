@@ -13,7 +13,7 @@ import { Run, AREA_KINDS } from '../run'
 import { enemiesIndex } from '../units/enemies/enemiesIndex'
 import { itemIndex } from '../items/itemIndex'
 import { heroesIndex } from '../units/heroes/heroesIndex'
-import { Party } from '../party'
+import { Town } from '../town'
 
 const ADD = Phaser.BlendModes.ADD
 const FIRE = { x: 214, y: 186 }
@@ -397,7 +397,7 @@ export let CampScene = new Phaser.Class({
   buyRow: function (item) {
     const inventory = this.game.inventory
     const owned = inventory.items.find(({ name }) => name === item.name)
-    const price = Gold.price(item)
+    const price = Math.round(Gold.price(item) * Town.priceFactor())
     return {
       label: item.name + (owned ? `  (${owned.qty})` : ''),
       detail: `${price} G`,
@@ -490,7 +490,7 @@ export let CampScene = new Phaser.Class({
     const level = Run.recruitLevel(this.registry)
     this.openList('WHO JOINS YOUR PARTY?', () =>
       recruits.map((type) => {
-        const hero = Party.createHero(type, level)
+        const hero = Town.hero(type, level)
         return {
           label: type,
           detail: heroesIndex[type].description,

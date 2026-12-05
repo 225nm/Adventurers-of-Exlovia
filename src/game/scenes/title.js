@@ -185,8 +185,8 @@ export var TitleScene = new Phaser.Class({
     this.scene.start(atCamp ? 'CampScene' : 'WorldScene')
   },
 
-  // Starts a new game: the party selection screen sets up the party and clears the old save
+  // Starts a new game in the town, where the party sets out from. The old save is cleared when it does
   startNewGame: function () {
-    this.scene.start('PartySelectScene')
+    this.scene.start('TownScene')
   },
 })

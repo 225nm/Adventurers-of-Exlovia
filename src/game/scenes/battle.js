@@ -20,6 +20,7 @@ import { burstSkills } from '../skills/burstSkills'
 import { Talents, arcaneBolt } from '../talents'
 import { Run } from '../run'
 import { Legacy } from '../legacy'
+import { Town, RENOWN } from '../town'
 import { Gold } from '../gold'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
@@ -136,6 +137,8 @@ export var BattleScene = new Phaser.Class({
     // saved data
     let partyData = this.registry.get('partyData')
     this.heroes = []
+    // what the town's training yard teaches everyone
+    const townPerks = Town.perks()
 
     // populate hero array with save data
     for (let i = 0; i < partyData.length; i++) {
@@ -165,6 +168,7 @@ export var BattleScene = new Phaser.Class({
       hero.weaponElement = Equipment.getTraits(partyData[i], 'element')[0]
       hero.weaponInflict = Equipment.getTraits(partyData[i], 'inflict')[0]
       hero.perks = Talents.perks(partyData[i])
+      Talents.addPerks(hero.perks, townPerks)
       Run.boons(this.registry).forEach((boon) => {
         Talents.addPerks(hero.perks, boon)
         hero.crit += boon.crit || 0
@@ -847,7 +851,9 @@ export var BattleScene = new Phaser.Class({
     // opens the stairs it guarded
     let ending = false
     if (this.enemies.some((enemy) => enemy.boss)) {
+      const part = Run.of(this.registry).part
       ending = Run.beatBoss(this.registry)
+      Town.earn(this.registry, RENOWN.boss * Math.min(part, 3))
       this.earn((legacy) => {
         legacy.bosses += 1
         if (ending) legacy.wins += 1
@@ -863,9 +869,12 @@ export var BattleScene = new Phaser.Class({
     if (this.game.inventory) {
       totalLoot.forEach((drop) => this.game.inventory.addItem(drop, 1))
     }
+    // the town's study hall teaches heroes to learn more from each battle
+    totalXp = Math.round(totalXp * Town.xpFactor())
     for (let i = 0; i < this.heroes.length; i++) {
       this.heroes[i].xp += totalXp
     }
+    Town.earn(this.registry, RENOWN.battle)
 
     let gold = Gold.reward(this.enemies, this.heroes)
     this.registry.set('gold', (this.registry.get('gold') || 0) + gold)

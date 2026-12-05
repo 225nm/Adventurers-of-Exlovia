@@ -5,6 +5,7 @@ What is in Adventurers of Exlovia and how it works. The history at the end lists
 ## Contents
 
 - [Runs](#runs)
+- [The town](#the-town)
 - [Combat](#combat)
 - [Heroes and skills](#heroes-and-skills)
 - [Talents](#talents)
@@ -19,7 +20,7 @@ What is in Adventurers of Exlovia and how it works. The history at the end lists
 
 Every adventure is a run. No two are alike: the areas, their foes, their treasure and the way through them are different each time. The goal is to slay the Elder Dragon, which is 9 to 12 areas in. You can go on after the ending for as long as the party lasts.
 
-**If the whole party falls, the run is over and its save is deleted.** Only your keepsakes remain. Heroes who fall in a battle you win get up with 1 HP.
+**If the whole party falls, the run is over and its save is deleted.** Only your keepsakes and the renown it earned for the town remain. Heroes who fall in a battle you win get up with 1 HP.
 
 ### Areas and paths
 
@@ -79,6 +80,69 @@ At the start of a run you pick one keepsake to bring along. They are earned by h
 | Torn Map      | One more path to choose from at every camp | Beat 3 bosses, over any number of runs |
 | Dragon Crown  | Start with two random boons                | Slay the Elder Dragon                  |
 
+## The town
+
+Between runs your heroes live in the town of Hearthvale. New Game takes you there, and so does the end of every run. Walk to the signpost on the right to choose your party and set out. Use left and right to pick a building and Z to build it or look inside.
+
+Every run earns **renown**, which the town keeps even when the party falls:
+
+- clearing an area: 4, and 2 more for each area deep (6 for the first area, 8 for the second, and so on)
+- each battle won: 1
+- each boss: 30 in the first part of a run, 60 in the second and 90 from the third part on
+
+The camp shows what each area earned, and the game over screen what the whole run did. A run that falls in the second part earns about 100, a run that slays the Elder Dragon about 350.
+
+Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs a fully built town wins about 57% of runs, against 33% for a bare one. Everything together costs 2450 renown.
+
+| Building      | Cost to build         | What it offers                       |
+| ------------- | --------------------- | ------------------------------------ |
+| Guild Hall    | Stands from the start | Heroes join the guild here           |
+| Training Yard | 60                    | Drills that make every hero stronger |
+| Armory        | 60                    | Gear for heroes to set out with      |
+| Market        | 40                    | Supplies and gold to set out with    |
+
+### Guild Hall
+
+| Upgrade            | Price of each rank | What each rank does                   |
+| ------------------ | ------------------ | ------------------------------------- |
+| Priest             | 60                 | The Priest joins the guild            |
+| Warlock            | 60                 | The Warlock joins the guild           |
+| Veterans           | 200                | New parties set out a level higher    |
+| Seasoned Travelers | 100                | Heroes met at camp are a level higher |
+
+### Training Yard
+
+| Upgrade       | Price of each rank | What each rank does                 |
+| ------------- | ------------------ | ----------------------------------- |
+| Hearty Meals  | 50, 100            | Every hero has 6 more max HP        |
+| Sword Drills  | 70, 140            | Everyone does 2% more damage        |
+| Shield Drills | 70, 140            | Everyone takes 2% less damage       |
+| Battle Focus  | 90                 | Burst gauges start battles 10% full |
+| Study Hall    | 100                | 5% more XP from battles             |
+
+### Armory
+
+| Upgrade        | Price of each rank | What each rank does                  |
+| -------------- | ------------------ | ------------------------------------ |
+| Starter Arms   | 50                 | Heroes set out with a fitting weapon |
+| Starter Armor  | 50                 | Heroes set out with fitting armor    |
+| Tempered Steel | 100                | Weapons start forged once            |
+| Fitted Plates  | 90                 | Armor starts forged once             |
+
+### Market
+
+| Upgrade        | Price of each rank | What each rank does             |
+| -------------- | ------------------ | ------------------------------- |
+| Provisions     | 25, 50, 75         | Set out with 2 more Potions     |
+| Mana Stores    | 40, 80             | Set out with another Elixir     |
+| Full Purse     | 40, 80, 120        | Set out with 50 more gold       |
+| Phoenix Plumes | 70                 | Set out with a Phoenix Plume    |
+| Guild Prices   | 80, 160            | The camp's trader asks 10% less |
+
+The Armory's weapons and armor depend on the hero: the Warrior gets an Iron Sword and Chain Mail, the Ranger a Hunting Bow and Leather Armor, and the Mage, Warlock and Priest an Oak Staff and a Mage Robe. The Market's supplies come on top of your keepsake.
+
+If you played before the town was built, you start with renown for your past runs: 25 for each run, 40 for each boss beaten, 120 for each win and 5 for each area of your deepest run.
+
 ## Combat
 
 Each round, everyone acts in order of speed. The strip at the left edge of the screen shows who is next. On their turn a hero can:
@@ -134,7 +198,7 @@ Poison, burn, curse and regen have a quarter of their effect on bosses. Poison, 
 
 ## Heroes and skills
 
-There are five heroes. You pick two at the start, and at the first or second camp you choose which of the other three joins as the third, at the party's level. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
+There are five heroes. The Warrior, Mage and Ranger are in the guild from the start, and the Warlock and Priest join it through the Guild Hall in town. You pick two at the start, and at the first or second camp you choose which of the other heroes in the guild joins as the third, at the party's level. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
 
 ### Warrior
 
@@ -472,7 +536,7 @@ A boss acts twice a round. At half its HP it rages: it shakes off its ailments, 
 Enemies carry gold, more the further you get, and bosses carry 12 times as much. Between two areas the party rests at a camp, which restores half their HP and MP. Winning a battle also restores 10% of max MP. At the camp you can:
 
 - **Party** and **Items**: the same pages as in the world menu.
-- **Trade**: buy consumables, a few pieces of equipment and a seed. The equipment and the seed are different at every camp. Things sell for half their price.
+- **Trade**: buy consumables, a few pieces of equipment and a seed. The equipment and the seed are different at every camp. Things sell for half their price. The town's Guild Prices make buying cheaper.
 - **Forge**: upgrade a hero's weapon or armor, up to 10 times each. The first upgrade costs 60 gold, and each one after it 60 more than the last. A weapon upgrade gives +2 attack (+2 magic for the Mage, Warlock and Priest) and an armor upgrade +1 defense and +1 magic defense. Upgrades belong to the hero, so they stay when you change equipment.
 - **Retrain**: forget a hero's talents and get the points back, for 30 gold and 10 more per level.
 - **Boons**: see the boons the party has.
@@ -510,6 +574,7 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 | Maps of the areas             | `mapgen.js`                          |
 | Boons and shrines             | `boons.js`, `scenes/boon.js`         |
 | Keepsakes                     | `legacy.js`                          |
+| The town and renown           | `town.js`, `scenes/town.js`          |
 | Enemy strength and levels     | `progression.js`                     |
 | Talents                       | `talents.js`                         |
 | Gold, prices and the forge    | `gold.js`                            |
@@ -527,6 +592,9 @@ Newest first.
 
 ### 2026-12-05
 
+- The town of Hearthvale: runs earn renown, which builds the Guild Hall's, Training Yard's, Armory's and Market's upgrades for every run after
+- The Warlock and Priest join through the town's Guild Hall
+- The end of a run returns to the town, and New Game starts there
 - Seven new enemies: the Wolf, Viper, Storm Hawk, Treant, Golem, Black Knight and Crystal Golem
 - Three new bosses, each with its own accessory: the Storm Roc (Storm Feather), the Forest Warden (Heartwood) and the Fallen King (Fallen Crown)
 - At the end of the first two parts the camp offers two of the bosses not yet beaten, so each run meets different ones
