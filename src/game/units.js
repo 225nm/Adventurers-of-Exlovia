@@ -65,9 +65,11 @@ export var Unit = new Phaser.Class({
     // deadly blows this unit can survive: { left }, shared by the party for a guardian angel
     this.saves = []
     this.survived = false
-    // turns left of each status, and how strongly each drains (from the talents of whoever caused it)
+    // turns left of each status, how strongly each drains (from the talents of whoever caused it) and who
+    // caused it
     this.statuses = {}
     this.statusPower = {}
+    this.statusFrom = {}
     // HP the unit's shield has left
     this.shieldHp = 0
     // a strong attack being prepared for the next turn
@@ -208,12 +210,13 @@ export var Unit = new Phaser.Class({
   },
   // Gives the unit a status, or renews it. Returns whether it took hold. power multiplies what it
   // drains each turn, and extra adds turns
-  addStatus: function (name, { power = 1, extra = 0 } = {}) {
+  addStatus: function (name, { power = 1, extra = 0, from = null } = {}) {
     if (!this.living || this.wards.includes(name)) return false
     if (STATUSES[name].bad && this.statuses.grace !== undefined) return false
     // bosses have two turns a round
     this.statuses[name] = (STATUSES[name].turns + extra) * (this.boss ? 2 : 1)
     this.statusPower[name] = power
+    this.statusFrom[name] = from
     if (['stagger', 'stun', 'silence'].includes(name)) this.charging = null
     return true
   },
@@ -242,7 +245,14 @@ export var Unit = new Phaser.Class({
   // Runs the unit's statuses at the start of its turn: they count down, hurt or heal. Returns the HP
   // lost and gained, and whether the turn is lost
   startTurn: function () {
-    const result = { drain: 0, heal: this.regen, mp: this.mpRegen, skip: false }
+    // drained: who caused each drain and how much it took, for those who feed on it
+    const result = {
+      drain: 0,
+      heal: this.regen,
+      mp: this.mpRegen,
+      skip: false,
+      drained: [],
+    }
     Object.keys(this.statuses).forEach((name) => {
       this.statuses[name] -= 1
       if (this.statuses[name] < 0) {
@@ -256,7 +266,12 @@ export var Unit = new Phaser.Class({
       // bosses have far too much HP to lose a part of it
       const part = this.maxHp * (this.boss ? 0.25 : 1)
       const power = this.statusPower[name] || 1
-      if (status.drain) result.drain += Math.ceil(part * status.drain * power)
+      if (status.drain) {
+        const drain = Math.ceil(part * status.drain * power)
+        result.drain += drain
+        if (this.statusFrom[name])
+          result.drained.push([this.statusFrom[name], drain])
+      }
       if (status.heal) result.heal += Math.ceil(part * status.heal)
       if (status.skip) result.skip = true
     })

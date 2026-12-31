@@ -43,6 +43,7 @@ export var Pet = new Phaser.Class({
     this.level = master.level
     this.statuses = master.statuses
     this.statusPower = master.statusPower
+    this.statusFrom = master.statusFrom
     this.perks = { inflict: perks.inflict || 0 }
     this.weaponInflict = perks.petExpose
       ? { status: 'expose', chance: perks.petExpose }

@@ -56,6 +56,8 @@ export let Warrior = new Phaser.Class({
 Warrior.growth = { hp: 10, mp: 5, damage: 4, magic: 1, speed: 1 }
 // shown on the party selection screen
 Warrior.description = 'Heavy hitter'
+// Defending also restores this part of the Warrior's max HP
+Warrior.traits = { defendHeal: 0.2 }
 Warrior.sprite = { texture: 'hero-warrior', frame: 'down0' }
 Warrior.baseStats = {
   type: 'Warrior',

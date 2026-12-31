@@ -279,7 +279,7 @@ There are ten heroes. The Warrior, Mage and Ranger are in the guild from the sta
 
 ### Warrior
 
-Strong and tough, with a sword (blade attacks).
+Strong and tough, with a sword (blade attacks). The Warrior heals by bracing: Defend also restores a fifth of their max HP.
 
 | Skill            | Level | MP  | Target      | What it does                      |
 | ---------------- | ----- | --- | ----------- | --------------------------------- |
@@ -331,7 +331,7 @@ Fast, with a bow (arrow attacks) and a knack for critical hits.
 
 ### Warlock
 
-Frail, with dark spells that hurt a little at first and much more over time: curses that drain foes, ailments that weaken them, and Void, which tears harder at a foe for every ailment it has. The Ogre Chief, the Crimson Sage and the Fallen King resist dark, so the Warlock's curses do most of the work against them.
+Frail, with dark spells that hurt a little at first and much more over time: curses that drain foes, ailments that weaken them, and Void, which tears harder at a foe for every ailment it has. The Ogre Chief, the Crimson Sage and the Fallen King resist dark, so the Warlock's curses do most of the work against them. The Warlock lives on what their poisons and curses take: each time one of them drains a foe, the Warlock regains 5% of what it drained.
 
 | Skill         | Level | MP  | Target   | What it does                   |
 | ------------- | ----- | --- | -------- | ------------------------------ |
@@ -861,6 +861,7 @@ Newest first.
 
 ### 2026-12-31
 
+- The Warrior regains a fifth of their max HP when defending, and the Warlock regains 5% of what their poisons and curses drain from foes. The Priest is no longer the only hero who keeps a party standing
 - Rebalanced for a roguelike's rhythm, measured against Slay the Spire, Hades, Balatro, Monster Train, Into the Breach, Dead Cells, Risk of Rain 2 and FTL: the first win usually comes within the first few runs, building the whole town takes about twenty, and the share of runs won climbs from about one in five to about one in two on the way. Runs that fall mostly do so early and at bosses rather than in ordinary battles
 - Every building and upgrade in town costs twice as much
 - Big enemies (dragons, golems, treants and the Black Knight) take more room in a battle, so packs of three of them no longer wipe out healthy parties

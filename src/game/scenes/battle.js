@@ -362,7 +362,7 @@ export var BattleScene = new Phaser.Class({
   },
   // Applies what the unit's statuses did at the start of its turn, returns whether there was anything
   // to see
-  showTurnStart: function (unit, { drain, heal, mp, skip }) {
+  showTurnStart: function (unit, { drain, heal, mp, skip, drained = [] }) {
     if (skip) {
       let name = unit.statuses.stagger !== undefined ? 'stagger' : 'stun'
       this.events.emit('Message', `${unit.type} ${STATUSES[name].verb}!`)
@@ -376,6 +376,12 @@ export var BattleScene = new Phaser.Class({
       if (!unit.living) BattleAnimations.death(this, unit)
       else BattleAnimations.flash(this, unit)
       this.showSurvival(unit)
+      // the Warlock drinks part of what its poisons and curses take
+      drained.forEach(([source, amount]) => {
+        let part = source.living && source.perks && source.perks.ailmentLeech
+        let drunk = part ? source.heal(Math.ceil(amount * part)) : 0
+        if (drunk) BattleAnimations.damageNumber(this, source, drunk, 0x8dff7a)
+      })
     }
     unit.updateBadges()
     return !!(drain || healed)
@@ -562,11 +568,17 @@ export var BattleScene = new Phaser.Class({
         2 + Math.round(attacker.maxMp * 0.06),
         attacker.maxMp - attacker.mp
       )
-      attacker.heal(0, mp)
+      // and the Warrior gets their wind back while bracing
+      let hp = attacker.heal(
+        Math.ceil(attacker.maxHp * (attacker.perks.defendHeal || 0)),
+        mp
+      )
+      if (hp) BattleAnimations.damageNumber(this, attacker, hp, 0x8dff7a)
       BattleAnimations.guard(this, attacker)
+      let gained = [hp && `${hp} HP`, mp && `${mp} MP`].filter(Boolean)
       this.events.emit(
         'Message',
-        `${attacker.type} defends${mp > 0 ? ` and recovers ${mp} MP` : ''}`
+        `${attacker.type} defends${gained.length ? ` and recovers ${gained.join(' and ')}` : ''}`
       )
       this.endTurn(900)
       return
@@ -777,7 +789,7 @@ export var BattleScene = new Phaser.Class({
   // How the attacker's talents make the statuses they cause stronger and longer
   statusBoost: function (attacker) {
     let { drainPower, lasting } = attacker.perks
-    return { power: 1 + (drainPower || 0), extra: lasting || 0 }
+    return { power: 1 + (drainPower || 0), extra: lasting || 0, from: attacker }
   },
   // Heroes' Burst gauges fill as they land hits and take them. An attack on several foes counts as one
   fillBurst: function (attacker, target, dealt, hit, skill, targets) {

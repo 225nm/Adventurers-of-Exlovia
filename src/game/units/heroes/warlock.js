@@ -55,6 +55,8 @@ export let Warlock = new Phaser.Class({
 Warlock.growth = { hp: 6, mp: 7, damage: 2, magic: 3, speed: 1 }
 // shown on the party selection screen
 Warlock.description = 'Dark magic'
+// The Warlock heals for this part of what its poisons and curses drain from foes
+Warlock.traits = { ailmentLeech: 0.05 }
 Warlock.baseStats = {
   type: 'Warlock',
   hp: 76,
