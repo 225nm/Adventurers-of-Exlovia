@@ -388,6 +388,14 @@ export const golemSprite = (colors) => {
 // Recolored kin, and the bosses: the same monsters in grander colors, shown larger
 export const crystalGolemSprite = () =>
   golemSprite({ stone: RAMPS.crystal, rune: RAMPS.violet, moss: RAMPS.plum })
+export const magmaGolemSprite = () =>
+  golemSprite({ stone: RAMPS.brown, rune: RAMPS.fire, moss: RAMPS.scarlet })
+export const shadowWolfSprite = () =>
+  wolfSprite({
+    fur: RAMPS.shadow,
+    belly: RAMPS.violet,
+    eye: ['#7ae8ff', '#e8fdff'],
+  })
 export const bossRocSprite = () =>
   hawkSprite({ feather: RAMPS.purple, chest: RAMPS.white, spark: RAMPS.brass })
 export const bossWardenSprite = () =>

@@ -850,6 +850,12 @@ Any enemy can live in an area from the one listed on, and early types grow stron
 
 A battle has one or two enemies in the first area, two until the fourth and two or three after that. Enemies with 150 HP or more in the table are big and take the room of one and a half: no more than two of them fight together, and when a battle only has room for two, a big one comes alone.
 
+Some enemies fight in ways of their own:
+
+- **Cutpurse**: Pilfer steals part of the party's gold (10 plus 15% of what it carries), and on its next turn the thief runs off with it, giving no XP, gold or loot. Beat it first, or stun, stagger or silence it to stop the escape, and the gold comes back with the rest of the battle's gold.
+- **Shadow Wolf**: Call the Pack brings another Shadow Wolf into the battle, while it has had fewer than three foes. The others step aside to make room.
+- **Magma Golem**: its molten skin has an even chance to burn a hero who strikes it up close (physical attacks that are not arrows). Spells and arrows are safe.
+
 | Enemy         | From area | HP  | Weak to                | Resists          | Guard | Skills                                       |
 | ------------- | --------- | --- | ---------------------- | ---------------- | ----- | -------------------------------------------- |
 | Bat           | 1         | 35  | Arrow, Lightning, Ice  | -                | 2     | Bite                                         |
@@ -859,6 +865,7 @@ A battle has one or two enemies in the first area, two until the fourth and two 
 | Goblin        | 2         | 80  | Blade, Ice             | -                | 2     | Twin Slash                                   |
 | Ogre          | 2         | 100 | Arrow, Fire            | -                | 3     | Smash (charged)                              |
 | Viper         | 2         | 70  | Ice, Blade             | -                | 2     | Poison Fang, Coil Strike (charged)           |
+| Cutpurse      | 3         | 70  | Arrow, Lightning       | -                | 2     | Pilfer, Dirty Trick                          |
 | Frost Wisp    | 3         | 75  | Fire, Blade            | Ice              | 2     | Frost, Hailstorm                             |
 | O. Dragon     | 3         | 175 | Ice, Arrow             | Fire             | 4     | Scorch, Inferno (charged)                    |
 | Storm Hawk    | 3         | 85  | Arrow, Ice             | Lightning        | 3     | Talon Dive, Thunderclap                      |
@@ -866,7 +873,9 @@ A battle has one or two enemies in the first area, two until the fourth and two 
 | Treant        | 4         | 150 | Fire, Blade            | Ice              | 4     | Root Snare, Spore Cloud, Regrowth            |
 | B. Dragon     | 5         | 240 | Lightning, Blade, Fire | Ice              | 5     | Frost Breath, Absolute Zero (charged)        |
 | Golem         | 5         | 200 | Lightning, Ice         | Blade            | 5     | Rock Slam (charged), Harden                  |
+| Shadow Wolf   | 5         | 85  | Light, Fire            | Dark             | 2     | Shadow Fang, Call the Pack                   |
 | Black Knight  | 6         | 210 | Light, Lightning       | Blade, Dark      | 5     | Dark Slash, Shield Wall, Execution (charged) |
+| Magma Golem   | 6         | 200 | Ice, Lightning         | Fire             | 5     | Lava Spray, Eruption (charged)               |
 | Crystal Golem | 7         | 230 | Blade, Dark            | Light, Ice, Fire | 5     | Prism Beam, Refract, Crystal Slam (charged)  |
 
 ### Bosses
@@ -908,7 +917,8 @@ Seeds cost 260 gold, the Camp Kit 160 and the Phoenix Plume 60.
 
 ## Menus, saving and sound
 
-- **World menu** (C): party, items, boons, save, options and quit, and the party's gold. The party page leads to each hero's stats, skills and talents.
+- **World menu** (C): party, items, boons, bestiary, save, options and quit, and the party's gold. The party page leads to each hero's stats, skills and talents.
+- **Bestiary**: every kind of foe met on this run, with its sprite, its HP, attack, speed, guard and XP this deep in the run, its skills, what it is immune to and what it drops. Under STRUCK BY are the seven kinds of attack: the ones the party has tried on it show whether it is weak (WEAK), resists (RESISTS) or neither (-), the others show a ?. Bosses are listed in red, and foes living in the current area are marked.
 - **Saving**: the game saves after each victory, at shrines, when you reach the camp or leave it, when you quit and from the menu. Continue puts you back where you were, with the area as you left it. The save is deleted when the party falls. Saves from older versions go on as a run at the same depth, with some boons to make up for the ones they missed.
 - **Sound**: all music and sound effects are made by the game itself, and the volumes are in the options.
 - **Battle speed**: the options (from the title or the world menu) can make battles play twice as fast: every animation, pause and enemy turn. Choose 1x or 2x with left and right. Walking the map and the menus outside battle keep their speed.
@@ -928,6 +938,7 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 | Runs, areas, paths and bosses | `run.js`                             |
 | Maps of the areas             | `mapgen.js`                          |
 | Boons and shrines             | `boons.js`, `scenes/boon.js`         |
+| Bestiary                      | `scenes/bestiary.js`                 |
 | Keepsakes                     | `legacy.js`                          |
 | The town and renown           | `town.js`, `scenes/town.js`          |
 | Bounties                      | `bounties.js`                        |
@@ -950,6 +961,8 @@ Newest first.
 
 ### 2026-12-31
 
+- A bestiary in the world menu: the foes met on this run, how strong they are this deep, and the weaknesses the party has found
+- Three new foes with tricks of their own: the Cutpurse steals gold and runs off with it, the Shadow Wolf calls its pack into the battle, and the Magma Golem's molten skin burns heroes who strike it up close
 - Wayside events: lanterns by the road mark nine kinds of encounters (a healing spring, a chained chest, a blood altar, a peddler, dice, an old veteran, an ember anvil, a lost traveler and a starlit pool), each a choice that trades HP, gold or a Potion for something else. A new kind of path, the Crossroads, has three of them
 - Six more wayside events (a bandit camp, a caravan ambush, a cursed idol, a ruined library, a wounded knight and a wheel of fate). Some choices start a battle, and some lay a bane on the party: one of seven curses that last until a boss is beaten or an event washes them away
 - Ten new boons, five of them with a price (Glass Blade, Iron Vow, Miser's Oath, Red Covenant, Thorned Crown), and weapons and armor with perks: Ember Rod, Thirsting Blade, Headsman Axe, Windrunner Bow, Thornmail and Stargazer Robe

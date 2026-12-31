@@ -237,26 +237,12 @@ export var BattleScene = new Phaser.Class({
     this.registry.set('bestiary', bestiary)
 
     for (let i = 0; i < enemyAmount; i++) {
-      let type = types[i]
-      let enemy = new enemiesIndex[type](this, 0, 0)
-      placeUnit(enemy, boss ? BOSS_SLOT : ENEMY_SLOTS[enemyAmount][i])
-      enemy.startHover()
-      Progression.scaleEnemy(
-        enemy,
-        floor,
-        type,
-        Run.kind(this.registry),
-        Run.of(this.registry).part
+      let enemy = this.addEnemy(
+        types[i],
+        boss ? BOSS_SLOT : ENEMY_SLOTS[enemyAmount][i]
       )
-      // and harder still on a trial
-      Trials.toughen(enemy, Run.of(this.registry))
       // the foe touched on the map leads, and may be an elite
       if (i === 0 && !boss && this.eliteId !== null) Progression.elite(enemy)
-      enemy.tested = bestiary[type] = bestiary[type] || []
-      this.add.existing(enemy)
-      // wisps and the like light up the field around them
-      enemy.glow = Fx.creatureGlow(this, enemy, enemy.texture.key, 1.6)
-      this.enemies.push(enemy)
     }
     this.heroes
       .flatMap((hero) => hero.perks.foeStart || [])
@@ -283,6 +269,133 @@ export var BattleScene = new Phaser.Class({
       callback: this.nextTurn,
       callbackScope: this,
     })
+  },
+  // An enemy of this type standing on slot, as strong as this deep in the run makes it
+  addEnemy: function (type, slot) {
+    let run = Run.of(this.registry)
+    let enemy = new enemiesIndex[type](this, 0, 0)
+    placeUnit(enemy, slot)
+    enemy.startHover()
+    let floor = this.registry.get('floor') || 1
+    Progression.scaleEnemy(
+      enemy,
+      floor,
+      type,
+      Run.kind(this.registry),
+      run.part
+    )
+    // and harder still on a trial
+    Trials.toughen(enemy, run)
+    let bestiary = this.registry.get('bestiary')
+    enemy.tested = bestiary[type] = bestiary[type] || []
+    this.add.existing(enemy)
+    // wisps and the like light up the field around them
+    enemy.glow = Fx.creatureGlow(this, enemy, enemy.texture.key, 1.6)
+    this.enemies.push(enemy)
+    return enemy
+  },
+  // Call the Pack: another foe joins the battle. Those standing step to the nearest of the places
+  // for three, and the newcomer takes the one left. Only while the battle has had fewer than three
+  // foes, so the enemy list never grows past three
+  summon: function (caller, skill) {
+    let free = [...ENEMY_SLOTS[3]]
+    this.enemies
+      .filter((enemy) => enemy.living)
+      .forEach((enemy) => {
+        let away = (slot) =>
+          Math.hypot(enemy.x - slot[0], enemy.groundY + 1 - slot[1])
+        let slot = free.sort((a, b) => away(a) - away(b)).shift()
+        this.stepTo(enemy, slot)
+      })
+    let enemy = this.addEnemy(skill.summon, free[0])
+    this.units.push(enemy)
+    this.events.emit('Message', `${caller.type} ${skill.cry}`)
+    BattleAnimations.charge(this, caller, skill)
+    let x = enemy.x
+    enemy.x -= 50
+    enemy.alpha = 0
+    enemy.statusBar.alpha = 0
+    this.tweens.add({
+      targets: enemy,
+      x,
+      alpha: 1,
+      duration: 620,
+      delay: 300,
+      ease: 'Cubic.easeOut',
+      onComplete: () => {
+        if (!enemy.scene) return
+        enemy.updateStatusBar()
+        enemy.updateBadges()
+        this.tweens.add({ targets: enemy.statusBar, alpha: 1, duration: 200 })
+      },
+    })
+    this.scene.get('UIScene').remapEnemies()
+  },
+  // Moves a foe to another place on the field, its feet on slot
+  stepTo: function (enemy, [x, feetY]) {
+    this.tweens.killTweensOf(enemy)
+    let y = Math.round(
+      feetY - (enemy.hovering ? 9 : 0) - enemy.displayHeight / 2
+    )
+    enemy.setDepth(1 + feetY / 1000)
+    ;(enemy.badges || []).forEach((badge) => badge.setVisible(false))
+    enemy.statusBar.clear()
+    this.tweens.add({
+      targets: enemy,
+      x,
+      y,
+      groundY: feetY - 1,
+      duration: 500,
+      ease: 'Sine.easeInOut',
+      onComplete: () => {
+        if (!enemy.scene) return
+        enemy.updateStatusBar()
+        enemy.updateBadges()
+        enemy.startHover()
+      },
+    })
+  },
+  // The thief runs off with what it stole, out of the battle with no XP, gold or loot for it
+  flee: function (enemy) {
+    this.events.emit(
+      'Message',
+      `${enemy.type} escapes with ${enemy.stolen} gold!`
+    )
+    enemy.flee()
+    this.tweens.add({
+      targets: enemy,
+      x: enemy.x - 90,
+      alpha: 0,
+      duration: 700,
+      ease: 'Cubic.easeIn',
+      onComplete: () => enemy.scene && enemy.setVisible(false),
+    })
+  },
+  // Pilfer: takes part of the party's gold, then makes ready to run on the thief's next turn
+  steal: function (thief, skill) {
+    let gold = this.registry.get('gold') || 0
+    let taken = Math.min(gold, Math.round(10 + gold * skill.steal))
+    if (!taken) return null
+    this.registry.set('gold', gold - taken)
+    thief.stolen += taken
+    thief.gold += taken
+    thief.charging = { name: 'Escape', flee: true }
+    thief.chargeRound = this.round
+    // its marks are drawn once it is back from the lunge
+    this.time.delayedCall(900, () => thief.living && thief.updateBadges())
+    return `${thief.type} steals ${taken} gold and eyes the way out!`
+  },
+  // Molten skin: a hero striking the foe up close may catch its status
+  retaliate: function (attacker, target, skill, hit) {
+    let close = !attacker.ranged && (!skill || skill.type === 'physical')
+    let { retaliate } = target
+    if (!retaliate || !close || hit.dodged || !attacker.living) return null
+    if (!this.heroes.includes(attacker) || Math.random() > retaliate.chance) {
+      return null
+    }
+    if (!attacker.addStatus(retaliate.status)) return null
+    attacker.updateBadges()
+    return `${attacker.type} ${STATUSES[retaliate.status].verb}!`
   },
   // The Beastmaster's hound stands a little in front of its master, toward the foes (see pet.js)
   addPet: function (master) {
@@ -431,6 +544,16 @@ export var BattleScene = new Phaser.Class({
       enemy.charging = null
       enemy.updateBadges()
     }
+    if (skill && skill.flee) {
+      this.flee(enemy)
+      this.endTurn(1500)
+      return
+    }
+    if (skill && skill.summon) {
+      this.summon(enemy, skill)
+      this.endTurn(1900)
+      return
+    }
     let heroes = this.heroes.filter((hero) => hero.living)
     let targets
     if (skill && skill.type === 'support') {
@@ -482,8 +605,10 @@ export var BattleScene = new Phaser.Class({
     let usable = enemy.skills.filter(
       (skill) =>
         (!skill.rage || enemy.enraged) &&
-        (skill.type !== 'support' ||
-          this.enemySupportTargets(enemy, skill).length > 0)
+        (skill.summon
+          ? this.enemies.length < 3
+          : skill.type !== 'support' ||
+            this.enemySupportTargets(enemy, skill).length > 0)
     )
     return usable.length ? Phaser.Utils.Array.GetRandom(usable) : null
   },
@@ -785,7 +910,13 @@ export var BattleScene = new Phaser.Class({
           note = this.spreadFrom(attacker, target)
           if (note) notes.push(note)
         }
+        if (skill && skill.steal && attacker.living) {
+          note = this.steal(attacker, skill)
+          if (note) notes.push(note)
+        }
       }
+      let burned = this.retaliate(attacker, target, skill, hit)
+      if (burned) notes.push(burned)
       if (skill && skill.atone) this.atone(attacker, dealt * skill.atone)
       target.updateBadges()
       this.fillBurst(attacker, target, dealt, hit, skill, targets.length)
@@ -1064,14 +1195,16 @@ export var BattleScene = new Phaser.Class({
       if (ending) this.registry.set('trialOpened', Trials.clear(run))
     }
     let totalLoot = []
+    // those who ran off give nothing
+    let beaten = this.enemies.filter((enemy) => !enemy.fled)
     // add enemies xp and loot to totals, every loot table entry has its own drop chance
-    for (let i = 0; i < this.enemies.length; i++) {
-      let enemy = this.enemies[i]
+    for (let i = 0; i < beaten.length; i++) {
+      let enemy = beaten[i]
       totalXp += enemy.xpDrop
       totalLoot.push(...Loot.rollDrops(enemy))
     }
     // a beaten elite leaves a boon to choose on the map, and gear with the armory's Trophy Hunters
-    if (this.eliteId !== null) {
+    if (this.eliteId !== null && beaten.some((enemy) => enemy.elite)) {
       this.registry.set('eliteSpoils', this.eliteId)
       Legacy.count('elites')
       let floor = this.registry.get('floor') || 1
@@ -1089,12 +1222,12 @@ export var BattleScene = new Phaser.Class({
     }
     Town.earn(this.registry, RENOWN.battle)
 
-    let gold = Gold.reward(this.enemies, this.heroes)
+    let gold = Gold.reward(beaten, this.heroes)
     gold = Math.round(gold * (1 + (Trials.mods(run).gold || 0)))
     this.registry.set('gold', (this.registry.get('gold') || 0) + gold)
     // counted for the bounties on the town's notice board
     Legacy.record((legacy) => {
-      legacy.stats.foes = (legacy.stats.foes || 0) + this.enemies.length
+      legacy.stats.foes = (legacy.stats.foes || 0) + beaten.length
       legacy.stats.gold = (legacy.stats.gold || 0) + gold
     })
     this.registry.set('wins', (this.registry.get('wins') || 0) + 1)
@@ -1984,6 +2117,13 @@ export var UIScene = new Phaser.Class({
   remapEnemies: function () {
     var enemies = this.battleScene.enemies
     this.enemiesMenu.remap(enemies)
+    // a foe joining mid-battle remaps the list, the fallen stay out of it
+    enemies
+      .filter((enemy) => !enemy.living && enemy.menuItem)
+      .forEach((enemy) => {
+        enemy.menuItem.unitKilled()
+        enemy.menuItem = null
+      })
   },
   // Handle key input for menu navigation and selection
   onKeyInput: function (event) {

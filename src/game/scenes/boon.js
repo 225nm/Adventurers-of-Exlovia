@@ -89,6 +89,10 @@ export let BoonScene = new Phaser.Class({
 
   // The party's boons in two columns, and its banes after them in red
   createList: function () {
+    // the world menu's text would show through the glass
+    if (this.returnTo === 'WorldMenuScene') {
+      this.scene.setVisible(false, this.returnTo)
+    }
     const boons = [
       ...Run.boons(this.registry),
       ...Run.banes(this.registry).map((bane) => ({ ...bane, bane: true })),
@@ -141,6 +145,7 @@ export let BoonScene = new Phaser.Class({
   },
   close: function () {
     this.input.keyboard.off('keydown', this.handleInput, this)
+    this.scene.setVisible(true, this.returnTo)
     this.scene.stop()
     this.scene.resume(this.returnTo)
   },

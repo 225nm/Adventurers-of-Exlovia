@@ -495,6 +495,17 @@ export var Unit = new Phaser.Class({
     }
     this.updateStatusBar()
   },
+  // Leaves the battle alive (a thief running off): out of the fight, but not beaten
+  flee: function () {
+    this.fled = true
+    this.living = false
+    if (this.menuItem) this.menuItem.unitKilled()
+    this.menuItem = null
+    this.statuses = {}
+    this.charging = null
+    this.statusBar.visible = false
+    this.updateBadges()
+  },
   // removes unit, its gauge and shadow from screen
   destroy: function () {
     if (this.scene) {
@@ -554,6 +565,10 @@ export var Enemy = new Phaser.Class({
     // bosses: shown as the battle starts, and when they grow stronger at half their HP
     this.intro = stats.intro
     this.rage = stats.rage
+    // { status, chance } given to those who strike it up close (the Magma Golem)
+    this.retaliate = stats.retaliate
+    // gold it took from the party, given back if it is beaten (the Cutpurse)
+    this.stolen = 0
   },
 })
 // Base player character class

@@ -24,18 +24,23 @@ export let WorldMenuScene = new Phaser.Class({
       .setFont('pressstarty')
     // talent points waiting to be spent
     if (this.registry.get('partyData').some((h) => Talents.left(h) > 0)) {
-      this.add.image(134, 40, 'icon-burst').setScale(1.3)
+      this.add.image(134, 38, 'icon-burst').setScale(1.3)
     }
 
     // Menu options
     this.menuItems = []
-
-    this.setupMenuItem(100, 40, 'PARTY', 'PartyMenu')
-    this.setupMenuItem(100, 65, 'ITEMS', 'ItemMenu')
-    this.setupMenuItem(100, 90, 'BOONS', 'Boons')
-    this.setupMenuItem(100, 115, 'SAVE', 'SaveGame')
-    this.setupMenuItem(100, 140, 'OPTIONS', 'Options')
-    this.setupMenuItem(100, 165, 'QUIT', 'TitleScene')
+    const entries = [
+      ['PARTY', 'PartyMenu'],
+      ['ITEMS', 'ItemMenu'],
+      ['BOONS', 'Boons'],
+      ['BESTIARY', 'Bestiary'],
+      ['SAVE', 'SaveGame'],
+      ['OPTIONS', 'Options'],
+      ['QUIT', 'TitleScene'],
+    ]
+    entries.forEach(([text, action], i) =>
+      this.setupMenuItem(100, 38 + i * 21, text, action)
+    )
 
     this.menuIndex = 0
     this.updateMenuVisuals()
@@ -135,6 +140,9 @@ export let WorldMenuScene = new Phaser.Class({
     } else if (selection === 'Boons') {
       this.scene.pause()
       this.scene.launch('BoonScene', { returnTo: 'WorldMenuScene' })
+    } else if (selection === 'Bestiary') {
+      this.scene.pause()
+      this.scene.launch('BestiaryScene', { returnTo: 'WorldMenuScene' })
     } else if (selection === 'ItemMenu') {
       this.scene.stop('PartyScene')
       this.input.keyboard.off('keydown', this.handleInput, this)

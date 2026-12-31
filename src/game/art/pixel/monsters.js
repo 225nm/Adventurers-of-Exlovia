@@ -197,10 +197,14 @@ const wisp = (ramp, dark) => {
 export const wispFireSprite = () => wisp(RAMPS.fire, '#5a1008')
 export const wispIceSprite = () => wisp(RAMPS.ice, '#10285c')
 
-// A goblin: a hooded bandit with a scarf over its face and a dagger in each hand
-export const goblinSprite = () => {
+// A goblin: a hooded bandit with a scarf over its face and a dagger in each hand. colors replaces
+// ramps, for the cutpurse
+export const goblinSprite = (colors) => {
   const p = new TonePainting(104, 84, 10)
-  const { goblin, hood, leather, brown, red, steel, brass } = RAMPS
+  const { goblin, hood, leather, brown, red, steel, brass } = {
+    ...RAMPS,
+    ...colors,
+  }
   const foot = (x, light) => {
     p.form(
       brown,
@@ -824,6 +828,9 @@ const dragon = (scale, wing) => {
 }
 export const dragonOrangeSprite = () => dragon(RAMPS.scarlet, RAMPS.red)
 export const dragonBlueSprite = () => dragon(RAMPS.azure, RAMPS.purple)
+// the goblin cutpurse, in a thief's dark hood and a plum scarf
+export const cutpurseSprite = () =>
+  goblinSprite({ hood: RAMPS.shadow, red: RAMPS.plum, leather: RAMPS.grey })
 
 // The bosses are the same monsters in grander colors, shown larger
 export const bossOgreSprite = () =>

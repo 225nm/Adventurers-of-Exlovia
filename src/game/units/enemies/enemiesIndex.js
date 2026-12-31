@@ -12,6 +12,9 @@ import { archmage } from './archmage'
 import { elderDragon } from './elderDragon'
 import { wolf } from './wolf'
 import { viper } from './viper'
+import { shadowWolf } from './shadowWolf'
+import { magmaGolem } from './magmaGolem'
+import { cutpurse } from './cutpurse'
 import { stormHawk } from './stormHawk'
 import { treant } from './treant'
 import { golem } from './golem'
@@ -71,4 +74,7 @@ export const enemiesIndex = {
   stormRoc,
   forestWarden,
   fallenKing,
+  shadowWolf,
+  magmaGolem,
+  cutpurse,
 }
