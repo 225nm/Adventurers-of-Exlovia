@@ -43,21 +43,41 @@ Enemies get stronger and loot gets better with every area.
 
 ### Wayside events
 
-A lantern on a post marks something waiting by the road. Walk into it to see what it is and choose what to do: every choice trades something (HP, gold, a Potion) for something else. With X you can come back later. Once you have chosen, the lantern goes out. Each kind of event comes at most once a run while there are others, and the gold they ask grows with every area.
+A lantern on a post marks something waiting by the road. Walk into it to see what it is and choose what to do: every choice trades something (HP, gold, a Potion) for something else. With X you can come back later. Once you have chosen, the lantern goes out. Some choices start a battle. Each kind of event comes at most once a run while there are others, and the gold they ask grows with every area.
 
-| Event             | Choices                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Healing Spring    | Drink (restore 40% of HP and MP), or fill flasks (2 Potions, a Hi-Potion from area 4)                                    |
-| Chained Chest     | Break the chains: a fine piece of gear, but everyone loses 15% of their max HP                                           |
-| Blood Altar       | Offer blood (a random boon, everyone loses 25% of their max HP) or gold (a random boon for 70 gold and 25 more per area) |
-| Wandering Peddler | Unknown gear for 50 gold and 15 more per area, or 2 Potions and an Elixir for 25 gold and 8 more per area                |
-| Dice by the Fire  | Bet 20 gold and 10 more per area to win or lose as much, or three times that bet for a 40% chance to win twice it        |
-| Old Veteran       | Spar (everyone gains 45% of a level's XP and loses 20% of their max HP) or listen (18% of a level's XP)                  |
-| Ember Anvil       | Forge the least forged weapon or armor of the party once, for free                                                       |
-| Lost Traveler     | Give a Potion or 20 gold and 6 more per area, and the town hears of it: renown, 8 and 2 more per area                    |
-| Starlit Pool      | Toss 25 gold and 10 more per area: a 30% chance of a random boon, 35% of restoring the party fully, otherwise nothing    |
+| Event             | Choices                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Healing Spring    | Drink (restore 40% of HP and MP), fill flasks (2 Potions, a Hi-Potion from area 4), or bathe to wash away the oldest bane                  |
+| Chained Chest     | Break the chains: a fine piece of gear, but everyone loses 15% of their max HP                                                             |
+| Blood Altar       | Offer blood (a random boon, everyone loses 25% of their max HP) or gold (a random boon for 70 gold and 25 more per area)                   |
+| Wandering Peddler | Unknown gear for 50 gold and 15 more per area, or 2 Potions and an Elixir for 25 gold and 8 more per area                                  |
+| Dice by the Fire  | Bet 20 gold and 10 more per area to win or lose as much, or three times that bet for a 40% chance to win twice it                          |
+| Old Veteran       | Spar (everyone gains 45% of a level's XP and loses 20% of their max HP) or listen (18% of a level's XP)                                    |
+| Ember Anvil       | Forge the least forged weapon or armor of the party once, for free                                                                         |
+| Lost Traveler     | Give a Potion or 20 gold and 6 more per area, and the town hears of it: renown, 8 and 2 more per area                                      |
+| Starlit Pool      | Toss 25 gold and 10 more per area: a 30% chance of a random boon, 35% of restoring the party fully, otherwise nothing                      |
+| Bandit Camp       | Raid it and fight an elite leader (a boon if you win), or sneak in: a 60% chance to steal 30 gold and 12 more per area, otherwise a battle |
+| Caravan Ambush    | Help the merchants: they pay 40 gold and 15 more per area, then you fight the monsters around them                                         |
+| Cursed Idol       | Take it (60 gold and 20 more per area, and a bane), or smash it to lift the oldest bane                                                    |
+| Ruined Library    | Study (the hero lowest in level gains a level), or take a Fire Bomb and a Frost Bomb                                                       |
+| Wounded Knight    | Give her a Potion and she gives you a piece of gear                                                                                        |
+| Wheel of Fate     | Spin it: even odds of a random boon or a random bane                                                                                       |
 
-HP lost to an event never takes a hero's last HP.
+HP lost to an event never takes a hero's last HP. A battle an event starts is fought with the area's foes, and Raid's elite leaves a boon like any elite.
+
+### Banes
+
+Some choices lay a bane on the party: a curse that lasts for the rest of the run, like a boon working against you. Banes are listed in red with the boons. Beating a boss lifts the oldest one, and the Healing Spring and the Cursed Idol can wash one away.
+
+| Bane          | What it does                        |
+| ------------- | ----------------------------------- |
+| Brittle Bones | Everyone takes 10% more damage      |
+| Dull Edge     | Everyone does 10% less damage       |
+| Thin Blood    | Healing skills are 25% weaker       |
+| Mana Leak     | Skills cost 20% more MP             |
+| Bold Foes     | Every foe starts battles with Power |
+| Leaden Limbs  | Everyone starts battles chilled     |
+| Hexed Purse   | 40% less gold from battles          |
 
 ### Elite foes
 
@@ -65,38 +85,48 @@ Wilds and hunting grounds each have one elite: a roaming enemy with a red star o
 
 ### Shrines and boons
 
-A shrine offers three boons, and you take one. Boons help the whole party and last for the run. Walk into a shrine to use it. With X you can leave it for later, and it will offer the same three. The party's boons are listed in the world menu and at the camp.
+A shrine offers three boons, and you take one. The last five below come with a price. Boons help the whole party and last for the run. Walk into a shrine to use it. With X you can leave it for later, and it will offer the same three. The party's boons are listed in the world menu and at the camp.
 
-| Boon            | What it does                                   |
-| --------------- | ---------------------------------------------- |
-| Ember Idol      | Everyone does 12% more damage                  |
-| Stone Heart     | Everyone takes 12% less damage                 |
-| Hunter's Horn   | 20% more damage to foes above half HP          |
-| Crow Feather    | 20% more damage to staggered or ailing foes    |
-| Prism           | 20% more damage when hitting a weakness        |
-| Cracked Shield  | Hitting a weakness wears down guard by 1 more  |
-| Blood Chalice   | Felling a foe restores 10% HP                  |
-| Storm Drum      | Burst gauges fill 30% faster                   |
-| Undying Ember   | Burst gauges stay 25% full after a Burst move  |
-| Silver Thorn    | A 30% chance to strike back at foes up close   |
-| Moon Veil       | A 10% chance to dodge any attack               |
-| Clover Crown    | Critical hits are 12% more likely              |
-| Broken Crown    | Critical hits do far more damage               |
-| Spring Water    | Everyone regains 4% of their HP each turn      |
-| Star Shard      | Everyone regains 4% of their MP each turn      |
-| Quill of Thrift | Skills cost 15% less MP                        |
-| Serpent Tooth   | Attacks have a 25% chance to poison            |
-| War Banner      | Everyone starts battles with Power             |
-| Tower Banner    | Everyone starts battles with Protect           |
-| Second Chance   | Everyone survives one deadly blow a battle     |
-| Quick Wind      | A 12% chance to act twice in a row             |
-| Frost Lily      | Every foe starts battles chilled               |
-| Lucky Rabbit    | 40% more gold, critical hits 6% more likely    |
-| Healer's Bell   | Healing 30% stronger, regain 3% HP a turn      |
-| Bat Fang        | Heal 12% of the damage you deal                |
-| Spell Ink       | 30% more damage with skills that hit all foes  |
-| Lion Heart      | 35% more damage while below half HP            |
-| Twin Charm      | Items work 40% better, 25% chance to keep them |
+| Boon            | What it does                                        |
+| --------------- | --------------------------------------------------- |
+| Ember Idol      | Everyone does 12% more damage                       |
+| Stone Heart     | Everyone takes 12% less damage                      |
+| Hunter's Horn   | 20% more damage to foes above half HP               |
+| Crow Feather    | 20% more damage to staggered or ailing foes         |
+| Prism           | 20% more damage when hitting a weakness             |
+| Cracked Shield  | Hitting a weakness wears down guard by 1 more       |
+| Blood Chalice   | Felling a foe restores 10% HP                       |
+| Storm Drum      | Burst gauges fill 30% faster                        |
+| Undying Ember   | Burst gauges stay 25% full after a Burst move       |
+| Silver Thorn    | A 30% chance to strike back at foes up close        |
+| Moon Veil       | A 10% chance to dodge any attack                    |
+| Clover Crown    | Critical hits are 12% more likely                   |
+| Broken Crown    | Critical hits do far more damage                    |
+| Spring Water    | Everyone regains 4% of their HP each turn           |
+| Star Shard      | Everyone regains 4% of their MP each turn           |
+| Quill of Thrift | Skills cost 15% less MP                             |
+| Serpent Tooth   | Attacks have a 25% chance to poison                 |
+| War Banner      | Everyone starts battles with Power                  |
+| Tower Banner    | Everyone starts battles with Protect                |
+| Second Chance   | Everyone survives one deadly blow a battle          |
+| Quick Wind      | A 12% chance to act twice in a row                  |
+| Frost Lily      | Every foe starts battles chilled                    |
+| Lucky Rabbit    | 40% more gold, critical hits 6% more likely         |
+| Healer's Bell   | Healing 30% stronger, regain 3% HP a turn           |
+| Bat Fang        | Heal 12% of the damage you deal                     |
+| Spell Ink       | 30% more damage with skills that hit all foes       |
+| Lion Heart      | 35% more damage while below half HP                 |
+| Twin Charm      | Items work 40% better, 25% chance to keep them      |
+| Reaper's Mark   | 25% more damage to foes below a third of HP         |
+| Kindling        | Attacks have a 20% chance to burn                   |
+| Winter's Bite   | 30% more damage to chilled foes                     |
+| Battle Rhythm   | Each attack that lands adds 2% damage, up to 10%    |
+| Comet Shard     | Burst gauges start battles half full                |
+| Glass Blade     | 25% more damage, but take 15% more                  |
+| Iron Vow        | Take 20% less damage, but do 10% less               |
+| Miser's Oath    | 80% more gold, but skills cost 15% more MP          |
+| Red Covenant    | Heal 15% of damage dealt, but healing is 30% weaker |
+| Thorned Crown   | 40% chance to strike back, but take 5% more damage  |
 
 ### Keepsakes
 
@@ -745,38 +775,44 @@ Rare. They raise a hero's stats permanently, and are used from the inventory.
 
 ### Weapons
 
-| Item           | Found from | What it does                   |
-| -------------- | ---------- | ------------------------------ |
-| Hand Wraps     | Area 1     | Attack +3, speed +1            |
-| Hunting Bow    | Area 1     | Attack +3                      |
-| Iron Sword     | Area 1     | Attack +4                      |
-| Oak Staff      | Area 1     | Magic +3                       |
-| Crystal Staff  | Area 3     | Magic +7                       |
-| Flame Sword    | Area 3     | Attack +7, strikes with fire   |
-| Frost Bow      | Area 3     | Attack +6, strikes with ice    |
-| Longbow        | Area 3     | Attack +7                      |
-| Steel Sword    | Area 3     | Attack +9                      |
-| Venom Fang     | Area 3     | Attack +6, attacks may poison  |
-| Archmage Staff | Area 6     | Magic +13                      |
-| Dawn Bow       | Area 6     | Attack +12, strikes with light |
-| Elven Bow      | Area 6     | Attack +13, Speed +3           |
-| Mythril Blade  | Area 6     | Attack +16                     |
-| Storm Blade    | Area 6     | Attack +13, adds lightning     |
+| Item            | Found from | What it does                          |
+| --------------- | ---------- | ------------------------------------- |
+| Hand Wraps      | Area 1     | Attack +3, speed +1                   |
+| Hunting Bow     | Area 1     | Attack +3                             |
+| Iron Sword      | Area 1     | Attack +4                             |
+| Oak Staff       | Area 1     | Magic +3                              |
+| Crystal Staff   | Area 3     | Magic +7                              |
+| Flame Sword     | Area 3     | Attack +7, strikes with fire          |
+| Frost Bow       | Area 3     | Attack +6, strikes with ice           |
+| Longbow         | Area 3     | Attack +7                             |
+| Steel Sword     | Area 3     | Attack +9                             |
+| Venom Fang      | Area 3     | Attack +6, attacks may poison         |
+| Ember Rod       | Area 3     | Magic +6, attacks may burn            |
+| Thirsting Blade | Area 3     | Attack +7, heal 8% of damage dealt    |
+| Archmage Staff  | Area 6     | Magic +13                             |
+| Dawn Bow        | Area 6     | Attack +12, strikes with light        |
+| Elven Bow       | Area 6     | Attack +13, Speed +3                  |
+| Mythril Blade   | Area 6     | Attack +16                            |
+| Storm Blade     | Area 6     | Attack +13, adds lightning            |
+| Headsman Axe    | Area 6     | Attack +14, +30% to foes below 1/3 HP |
+| Windrunner Bow  | Area 6     | Attack +11, 8% chance to act again    |
 
 ### Armor
 
-| Item          | Found from | What it does                  |
-| ------------- | ---------- | ----------------------------- |
-| Chain Mail    | Area 1     | Defense +3                    |
-| Leather Armor | Area 1     | Defense +1, Speed +1          |
-| Mage Robe     | Area 1     | Magic Defense +3              |
-| Flame Cloak   | Area 3     | DEF +3, M.Def +3, halves fire |
-| Frost Cloak   | Area 3     | DEF +3, M.Def +3, halves ice  |
-| Iron Plate    | Area 3     | Defense +6                    |
-| Silk Robe     | Area 3     | M.Def +6, Defense +1          |
-| Dragon Scale  | Area 6     | DEF +7, M.Def +6, halves fire |
-| Mythril Mail  | Area 6     | Defense +10, M.Def +2         |
-| Sage Robe     | Area 6     | M.Def +10, Magic +3           |
+| Item           | Found from | What it does                      |
+| -------------- | ---------- | --------------------------------- |
+| Chain Mail     | Area 1     | Defense +3                        |
+| Leather Armor  | Area 1     | Defense +1, Speed +1              |
+| Mage Robe      | Area 1     | Magic Defense +3                  |
+| Flame Cloak    | Area 3     | DEF +3, M.Def +3, halves fire     |
+| Frost Cloak    | Area 3     | DEF +3, M.Def +3, halves ice      |
+| Iron Plate     | Area 3     | Defense +6                        |
+| Thornmail      | Area 3     | DEF +5, 35% chance to strike back |
+| Silk Robe      | Area 3     | M.Def +6, Defense +1              |
+| Dragon Scale   | Area 6     | DEF +7, M.Def +6, halves fire     |
+| Mythril Mail   | Area 6     | Defense +10, M.Def +2             |
+| Sage Robe      | Area 6     | M.Def +10, Magic +3               |
+| Stargazer Robe | Area 6     | M.Def +8, regain 4% MP a turn     |
 
 ### Accessories
 
@@ -915,6 +951,8 @@ Newest first.
 ### 2026-12-31
 
 - Wayside events: lanterns by the road mark nine kinds of encounters (a healing spring, a chained chest, a blood altar, a peddler, dice, an old veteran, an ember anvil, a lost traveler and a starlit pool), each a choice that trades HP, gold or a Potion for something else. A new kind of path, the Crossroads, has three of them
+- Six more wayside events (a bandit camp, a caravan ambush, a cursed idol, a ruined library, a wounded knight and a wheel of fate). Some choices start a battle, and some lay a bane on the party: one of seven curses that last until a boss is beaten or an event washes them away
+- Ten new boons, five of them with a price (Glass Blade, Iron Vow, Miser's Oath, Red Covenant, Thorned Crown), and weapons and armor with perks: Ember Rod, Thirsting Blade, Headsman Axe, Windrunner Bow, Thornmail and Stargazer Robe
 - Elite foes: wilds and hunting grounds have a much tougher roaming foe, marked with a red star, that leaves a boon to choose when beaten
 - The camp has a campfire: once at each camp, rest, train, forage or meditate
 - A new skill for every hero: Rampage, Spectrum, Kill Shot, Epidemic, Atonement, Aegis Slam, Holy Charge, Blood Rite, Rising Fist and Frenzy, each with an effect of its own

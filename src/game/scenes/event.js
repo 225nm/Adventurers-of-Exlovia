@@ -6,6 +6,7 @@ import { HD } from '../hd'
 import { Run } from '../run'
 import { Legacy } from '../legacy'
 import { EVENTS } from '../events'
+import { Progression } from '../progression'
 
 const ADD = Phaser.BlendModes.ADD
 const CARD_W = 112
@@ -38,6 +39,7 @@ export let EventScene = new Phaser.Class({
     }
     this.index = 0
     this.result = null
+    this.fight = null
     this.add
       .pixelText(160, 38, this.event.name.toUpperCase(), 14)
       .setFont('pressstarty')
@@ -130,9 +132,11 @@ export let EventScene = new Phaser.Class({
         return
       }
       Sfx.boost()
-      const text = card.choice.apply(this.context)
+      const out = card.choice.apply(this.context)
+      // some choices lead to a battle, once the player has read what happened
+      this.fight = typeof out === 'string' ? null : out.fight
       this.finish()
-      this.showResult(text)
+      this.showResult(typeof out === 'string' ? out : out.text)
     }
   },
   // The event is over
@@ -145,5 +149,11 @@ export let EventScene = new Phaser.Class({
     this.input.keyboard.off('keydown', this.handleInput, this)
     this.scene.stop()
     this.scene.resume(this.returnTo)
+    if (this.fight) {
+      // a battle with the area's foes, led by an elite (numbered apart from the roaming ones)
+      const world = this.scene.get(this.returnTo)
+      const lead = Progression.pickEnemy(world.area.natives)
+      world.startEncounter(lead, this.fight.elite ? 50 + this.id : null)
+    }
   },
 })

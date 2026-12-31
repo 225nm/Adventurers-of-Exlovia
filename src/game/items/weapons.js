@@ -1,5 +1,6 @@
 // Weapons with attack boost basic attacks and physical skills, magic boosts spells
-// element adds a kind of attack (see combat.js), inflict gives basic attacks a chance of a status
+// element adds a kind of attack (see combat.js), inflict gives basic attacks a chance of a status, perks
+// work like talents' (see talents.js) while the weapon is held
 // tier 1 from floor 1, tier 2 from floor 3, tier 3 from floor 6
 
 // ---- tier 1 ----
@@ -130,5 +131,42 @@ export const ArchmageStaff = {
   description: 'Magic +13',
   slot: 'weapon',
   magic: 13,
+  tier: 3,
+}
+
+// ---- with perks ----
+export const ThirstingBlade = {
+  name: 'Thirsting Blade',
+  description: 'Attack +7, heal 8% of damage dealt',
+  slot: 'weapon',
+  attack: 7,
+  perks: { leech: 0.08 },
+  tier: 2,
+}
+
+export const EmberRod = {
+  name: 'Ember Rod',
+  description: 'Magic +6, attacks may burn',
+  slot: 'weapon',
+  magic: 6,
+  perks: { scorch: 0.25 },
+  tier: 2,
+}
+
+export const HeadsmanAxe = {
+  name: 'Headsman Axe',
+  description: 'Attack +14, +30% to foes below 1/3 HP',
+  slot: 'weapon',
+  attack: 14,
+  perks: { execute: 0.3 },
+  tier: 3,
+}
+
+export const WindrunnerBow = {
+  name: 'Windrunner Bow',
+  description: 'Attack +11, 8% chance to act again',
+  slot: 'weapon',
+  attack: 11,
+  perks: { again: 0.08 },
   tier: 3,
 }

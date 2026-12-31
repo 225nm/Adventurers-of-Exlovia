@@ -1,5 +1,6 @@
 import { seededRandom } from './art/world'
 import { boons, boonNamed } from './boons'
+import { banes, baneNamed } from './banes'
 import { enemiesIndex } from './units/enemies/enemiesIndex'
 import { Party } from './party'
 import { Progression } from './progression'
@@ -18,6 +19,7 @@ import { Trials } from './trials'
 //   area: where the party is   paths: where they can go next (at camp)
 //   recruits: the heroes offering to join at the camp, one of them can
 //   done: what has happened in the area: { chests, foes, shrines, events } as indexes, boss, x, y
+//   banes: names of the banes laid on the party (banes.js)
 //   events: the wayside events met so far (keys, see events.js)   fire: whether the campfire was used
 //   at this camp
 // registry.floor is how many areas deep the party is. Foes, loot and prices follow it
@@ -130,6 +132,7 @@ export const Run = {
       recruitAt: 2 + Math.floor(Math.random() * 2),
       extraPath: 0,
       boons: [],
+      banes: [],
       paths: [],
       names: [],
     }
@@ -210,6 +213,9 @@ export const Run = {
     run.step += 1
     run.fire = false
     if (run.area.boss) {
+      // beating a boss lifts the oldest bane
+      const lifted = (run.banes || []).shift()
+      if (lifted) message = `The bane ${lifted} lifts`
       run.part += 1
       run.step = 1
       run.length = partLength()
@@ -306,5 +312,24 @@ export const Run = {
   boons: function (registry) {
     const run = this.of(registry)
     return run ? run.boons.map(boonNamed).filter(Boolean) : []
+  },
+  // Lays a bane the party doesn't have on it, and returns it
+  addBane: function (registry) {
+    const run = this.of(registry)
+    run.banes = run.banes || []
+    const left = banes.filter(({ name }) => !run.banes.includes(name))
+    if (!left.length) return null
+    const bane = pick(left)
+    run.banes.push(bane.name)
+    return bane
+  },
+  // Lifts the oldest bane, and returns its name
+  liftBane: function (registry) {
+    const run = this.of(registry)
+    return (run.banes || []).shift() || null
+  },
+  banes: function (registry) {
+    const run = this.of(registry)
+    return run ? (run.banes || []).map(baneNamed).filter(Boolean) : []
   },
 }

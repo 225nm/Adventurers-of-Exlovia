@@ -199,6 +199,10 @@ export var BattleScene = new Phaser.Class({
         Talents.addPerks(hero.perks, boon)
         hero.crit += boon.crit || 0
       })
+      // and the run's banes work against them
+      Run.banes(this.registry).forEach((bane) =>
+        Talents.addPerks(hero.perks, bane)
+      )
       if (hero.checkSkills) {
         hero.checkSkills()
       }

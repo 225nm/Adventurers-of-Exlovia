@@ -94,3 +94,22 @@ export const SageRobe = {
   magic: 3,
   tier: 3,
 }
+
+// ---- with perks, which work like talents' (see talents.js) while worn ----
+export const Thornmail = {
+  name: 'Thornmail',
+  description: 'DEF +5, 35% chance to strike back',
+  slot: 'armor',
+  defense: 5,
+  perks: { counter: 0.35 },
+  tier: 2,
+}
+
+export const StargazerRobe = {
+  name: 'Stargazer Robe',
+  description: 'M.Def +8, regain 4% MP a turn',
+  slot: 'armor',
+  magicDefense: 8,
+  perks: { mpTurn: 0.04 },
+  tier: 3,
+}

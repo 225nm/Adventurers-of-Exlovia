@@ -144,6 +144,62 @@ export const boons = [
     itemPower: 0.4,
     keepItem: 0.25,
   },
+  {
+    name: "Reaper's Mark",
+    description: '25% more damage to foes below a third of HP',
+    execute: 0.25,
+  },
+  {
+    name: 'Kindling',
+    description: 'Attacks have a 20% chance to burn',
+    scorch: 0.2,
+  },
+  {
+    name: "Winter's Bite",
+    description: '30% more damage to chilled foes',
+    frostbite: 0.3,
+  },
+  {
+    name: 'Battle Rhythm',
+    description: 'Each attack that lands adds 2% damage, up to 10%',
+    momentum: 0.02,
+  },
+  {
+    name: 'Comet Shard',
+    description: 'Burst gauges start battles half full',
+    burstStart: 50,
+  },
+  // boons with a price
+  {
+    name: 'Glass Blade',
+    description: '25% more damage, but take 15% more',
+    damage: 0.25,
+    taken: 0.15,
+  },
+  {
+    name: 'Iron Vow',
+    description: 'Take 20% less damage, but do 10% less',
+    taken: -0.2,
+    damage: -0.1,
+  },
+  {
+    name: "Miser's Oath",
+    description: '80% more gold, but skills cost 15% more MP',
+    gold: 0.8,
+    cost: 0.15,
+  },
+  {
+    name: 'Red Covenant',
+    description: 'Heal 15% of damage dealt, but healing is 30% weaker',
+    leech: 0.15,
+    heal: -0.3,
+  },
+  {
+    name: 'Thorned Crown',
+    description: '40% chance to strike back, but take 5% more damage',
+    counter: 0.4,
+    taken: 0.05,
+  },
 ]
 
 export const boonNamed = (name) => boons.find((boon) => boon.name === name)

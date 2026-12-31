@@ -87,22 +87,29 @@ export let BoonScene = new Phaser.Class({
     if (this.cards.length) this.glow.x = this.cards[this.index].x
   },
 
-  // The party's boons in two columns
+  // The party's boons in two columns, and its banes after them in red
   createList: function () {
-    const boons = Run.boons(this.registry)
+    const boons = [
+      ...Run.boons(this.registry),
+      ...Run.banes(this.registry).map((bane) => ({ ...bane, bane: true })),
+    ]
     const rows = Math.ceil(boons.length / 2)
     const spacing = Math.min(25, 184 / Math.max(1, rows))
     const height = Math.max(70, 50 + rows * spacing)
     const top = 120 - height / 2
     Ui.window(this, -40, top, 400, height)
-    this.add.pixelText(160, top + 16, 'BOONS').setFont('pressstarty')
+    const cursed = boons.some((boon) => boon.bane)
+    this.add
+      .pixelText(160, top + 16, cursed ? 'BOONS AND BANES' : 'BOONS')
+      .setFont('pressstarty')
     if (!boons.length) {
       this.add.pixelText(160, top + 36, 'None yet, look for shrines')
     }
     boons.forEach((boon, i) => {
       const x = -26 + (i % 2) * 194
       const y = top + 34 + Math.floor(i / 2) * spacing
-      this.add.gameText(x, y, 'pressstarty', boon.name).setOrigin(0, 0.5)
+      const font = boon.bane ? 'pressstartr' : 'pressstarty'
+      this.add.gameText(x, y, font, boon.name).setOrigin(0, 0.5)
       this.add
         .gameText(x, y + 10, 'pressstart', boon.description, 6)
         .setOrigin(0, 0.5)
