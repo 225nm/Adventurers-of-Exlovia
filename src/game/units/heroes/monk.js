@@ -55,7 +55,7 @@ Monk.growth = { hp: 10, mp: 5, damage: 4, magic: 1, speed: 2 }
 // shown on the party selection screen
 Monk.description = 'Martial artist'
 // always: light on the feet
-Monk.traits = { dodge: 0.14 }
+Monk.traits = { dodge: 0.18 }
 Monk.baseStats = {
   type: 'Monk',
   hp: 98,

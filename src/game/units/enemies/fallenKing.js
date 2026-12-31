@@ -18,7 +18,7 @@ fallenKing.sprite = {
 fallenKing.stats = {
   name: 'Fallen King',
   boss: true,
-  hp: 480,
+  hp: 410,
   damage: 14,
   magic: 12,
   speed: 9,

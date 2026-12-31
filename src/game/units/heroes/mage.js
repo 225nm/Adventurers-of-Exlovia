@@ -51,20 +51,20 @@ export let Mage = new Phaser.Class({
   },
 })
 // stats gained per level, also used to recruit heroes at higher levels and upgrade old saves
-Mage.growth = { hp: 6, mp: 8, damage: 2, magic: 3, speed: 1 }
+Mage.growth = { hp: 9, mp: 9, damage: 2, magic: 3, speed: 1 }
 // shown on the party selection screen
 Mage.description = 'Spellcaster'
 Mage.sprite = { texture: 'hero-mage', frame: 'down0' }
 Mage.baseStats = {
   type: 'Mage',
-  hp: 80,
-  maxHp: 80,
+  hp: 96,
+  maxHp: 96,
   mp: 50,
   maxMp: 50,
   xp: 0,
   level: 1,
   damage: 8,
-  magic: 8,
+  magic: 10,
   speed: 9,
   skills: mageSkills.filter((s) => s.levelReq <= 1),
   equipment: { weapon: null, armor: null, accessory: null },

@@ -4,7 +4,7 @@ export const mageSkills = [
   {
     name: 'Fireball',
     description: 'A ball of fire, may burn one foe',
-    power: 2.5,
+    power: 2.7,
     mpCost: 5,
     levelReq: 1,
     type: 'magic',

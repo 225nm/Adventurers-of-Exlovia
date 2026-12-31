@@ -26,8 +26,8 @@ export const TRIALS = [
   },
   {
     name: 'Fierce Bosses',
-    description: 'Bosses have 20% more HP',
-    bossHp: 0.2,
+    description: 'Bosses have 10% more HP',
+    bossHp: 0.1,
   },
   {
     name: 'Restless Nights',
@@ -46,8 +46,8 @@ export const TRIALS = [
   },
   {
     name: 'Iron Hides',
-    description: 'Foes have another 15% more HP',
-    foeHp: 0.15,
+    description: 'Foes have another 10% more HP',
+    foeHp: 0.1,
   },
   {
     name: 'Swift Foes',

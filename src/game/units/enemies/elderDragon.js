@@ -18,10 +18,10 @@ elderDragon.sprite = {
 elderDragon.stats = {
   name: 'Elder Dragon',
   boss: true,
-  hp: 650,
-  damage: 10,
+  hp: 570,
+  damage: 11,
   speed: 10,
-  magic: 10,
+  magic: 11,
   defense: 5,
   magicDefense: 4,
   xp: 180,

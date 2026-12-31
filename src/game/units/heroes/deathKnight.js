@@ -58,7 +58,7 @@ DeathKnight.growth = { hp: 11, mp: 4, damage: 4, magic: 1, speed: 1 }
 // shown on the party selection screen
 DeathKnight.description = 'Dark knight'
 // always: heals for part of the damage dealt
-DeathKnight.traits = { leech: 0.12 }
+DeathKnight.traits = { leech: 0.1 }
 DeathKnight.baseStats = {
   type: 'Death Knight',
   hp: 110,

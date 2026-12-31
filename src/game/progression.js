@@ -12,14 +12,17 @@ const SEASONED = { hp: 150, damage: 12, magic: 15, xpDrop: 28 }
 const GOLD = 8
 const GOLD_PER_FLOOR = 4
 const BOSS_GOLD = 12
+// enemies with this much HP at floor 1 count as big ones in a battle, and take this much of its room
+const HEAVY_HP = 150
+const HEAVY_WEIGHT = 1.5
 
 export const Progression = {
   // How strong bosses are in each part of the run, on top of the growth of all foes: [HP, damage]. Either of
   // the first two can come first
   bossParts: [
-    [0.92, 1],
-    [1.4, 1.2],
-    [1.4, 1.3],
+    [1.25, 1.15],
+    [1.28, 1.14],
+    [1.35, 1.22],
   ],
 
   // Multipliers for an enemy's floor 1 stats, every floor makes enemies tougher
@@ -89,11 +92,33 @@ export const Progression = {
     return natives.find((key) => (roll -= weight(key)) < 0) || natives[0]
   },
 
-  // How many enemies a battle has: 1-2 on the first floor, up to 3 deeper down
+  // How many enemies a battle has room for: 1-2 on the first floor, up to 3 deeper down
   enemyCount: function (floor) {
     if (floor === 1) return 1 + Math.floor(Math.random() * 2)
     if (floor < 4) return 2
     return 2 + Math.floor(Math.random() * 2)
+  },
+
+  // How much of a battle's room an enemy takes: the big ones (dragons, golems, treants, knights) take more: no more
+  // than two of them come together, so a pack of them never wipes out a healthy party
+  weight: function (type) {
+    return enemiesIndex[type].stats.hp >= HEAVY_HP ? HEAVY_WEIGHT : 1
+  },
+
+  // The enemies of a battle: the one touched on the map leads, then natives of the area as long as there
+  // is room. When the one picked doesn't fit, a lighter native may still
+  encounter: function (lead, natives, floor, random = Math.random) {
+    let room = this.enemyCount(floor) - this.weight(lead)
+    const party = [lead]
+    while (party.length < 3) {
+      let type = this.pickEnemy(natives, random)
+      if (this.weight(type) > room)
+        type = natives.find((key) => this.weight(key) <= room)
+      if (!type) break
+      party.push(type)
+      room -= this.weight(type)
+    }
+    return party
   },
 
   // XP needed to go from this level to the next, grows a little faster than linear

@@ -99,11 +99,11 @@ The trial is shown under the area's name when the party arrives, on the party se
 | 1     | Hardened Foes   | Foes have 15% more HP              |
 | 2     | Sharp Claws     | Foes do 10% more damage            |
 | 3     | Lean Purses     | Battles give 25% less gold         |
-| 4     | Fierce Bosses   | Bosses have 20% more HP            |
+| 4     | Fierce Bosses   | Bosses have 10% more HP            |
 | 5     | Restless Nights | Camps restore a third of HP and MP |
 | 6     | Cunning Foes    | Foes use their skills more often   |
 | 7     | Costly Trade    | The camp's trader asks 25% more    |
-| 8     | Iron Hides      | Foes have another 15% more HP      |
+| 8     | Iron Hides      | Foes have another 10% more HP      |
 | 9     | Swift Foes      | Foes are 15% faster                |
 | 10    | Dragon's Wrath  | Bosses do 15% more damage          |
 
@@ -123,7 +123,7 @@ Every run earns **renown**, which the town keeps even when the party falls:
 
 The camp shows what each area earned, and the game over screen what the whole run did. A run that falls in the second part earns about 100, a run that slays the Elder Dragon about 350.
 
-Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties, a fully built town wins about half of the runs, against about 27% for a bare one with every hero unlocked (32% with only the first five heroes, whose parties more often have a Priest). Everything together costs 2870 renown.
+Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties, a fully built town wins about half of the runs. A bare one, with only the Warrior, Mage and Ranger, wins about one run in five, like a first try at other roguelikes such as Slay the Spire, and most runs that fall do so at the first boss. With every hero unlocked but nothing else built it wins about a quarter. Everything together costs 2870 renown.
 
 | Building      | Cost to build         | What it offers                       |
 | ------------- | --------------------- | ------------------------------------ |
@@ -367,7 +367,7 @@ Heals, shields and blesses the party, and strikes with holy light. A shield take
 
 ### Knight
 
-The party's shield: the most HP, heavy armor and a sword (blade attacks). The Knight always takes 15% less damage. Cover puts the Cover status on an ally for 3 turns: the Knight takes every single-target attack meant for them, and a COVER! callout shows it. Taunt draws every attack to the Knight, and Shield Wall, Bulwark and Rally keep the whole party standing. Bulwark and Holdfast shield each hero for a part of the Knight's own max HP.
+The party's shield: the most HP, heavy armor and a sword (blade attacks). The Knight always takes 10% less damage. Cover puts the Cover status on an ally for 3 turns: the Knight takes every single-target attack meant for them, and a COVER! callout shows it. Taunt draws every attack to the Knight, and Shield Wall, Bulwark and Rally keep the whole party standing. Bulwark and Holdfast shield each hero for a part of the Knight's own max HP.
 
 | Skill        | Level | MP  | Target      | What it does                     |
 | ------------ | ----- | --- | ----------- | -------------------------------- |
@@ -384,7 +384,7 @@ The party's shield: the most HP, heavy armor and a sword (blade attacks). The Kn
 
 ### Paladin
 
-A holy warrior with a warhammer (blade attacks) whose strikes carry light. While the Paladin is in the party, every hero takes 8% less damage. Lay on Hands heals a third of an ally's max HP, Holy Shield's barrier grows with the Paladin's HP as well as their magic, and Hammer and Verdict stun and break guards.
+A holy warrior with a warhammer (blade attacks) whose strikes carry light. While the Paladin is in the party, every hero takes 10% less damage. Lay on Hands heals a third of an ally's max HP, Holy Shield's barrier grows with the Paladin's HP as well as their magic, and Hammer and Verdict stun and break guards.
 
 | Skill            | Level | MP  | Target      | What it does                    |
 | ---------------- | ----- | --- | ----------- | ------------------------------- |
@@ -401,7 +401,7 @@ A holy warrior with a warhammer (blade attacks) whose strikes carry light. While
 
 ### Death Knight
 
-Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Knight's max HP instead of MP. Paying never takes the last of it, and the cost shows in red in the skill list. Every hit heals the Death Knight for 12% of the damage it does, and Death Strike and Soul Reaper drink much more. Frost Strike, Plague and Howling Cold slow and poison foes.
+Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Knight's max HP instead of MP. Paying never takes the last of it, and the cost shows in red in the skill list. Every hit heals the Death Knight for 10% of the damage it does, and Death Strike and Soul Reaper drink much more. Frost Strike, Plague and Howling Cold slow and poison foes.
 
 | Skill            | Level | MP     | Target   | What it does                    |
 | ---------------- | ----- | ------ | -------- | ------------------------------- |
@@ -418,7 +418,7 @@ Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Kn
 
 ### Monk
 
-Fast and barehanded. The Monk's fists have no kind of their own, but the palms and kicks strike with lightning, fire and ice. Flurry, Whirl Kick, Fist Storm and Heaven Fist strike several times, one blow after another, and move on to another foe when the one struck falls; the message counts the blows and their damage. The Monk dodges 14% of attacks, and Inner Peace and Iron Skin keep them going without a healer.
+Fast and barehanded. The Monk's fists have no kind of their own, but the palms and kicks strike with lightning, fire and ice. Flurry, Whirl Kick, Fist Storm and Heaven Fist strike several times, one blow after another, and move on to another foe when the one struck falls; the message counts the blows and their damage. The Monk dodges 18% of attacks, and Inner Peace and Iron Skin keep them going without a healer.
 
 | Skill           | Level | MP  | Target   | What it does                      |
 | --------------- | ----- | --- | -------- | --------------------------------- |
@@ -435,7 +435,7 @@ Fast and barehanded. The Monk's fists have no kind of their own, but the palms a
 
 ### Beastmaster
 
-Fights beside Ash, a grey wolfhound who stands in front of the Beastmaster in battle. After each of the Beastmaster's attacks and attack skills, Ash bites the same foe for 80% of the Beastmaster's attack, and the skills that name "your hound" are done by Ash instead. Ash's bites fill the Beastmaster's Burst gauge. Foes can't attack Ash, and Ash keeps them off the Beastmaster, who takes 8% less damage. While the Beastmaster is down, Ash lies down too. The Beastmaster's spear strikes as a blade.
+Fights beside Ash, a grey wolfhound who stands in front of the Beastmaster in battle. After each of the Beastmaster's attacks and attack skills, Ash bites the same foe as hard as the Beastmaster's own attack, and the skills that name "your hound" are done by Ash instead. Ash's bites fill the Beastmaster's Burst gauge. Foes can't attack Ash, and Ash keeps them off the Beastmaster, who takes 8% less damage. While the Beastmaster is down, Ash lies down too. The Beastmaster's spear strikes as a blade.
 
 | Skill            | Level | MP  | Target      | What it does                       |
 | ---------------- | ----- | --- | ----------- | ---------------------------------- |
@@ -758,6 +758,8 @@ Rare. They raise a hero's stats permanently, and are used from the inventory.
 
 Any enemy can live in an area from the one listed on, and early types grow stronger to keep up with the others. HP is before it grows, which it does with every area. Skills marked (charged) are prepared a turn ahead.
 
+A battle has one or two enemies in the first area, two until the fourth and two or three after that. Enemies with 150 HP or more in the table are big and take the room of one and a half: no more than two of them fight together, and when a battle only has room for two, a big one comes alone.
+
 | Enemy         | From area | HP  | Weak to                | Resists          | Guard | Skills                                       |
 | ------------- | --------- | --- | ---------------------- | ---------------- | ----- | -------------------------------------------- |
 | Bat           | 1         | 35  | Arrow, Lightning, Ice  | -                | 2     | Bite                                         |
@@ -785,12 +787,12 @@ A boss acts twice a round. At half its HP it rages: it shakes off its ailments, 
 
 | Boss          | HP first  | HP second  | HP third    | Weak to                | Resists        | Guard | Skills                                                              | Always drops             |
 | ------------- | --------- | ---------- | ----------- | ---------------------- | -------------- | ----- | ------------------------------------------------------------------- | ------------------------ |
-| Ogre Chief    | 1661-2465 | 6944-11135 | -           | Arrow, Fire, Lightning | Dark           | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion  |
-| Crimson Sage  | 1611-2390 | 6733-10798 | -           | Light, Blade, Ice      | Dark, Fire     | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir   |
-| Storm Roc     | 1566-2324 | 6546-10498 | -           | Arrow, Ice             | Lightning      | 5     | Talon Rake, Thunderstorm, Tailwind, Skyfall (charged) (rage)        | Storm Feather, Hi-Potion |
-| Forest Warden | 1622-2407 | 6780-10873 | -           | Fire, Blade            | Ice, Lightning | 6     | Root Snare, Spore Cloud, Regrowth, Wrath of Wood (charged) (rage)   | Heartwood, Hi-Elixir     |
-| Fallen King   | 1342-1992 | 5611-8998  | -           | Light, Lightning       | Dark, Blade    | 6     | Royal Cleave, Dark Edict, Iron Will, Doom Blade (charged) (rage)    | Fallen Crown, Hi-Potion  |
-| Elder Dragon  | -         | -          | 14888-24634 | Ice, Arrow, Dark       | Fire, Light    | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia   |
+| Ogre Chief    | 2014-2988 | 5665-9084  | -           | Arrow, Fire, Lightning | Dark           | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion  |
+| Crimson Sage  | 2280-3383 | 6413-10284 | -           | Light, Blade, Ice      | Dark, Fire     | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir   |
+| Storm Roc     | 1938-2875 | 5451-8741  | -           | Arrow, Ice             | Lightning      | 5     | Talon Rake, Thunderstorm, Tailwind, Skyfall (charged) (rage)        | Storm Feather, Hi-Potion |
+| Forest Warden | 2584-3833 | 7268-11655 | -           | Fire, Blade            | Ice, Lightning | 6     | Root Snare, Spore Cloud, Regrowth, Wrath of Wood (charged) (rage)   | Heartwood, Hi-Elixir     |
+| Fallen King   | 1558-2311 | 4382-7027  | -           | Light, Lightning       | Dark, Blade    | 6     | Royal Cleave, Dark Edict, Iron Will, Doom Blade (charged) (rage)    | Fallen Crown, Hi-Potion  |
+| Elder Dragon  | -         | -          | 12589-20830 | Ice, Arrow, Dark       | Fire, Light    | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia   |
 
 ## Gold and the camp
 
@@ -854,6 +856,14 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 ## History
 
 Newest first.
+
+### 2026-12-31
+
+- Rebalanced for the feel of roguelikes like Slay the Spire: a run with a bare town is won about one time in five and a full town about half the time, most runs that fall do so early, and they fall to bosses rather than ordinary battles
+- Big enemies (dragons, golems, treants and the Black Knight) take more room in a battle, so packs of three of them no longer wipe out healthy parties
+- First bosses are tougher, second bosses a little softer and the Elder Dragon has less HP but hits harder, so its fight is shorter. The Forest Warden and Crimson Sage are tougher, the Ogre Chief, Storm Roc and Fallen King softer, so every boss is about as hard as the others
+- Trial 4 gives bosses 10% more HP instead of 20%, and trial 8 foes 10% more HP instead of 15%
+- The Mage has more HP and magic, more MP each level and a stronger Fireball; the Ranger more HP; the Paladin hits harder each level and shields the party a bit more; the Monk dodges more; Ash bites harder; the Knight and Death Knight are a little weaker
 
 ### 2026-12-05
 

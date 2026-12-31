@@ -56,7 +56,7 @@ Knight.growth = { hp: 13, mp: 4, damage: 3, magic: 1, speed: 1 }
 // shown on the party selection screen
 Knight.description = 'Shield tank'
 // always: plate armor that takes the edge off every blow
-Knight.traits = { taken: -0.15 }
+Knight.traits = { taken: -0.1 }
 Knight.baseStats = {
   type: 'Knight',
   hp: 124,

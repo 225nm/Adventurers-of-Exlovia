@@ -210,17 +210,19 @@ export var BattleScene = new Phaser.Class({
     let floor = this.registry.get('floor') || 1
     let encounter = this.registry.get('encounter')
     let boss = enemiesIndex[encounter] && enemiesIndex[encounter].boss
-    let enemyAmount = boss ? 1 : Progression.enemyCount(floor)
+    let natives = Run.area(this.registry).natives
+    let lead = enemiesIndex[encounter]
+      ? encounter
+      : Progression.pickEnemy(natives)
+    let types = boss ? [lead] : Progression.encounter(lead, natives, floor)
+    let enemyAmount = types.length
     Music.play(boss ? 'boss' : 'battle')
     // what the party knows about each type of enemy, kept between battles
     let bestiary = this.registry.get('bestiary') || {}
     this.registry.set('bestiary', bestiary)
 
     for (let i = 0; i < enemyAmount; i++) {
-      let type =
-        i === 0 && enemiesIndex[encounter]
-          ? encounter
-          : Progression.pickEnemy(Run.area(this.registry).natives)
+      let type = types[i]
       let enemy = new enemiesIndex[type](this, 0, 0)
       placeUnit(enemy, boss ? BOSS_SLOT : ENEMY_SLOTS[enemyAmount][i])
       enemy.startHover()

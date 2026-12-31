@@ -19,8 +19,8 @@ stormRoc.sprite = {
 stormRoc.stats = {
   name: 'Storm Roc',
   boss: true,
-  hp: 560,
-  damage: 15,
+  hp: 510,
+  damage: 14,
   magic: 14,
   speed: 15,
   defense: 2,

@@ -52,11 +52,11 @@ export let Paladin = new Phaser.Class({
   },
 })
 // stats gained per level, also used to recruit heroes at higher levels and upgrade old saves
-Paladin.growth = { hp: 11, mp: 6, damage: 4, magic: 2, speed: 1 }
+Paladin.growth = { hp: 11, mp: 6, damage: 5, magic: 2, speed: 1 }
 // shown on the party selection screen
 Paladin.description = 'Holy warrior'
 // always: an aura that steadies the whole party
-Paladin.traits = { partyTaken: -0.08 }
+Paladin.traits = { partyTaken: -0.1 }
 Paladin.baseStats = {
   type: 'Paladin',
   hp: 106,
@@ -65,7 +65,7 @@ Paladin.baseStats = {
   maxMp: 36,
   xp: 0,
   level: 1,
-  damage: 15,
+  damage: 17,
   magic: 6,
   speed: 7,
   skills: paladinSkills.filter((s) => s.levelReq <= 1),
