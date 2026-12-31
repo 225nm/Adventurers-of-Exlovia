@@ -14,7 +14,7 @@ export const priestSkills = [
   {
     name: 'Heal',
     description: 'Close the wounds of one ally',
-    heal: 3.8,
+    heal: 3.5,
     mpCost: 5,
     levelReq: 1,
     target: 'ally',
@@ -51,7 +51,7 @@ export const priestSkills = [
   {
     name: 'Prayer',
     description: 'Heal the whole party',
-    heal: 2.2,
+    heal: 2.0,
     mpCost: 14,
     levelReq: 5,
     target: 'party',

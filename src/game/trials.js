@@ -16,8 +16,8 @@ export const TRIALS = [
   },
   {
     name: 'Sharp Claws',
-    description: 'Foes do 10% more damage',
-    foeDamage: 0.1,
+    description: 'Foes do 5% more damage',
+    foeDamage: 0.05,
   },
   {
     name: 'Lean Purses',
@@ -26,8 +26,8 @@ export const TRIALS = [
   },
   {
     name: 'Fierce Bosses',
-    description: 'Bosses have 10% more HP',
-    bossHp: 0.1,
+    description: 'Bosses have 20% more HP',
+    bossHp: 0.2,
   },
   {
     name: 'Restless Nights',
@@ -46,8 +46,8 @@ export const TRIALS = [
   },
   {
     name: 'Iron Hides',
-    description: 'Foes have another 10% more HP',
-    foeHp: 0.1,
+    description: 'Foes have another 15% more HP',
+    foeHp: 0.15,
   },
   {
     name: 'Swift Foes',
@@ -56,8 +56,8 @@ export const TRIALS = [
   },
   {
     name: "Dragon's Wrath",
-    description: 'Bosses do 15% more damage',
-    bossDamage: 0.15,
+    description: 'Bosses do 10% more damage',
+    bossDamage: 0.1,
   },
 ]
 export const MAX_TRIAL = TRIALS.length

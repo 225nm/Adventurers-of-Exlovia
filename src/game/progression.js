@@ -20,8 +20,8 @@ export const Progression = {
   // How strong bosses are in each part of the run, on top of the growth of all foes: [HP, damage]. Either of
   // the first two can come first
   bossParts: [
-    [1.25, 1.15],
-    [1.28, 1.14],
+    [1.3, 1.2],
+    [1.42, 1.22],
     [1.35, 1.22],
   ],
 
@@ -29,8 +29,8 @@ export const Progression = {
   enemyScaling: function (floor) {
     const depth = floor - 1
     return {
-      hp: 1 + 0.72 * depth + 0.15 * depth * depth,
-      damage: 1 + 0.42 * depth + 0.04 * depth * depth,
+      hp: 1 + 0.92 * depth + 0.195 * depth * depth,
+      damage: 1 + 0.5 * depth + 0.05 * depth * depth,
       speed: 1 + 0.05 * depth,
       xp: 1 + 0.25 * depth,
       defense: Math.floor(depth / 2),

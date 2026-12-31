@@ -97,17 +97,19 @@ The trial is shown under the area's name when the party arrives, on the party se
 | Trial | Name            | Its hardship                       |
 | ----- | --------------- | ---------------------------------- |
 | 1     | Hardened Foes   | Foes have 15% more HP              |
-| 2     | Sharp Claws     | Foes do 10% more damage            |
+| 2     | Sharp Claws     | Foes do 5% more damage             |
 | 3     | Lean Purses     | Battles give 25% less gold         |
-| 4     | Fierce Bosses   | Bosses have 10% more HP            |
+| 4     | Fierce Bosses   | Bosses have 20% more HP            |
 | 5     | Restless Nights | Camps restore a third of HP and MP |
 | 6     | Cunning Foes    | Foes use their skills more often   |
 | 7     | Costly Trade    | The camp's trader asks 25% more    |
-| 8     | Iron Hides      | Foes have another 10% more HP      |
+| 8     | Iron Hides      | Foes have another 15% more HP      |
 | 9     | Swift Foes      | Foes are 15% faster                |
-| 10    | Dragon's Wrath  | Bosses do 15% more damage          |
+| 10    | Dragon's Wrath  | Bosses do 10% more damage          |
 
 "Foes use their skills more often" means 15% more often than usual: a foe that would use a skill 35% of the time uses one 50% of the time.
+
+With a fully built town about four runs in ten are won on trial 1, fewer on every trial after it, and about one in twelve on trial 10.
 
 If you slew the Elder Dragon before trials were added, trial 1 is already open.
 
@@ -123,57 +125,57 @@ Every run earns **renown**, which the town keeps even when the party falls:
 
 The camp shows what each area earned, and the game over screen what the whole run did. A run that falls in the second part earns about 100, a run that slays the Elder Dragon about 350.
 
-Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties, a fully built town wins about half of the runs. A bare one, with only the Warrior, Mage and Ranger, wins about one run in five, like a first try at other roguelikes such as Slay the Spire, and most runs that fall do so at the first boss. With every hero unlocked but nothing else built it wins about a quarter. Everything together costs 2870 renown.
+Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties that fight every foe, a bare town (only the Warrior, Mage and Ranger) wins about one run in five, and half of the runs that fall end at the first boss. A fully built town wins a bit under half. Playing run after run and spending the renown, the first win usually comes within the first six runs and the whole town is built after about twenty. That is the rhythm of roguelikes like Hades and Slay the Spire, where most players who get past the first boss win at least once. Everything together costs 5740 renown.
 
 | Building      | Cost to build         | What it offers                       |
 | ------------- | --------------------- | ------------------------------------ |
 | Guild Hall    | Stands from the start | Heroes join the guild here           |
-| Training Yard | 60                    | Drills that make every hero stronger |
-| Armory        | 60                    | Gear for heroes to set out with      |
-| Market        | 40                    | Supplies and gold to set out with    |
+| Training Yard | 120                   | Drills that make every hero stronger |
+| Armory        | 120                   | Gear for heroes to set out with      |
+| Market        | 80                    | Supplies and gold to set out with    |
 
 ### Guild Hall
 
 | Upgrade            | Price of each rank | What each rank does                   |
 | ------------------ | ------------------ | ------------------------------------- |
-| Priest             | 60                 | The Priest joins the guild            |
-| Warlock            | 60                 | The Warlock joins the guild           |
-| Knight             | 60                 | The Knight joins the guild            |
-| Paladin            | 80                 | The Paladin joins the guild           |
-| Monk               | 80                 | The Monk joins the guild              |
-| Beastmaster        | 100                | The Beastmaster joins the guild       |
-| Death Knight       | 100                | The Death Knight joins the guild      |
-| Veterans           | 200                | New parties set out a level higher    |
-| Seasoned Travelers | 100                | Heroes met at camp are a level higher |
+| Priest             | 120                | The Priest joins the guild            |
+| Warlock            | 120                | The Warlock joins the guild           |
+| Knight             | 120                | The Knight joins the guild            |
+| Paladin            | 160                | The Paladin joins the guild           |
+| Monk               | 160                | The Monk joins the guild              |
+| Beastmaster        | 200                | The Beastmaster joins the guild       |
+| Death Knight       | 200                | The Death Knight joins the guild      |
+| Veterans           | 400                | New parties set out a level higher    |
+| Seasoned Travelers | 200                | Heroes met at camp are a level higher |
 
 ### Training Yard
 
 | Upgrade       | Price of each rank | What each rank does                 |
 | ------------- | ------------------ | ----------------------------------- |
-| Hearty Meals  | 50, 100            | Every hero has 6 more max HP        |
-| Sword Drills  | 70, 140            | Everyone does 2% more damage        |
-| Shield Drills | 70, 140            | Everyone takes 2% less damage       |
-| Battle Focus  | 90                 | Burst gauges start battles 10% full |
-| Study Hall    | 100                | 5% more XP from battles             |
+| Hearty Meals  | 100, 200           | Every hero has 6 more max HP        |
+| Sword Drills  | 140, 280           | Everyone does 2% more damage        |
+| Shield Drills | 140, 280           | Everyone takes 2% less damage       |
+| Battle Focus  | 180                | Burst gauges start battles 10% full |
+| Study Hall    | 200                | 5% more XP from battles             |
 
 ### Armory
 
 | Upgrade        | Price of each rank | What each rank does                  |
 | -------------- | ------------------ | ------------------------------------ |
-| Starter Arms   | 50                 | Heroes set out with a fitting weapon |
-| Starter Armor  | 50                 | Heroes set out with fitting armor    |
-| Tempered Steel | 100                | Weapons start forged once            |
-| Fitted Plates  | 90                 | Armor starts forged once             |
+| Starter Arms   | 100                | Heroes set out with a fitting weapon |
+| Starter Armor  | 100                | Heroes set out with fitting armor    |
+| Tempered Steel | 200                | Weapons start forged once            |
+| Fitted Plates  | 180                | Armor starts forged once             |
 
 ### Market
 
 | Upgrade        | Price of each rank | What each rank does             |
 | -------------- | ------------------ | ------------------------------- |
-| Provisions     | 25, 50, 75         | Set out with 2 more Potions     |
-| Mana Stores    | 40, 80             | Set out with another Elixir     |
-| Full Purse     | 40, 80, 120        | Set out with 50 more gold       |
-| Phoenix Plumes | 70                 | Set out with a Phoenix Plume    |
-| Guild Prices   | 80, 160            | The camp's trader asks 10% less |
+| Provisions     | 50, 100, 150       | Set out with 2 more Potions     |
+| Mana Stores    | 80, 160            | Set out with another Elixir     |
+| Full Purse     | 80, 160, 240       | Set out with 50 more gold       |
+| Phoenix Plumes | 140                | Set out with a Phoenix Plume    |
+| Guild Prices   | 160, 320           | The camp's trader asks 10% less |
 
 The Armory's weapons and armor depend on the hero: the Warrior gets an Iron Sword and Chain Mail, the Ranger a Hunting Bow and Leather Armor, the Mage, Warlock and Priest an Oak Staff and a Mage Robe, the Knight, Paladin and Death Knight an Iron Sword and Chain Mail, the Monk Hand Wraps and Leather Armor, and the Beastmaster an Iron Sword and Leather Armor. The Market's supplies come on top of your keepsake.
 
@@ -401,7 +403,7 @@ A holy warrior with a warhammer (blade attacks) whose strikes carry light. While
 
 ### Death Knight
 
-Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Knight's max HP instead of MP. Paying never takes the last of it, and the cost shows in red in the skill list. Every hit heals the Death Knight for 10% of the damage it does, and Death Strike and Soul Reaper drink much more. Frost Strike, Plague and Howling Cold slow and poison foes.
+Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Knight's max HP instead of MP. Paying never takes the last of it, and the cost shows in red in the skill list. Every hit heals the Death Knight for 12% of the damage it does, and Death Strike and Soul Reaper drink much more. Frost Strike, Plague and Howling Cold slow and poison foes.
 
 | Skill            | Level | MP     | Target   | What it does                    |
 | ---------------- | ----- | ------ | -------- | ------------------------------- |
@@ -785,14 +787,14 @@ A boss guards the stairs of its lair, which stay closed until it is beaten. Five
 
 A boss acts twice a round. At half its HP it rages: it shakes off its ailments, restores its guard, hits harder and unlocks the skills marked (rage).
 
-| Boss          | HP first  | HP second  | HP third    | Weak to                | Resists        | Guard | Skills                                                              | Always drops             |
-| ------------- | --------- | ---------- | ----------- | ---------------------- | -------------- | ----- | ------------------------------------------------------------------- | ------------------------ |
-| Ogre Chief    | 2014-2988 | 5665-9084  | -           | Arrow, Fire, Lightning | Dark           | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion  |
-| Crimson Sage  | 2280-3383 | 6413-10284 | -           | Light, Blade, Ice      | Dark, Fire     | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir   |
-| Storm Roc     | 1938-2875 | 5451-8741  | -           | Arrow, Ice             | Lightning      | 5     | Talon Rake, Thunderstorm, Tailwind, Skyfall (charged) (rage)        | Storm Feather, Hi-Potion |
-| Forest Warden | 2584-3833 | 7268-11655 | -           | Fire, Blade            | Ice, Lightning | 6     | Root Snare, Spore Cloud, Regrowth, Wrath of Wood (charged) (rage)   | Heartwood, Hi-Elixir     |
-| Fallen King   | 1558-2311 | 4382-7027  | -           | Light, Lightning       | Dark, Blade    | 6     | Royal Cleave, Dark Edict, Iron Will, Doom Blade (charged) (rage)    | Fallen Crown, Hi-Potion  |
-| Elder Dragon  | -         | -          | 12589-20830 | Ice, Arrow, Dark       | Fire, Light    | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia   |
+| Boss          | HP first  | HP second   | HP third    | Weak to                | Resists        | Guard | Skills                                                              | Always drops             |
+| ------------- | --------- | ----------- | ----------- | ---------------------- | -------------- | ----- | ------------------------------------------------------------------- | ------------------------ |
+| Ogre Chief    | 2494-3800 | 7883-12790  | -           | Arrow, Fire, Lightning | Dark           | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion  |
+| Crimson Sage  | 2824-4302 | 8925-14480  | -           | Light, Blade, Ice      | Dark, Fire     | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir   |
+| Storm Roc     | 2400-3656 | 7586-12308  | -           | Arrow, Ice             | Lightning      | 5     | Talon Rake, Thunderstorm, Tailwind, Skyfall (charged) (rage)        | Storm Feather, Hi-Potion |
+| Forest Warden | 3200-4875 | 10115-16410 | -           | Fire, Blade            | Ice, Lightning | 6     | Root Snare, Spore Cloud, Regrowth, Wrath of Wood (charged) (rage)   | Heartwood, Hi-Elixir     |
+| Fallen King   | 1929-2939 | 6099-9894   | -           | Light, Lightning       | Dark, Blade    | 6     | Royal Cleave, Dark Edict, Iron Will, Doom Blade (charged) (rage)    | Fallen Crown, Hi-Potion  |
+| Elder Dragon  | -         | -           | 16036-26713 | Ice, Arrow, Dark       | Fire, Light    | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia   |
 
 ## Gold and the camp
 
@@ -859,11 +861,12 @@ Newest first.
 
 ### 2026-12-31
 
-- Rebalanced for the feel of roguelikes like Slay the Spire: a run with a bare town is won about one time in five and a full town about half the time, most runs that fall do so early, and they fall to bosses rather than ordinary battles
+- Rebalanced for a roguelike's rhythm, measured against Slay the Spire, Hades, Balatro, Monster Train, Into the Breach, Dead Cells, Risk of Rain 2 and FTL: the first win usually comes within the first few runs, building the whole town takes about twenty, and the share of runs won climbs from about one in five to about one in two on the way. Runs that fall mostly do so early and at bosses rather than in ordinary battles
+- Every building and upgrade in town costs twice as much
 - Big enemies (dragons, golems, treants and the Black Knight) take more room in a battle, so packs of three of them no longer wipe out healthy parties
-- First bosses are tougher, second bosses a little softer and the Elder Dragon has less HP but hits harder, so its fight is shorter. The Forest Warden and Crimson Sage are tougher, the Ogre Chief, Storm Roc and Fallen King softer, so every boss is about as hard as the others
-- Trial 4 gives bosses 10% more HP instead of 20%, and trial 8 foes 10% more HP instead of 15%
-- The Mage has more HP and magic, more MP each level and a stronger Fireball; the Ranger more HP; the Paladin hits harder each level and shields the party a bit more; the Monk dodges more; Ash bites harder; the Knight and Death Knight are a little weaker
+- Enemies grow stronger faster from area to area, and bosses are tougher. The Elder Dragon has less HP but hits harder, so its fight is shorter. The Forest Warden and Crimson Sage are tougher, the Ogre Chief, Storm Roc and Fallen King softer, so every boss is about as hard as the others
+- The trials get harder step by step: trial 2's foes do 5% more damage instead of 10%, and trial 10's bosses 10% more instead of 15%
+- The Mage has more HP and magic, more MP each level and a stronger Fireball; the Ranger and Monk have more HP; the Paladin hits harder each level and shields the party a bit more; the Monk dodges more; Ash bites harder; the Knight takes a little more damage; the Priest has less HP and Heal and Prayer heal a bit less
 
 ### 2026-12-05
 

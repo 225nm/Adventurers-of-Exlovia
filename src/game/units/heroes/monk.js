@@ -58,8 +58,8 @@ Monk.description = 'Martial artist'
 Monk.traits = { dodge: 0.18 }
 Monk.baseStats = {
   type: 'Monk',
-  hp: 98,
-  maxHp: 98,
+  hp: 104,
+  maxHp: 104,
   mp: 34,
   maxMp: 34,
   xp: 0,

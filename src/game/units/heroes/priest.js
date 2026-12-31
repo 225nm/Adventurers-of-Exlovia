@@ -52,13 +52,13 @@ export let Priest = new Phaser.Class({
   },
 })
 // stats gained per level, also used to recruit heroes at higher levels and upgrade old saves
-Priest.growth = { hp: 8, mp: 8, damage: 2, magic: 3, speed: 1 }
+Priest.growth = { hp: 7, mp: 8, damage: 2, magic: 3, speed: 1 }
 // shown on the party selection screen
 Priest.description = 'Healer'
 Priest.baseStats = {
   type: 'Priest',
-  hp: 92,
-  maxHp: 92,
+  hp: 86,
+  maxHp: 86,
   mp: 54,
   maxMp: 54,
   xp: 0,

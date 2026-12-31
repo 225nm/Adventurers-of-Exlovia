@@ -64,7 +64,7 @@ Mage.baseStats = {
   xp: 0,
   level: 1,
   damage: 8,
-  magic: 10,
+  magic: 11,
   speed: 9,
   skills: mageSkills.filter((s) => s.levelReq <= 1),
   equipment: { weapon: null, armor: null, accessory: null },
