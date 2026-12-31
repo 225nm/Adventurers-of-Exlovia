@@ -73,6 +73,8 @@ export var Unit = new Phaser.Class({
     this.statuses = {}
     this.statusPower = {}
     this.statusFrom = {}
+    // what a bloom heals when it opens, by status
+    this.statusBurst = {}
     // HP the unit's shield has left
     this.shieldHp = 0
     // a strong attack being prepared for the next turn
@@ -269,6 +271,10 @@ export var Unit = new Phaser.Class({
         // back on its feet with a fresh guard
         if (name === 'stagger') this.guard = this.maxGuard
         if (name === 'shield') this.shieldHp = 0
+        // a bloom opens as it ends
+        if (STATUSES[name].burst) {
+          result.heal += Math.ceil(this.statusBurst[name] || 0)
+        }
         return
       }
       const status = STATUSES[name]
@@ -282,6 +288,7 @@ export var Unit = new Phaser.Class({
           result.drained.push([this.statusFrom[name], drain])
       }
       if (status.heal) result.heal += Math.ceil(part * status.heal)
+      if (status.hot) result.heal += Math.ceil(power)
       if (status.skip) result.skip = true
     })
     return result

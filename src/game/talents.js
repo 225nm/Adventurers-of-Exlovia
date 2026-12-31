@@ -32,6 +32,10 @@
 //   blessBurst: Burst an ally gains from the hero's blessings
 //   petPower, petTwice, petExpose: the Beastmaster's hound bites harder, may bite twice, and may expose
 //   bloodCost: change in the HP blood skills cost     combo: more blows for skills that strike several times
+//   totemPower, totemRounds, totemMax: the Shaman's totems are stronger, stand longer, and more can stand
+//   totemStart: totems planted at the start of a battle
+//   hotPower: stronger heals over time   hotCure: heals over time cure ailments   bloomPower: blooms open
+//   stronger   evergreen: the party starts every battle with a Renew of this times the hero's magic
 export const talentPaths = {
   Warrior: [
     {
@@ -960,6 +964,190 @@ export const talentPaths = {
           name: "Nature's Bond",
           description: 'The party starts every battle regenerating',
           partyStart: ['regen'],
+        },
+      ],
+    },
+  ],
+  Shaman: [
+    {
+      name: 'Earthcaller',
+      talents: [
+        {
+          name: 'Carved Spirits',
+          description: 'Your totems are 30% stronger',
+          totemPower: 0.3,
+        },
+        {
+          name: 'Deep Roots',
+          description: 'Your totems stand a round longer',
+          totemRounds: 1,
+        },
+        {
+          name: 'Spirit Tide',
+          description: 'Regain 4% of your MP every turn',
+          mpTurn: 0.04,
+        },
+        {
+          name: 'Totem Circle',
+          description: 'Keep three totems instead of two',
+          totemMax: 1,
+        },
+        {
+          name: 'Ancestral Ground',
+          description: 'Every battle starts with a Spring Totem',
+          totemStart: ['spring'],
+        },
+      ],
+    },
+    {
+      name: 'Stormcaller',
+      talents: [
+        {
+          name: 'Overcharge',
+          description: 'Hitting a weakness does 25% more damage',
+          weak: 0.25,
+        },
+        {
+          name: 'Static',
+          description: 'Your ailments are 15% more likely to take hold',
+          inflict: 0.15,
+        },
+        {
+          name: 'Gathering Storm',
+          description: 'Skills that hit every foe do 20% more damage',
+          wide: 0.2,
+        },
+        {
+          name: 'Conductor',
+          description: '10% more critical hits',
+          crit: 10,
+        },
+        {
+          name: 'Eye of the Storm',
+          description: 'A 12% chance to act again right away',
+          again: 0.12,
+        },
+      ],
+    },
+    {
+      name: 'Spiritwalker',
+      talents: [
+        {
+          name: 'Gentle Rain',
+          description: 'Your healing is 25% stronger',
+          heal: 0.25,
+        },
+        {
+          name: 'Spirit Link',
+          description: 'The party takes 6% less damage',
+          partyTaken: -0.06,
+        },
+        {
+          name: 'Ancestral Vigor',
+          description: 'Regain 3% of your HP every turn',
+          hpTurn: 0.03,
+        },
+        {
+          name: 'Tide Caller',
+          description: 'Your skills cost 15% less MP',
+          cost: -0.15,
+        },
+        {
+          name: 'Spirit Guard',
+          description: 'Survive one deadly blow each battle',
+          lastStand: 1,
+        },
+      ],
+    },
+  ],
+  Druid: [
+    {
+      name: 'Grove',
+      talents: [
+        {
+          name: 'Verdant',
+          description: 'Your heals over time are 30% stronger',
+          hotPower: 0.3,
+        },
+        {
+          name: 'Old Growth',
+          description: 'What you give lasts a turn longer',
+          lasting: 1,
+        },
+        {
+          name: 'Cleansing Bloom',
+          description: 'Your heals over time cure ailments',
+          hotCure: 1,
+        },
+        {
+          name: 'Wild Bloom',
+          description: 'Your blooms open 50% stronger',
+          bloomPower: 0.5,
+        },
+        {
+          name: 'Evergreen',
+          description: 'The party starts every battle renewed',
+          evergreen: 0.8,
+        },
+      ],
+    },
+    {
+      name: 'Wildheart',
+      talents: [
+        {
+          name: 'Thornhide',
+          description: 'A 35% chance to strike back when hit up close',
+          counter: 0.35,
+        },
+        {
+          name: 'Wild Venom',
+          description: 'Your attacks have a 30% chance to poison',
+          venom: 0.3,
+        },
+        {
+          name: 'Moon Fury',
+          description: '20% more damage to foes with ailments',
+          ailing: 0.2,
+        },
+        {
+          name: 'Deep Rot',
+          description: 'Your ailments drain 30% more',
+          drainPower: 0.3,
+        },
+        {
+          name: 'Wild Echo',
+          description: 'A 12% chance to act again right away',
+          again: 0.12,
+        },
+      ],
+    },
+    {
+      name: 'Ancient',
+      talents: [
+        {
+          name: 'Barkhide',
+          description: 'You take 12% less damage',
+          taken: -0.12,
+        },
+        {
+          name: 'Regrowth',
+          description: 'Regain 4% of your HP every turn',
+          hpTurn: 0.04,
+        },
+        {
+          name: 'Kinship',
+          description: 'The party takes 6% less damage',
+          partyTaken: -0.06,
+        },
+        {
+          name: 'Serenity',
+          description: 'Your skills cost 20% less MP',
+          cost: -0.2,
+        },
+        {
+          name: 'Heartwood',
+          description: 'Survive one deadly blow each battle',
+          lastStand: 1,
         },
       ],
     },

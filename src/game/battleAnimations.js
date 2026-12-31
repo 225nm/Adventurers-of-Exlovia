@@ -366,6 +366,11 @@ export const BattleAnimations = {
     })
   },
 
+  // A bolt of lightning from above, for the Shaman's Storm Totem
+  zap: function (scene, target, onImpact) {
+    this.lightning(scene, target, ELEMENTS.lightning, onImpact)
+  },
+
   // Ranged physical: an arrow flies to the target with a faint streak behind it
   arrow: function (scene, attacker, target, onImpact) {
     const angle = Phaser.Math.Angle.Between(

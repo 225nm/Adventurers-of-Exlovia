@@ -25,6 +25,8 @@ const STARTER_GEAR = {
   'Death Knight': { weapon: 'Iron Sword', armor: 'Chain Mail' },
   Monk: { weapon: 'Hand Wraps', armor: 'Leather Armor' },
   Beastmaster: { weapon: 'Iron Sword', armor: 'Leather Armor' },
+  Shaman: { weapon: 'Oak Staff', armor: 'Leather Armor' },
+  Druid: { weapon: 'Oak Staff', armor: 'Mage Robe' },
 }
 
 // The buildings, left to right as they stand in town. cost builds it, 0 means it stands from the start.
@@ -138,6 +140,8 @@ export const BUILDINGS = [
         ['Monk', 160],
         ['Beastmaster', 200],
         ['Death Knight', 200],
+        ['Shaman', 160],
+        ['Druid', 160],
       ].map(([hero, price]) => ({
         key: hero.toLowerCase().replace(/ /g, ''),
         name: hero,

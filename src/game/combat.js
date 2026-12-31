@@ -65,6 +65,12 @@ export const STATUSES = {
   protect: { name: 'Protect', verb: 'is protected', turns: 3, taken: 0.65 },
   haste: { name: 'Haste', verb: 'speeds up', turns: 3, speed: 1.6 },
   regen: { name: 'Regen', verb: 'is recovering', turns: 3, heal: 0.1 },
+  // the Druid's heals over time (hot): each turn they heal what they were cast with (statusPower),
+  // and Bloom heals that many times more (burst) when it ends
+  renew: { name: 'Renew', verb: 'is renewed', turns: 3, hot: true },
+  bloom: { name: 'Bloom', verb: 'blooms', turns: 3, hot: true, burst: 3 },
+  // from the Shaman's Stone Totem, given again each round while it stands
+  stoneskin: { name: 'Stoneskin', verb: 'hardens', turns: 1, taken: 0.85 },
   curse: {
     name: 'Curse',
     verb: 'is cursed',

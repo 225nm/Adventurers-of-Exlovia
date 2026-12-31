@@ -34,6 +34,7 @@ import { Pet } from '../pet'
 import { Trials } from '../trials'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
+import { TOTEMS, TOTEM_ROUNDS, TOTEM_SPOTS, MAX_TOTEMS } from '../totems'
 
 // Where 1-3 units stand on each side: [x, y of their feet], kept above the menu windows at y 170.
 // Units further down the screen are closer and drawn in front, every other one steps forward
@@ -53,6 +54,8 @@ const ENEMY_SLOTS = {
 const WIN_MP = 0.1
 // time between the blows of a skill that strikes several times (hits)
 const HIT_GAP = 340
+// the pause for the totems' pulse before the first turn of a round
+const TOTEM_TIME = 900
 // how long the pet's bite takes, after its master's action
 const BITE_TIME = 650
 const BOSS_SLOT = [82, 154]
@@ -146,6 +149,7 @@ export var BattleScene = new Phaser.Class({
     this.heroes = []
     this.enemies = []
     this.pets = []
+    this.totems = []
     this.index = -1
     this.time.removeAllEvents()
     this.applySpeed()
@@ -421,6 +425,166 @@ export var BattleScene = new Phaser.Class({
         .concat(partyStart)
         .forEach((name) => hero.addStatus(name))
     })
+    this.heroes.forEach((hero) => {
+      // the Druid's Evergreen talent: everyone starts with a Renew
+      let renew = (hero.perks.evergreen || 0) * (hero.magic + hero.magicBonus)
+      if (renew) {
+        this.heroes.forEach((ally) =>
+          ally.addStatus('renew', { power: Math.round(renew) })
+        )
+      }
+      // the Shaman's Ancestral Ground: totems stand once the party has taken its place
+      let kinds = hero.perks.totemStart || []
+      if (kinds.length) {
+        this.time.delayedCall(800, () =>
+          kinds.forEach((kind) => this.plantTotem(hero, kind, false))
+        )
+      }
+    })
+  },
+  // A totem of this kind for the Shaman, standing in front of the party (see totems.js). It replaces one
+  // of the same kind, or the oldest when they have all they can keep. It pulses right away unless
+  // pulse is false
+  plantTotem: function (shaman, kind, pulse = true) {
+    let info = TOTEMS[kind]
+    let mine = () => this.totems.filter((totem) => totem.owner === shaman)
+    let most = MAX_TOTEMS + (shaman.perks.totemMax || 0)
+    let old =
+      mine().find((totem) => totem.kind === kind) ||
+      (mine().length >= most ? mine()[0] : null)
+    if (old) this.removeTotem(old)
+    let used = this.totems.map((totem) => totem.spot)
+    let spot = TOTEM_SPOTS.findIndex((_, i) => !used.includes(i))
+    if (spot < 0) return null
+    let [x, feet] = TOTEM_SPOTS[spot]
+    let shadow = this.add.ellipse(x, feet, 14, 4, 0x0a1a08, 0.4).setDepth(0.5)
+    let image = this.add
+      .image(x, feet - 10, `totem-${kind}`)
+      .setOrigin(0.5, 1)
+      .setDepth(1 + feet / 1000)
+      .setAlpha(0)
+    this.tweens.add({
+      targets: image,
+      y: feet,
+      alpha: 1,
+      duration: 300,
+      ease: 'Quad.easeIn',
+    })
+    let totem = {
+      kind,
+      info,
+      owner: shaman,
+      spot,
+      image,
+      shadow,
+      light: Fx.addLight(this, {
+        x,
+        y: feet - 14,
+        radius: 24,
+        color: info.glow,
+        intensity: 0.45,
+      }),
+      left: TOTEM_ROUNDS + (shaman.perks.totemRounds || 0),
+      // as strong as the Shaman is when it is planted
+      magic: shaman.magic + shaman.magicBonus,
+      strength: 1 + (shaman.perks.totemPower || 0),
+      heal: 1 + (shaman.perks.heal || 0),
+    }
+    this.totems.push(totem)
+    if (pulse) this.time.delayedCall(420, () => this.pulseTotem(totem))
+    return totem
+  },
+  // Every totem pulses, then those whose time is up crumble. Returns whether any pulsed
+  pulseTotems: function () {
+    if (!this.totems.length) return false
+    this.totems.slice().forEach((totem) => {
+      this.pulseTotem(totem)
+      totem.left -= 1
+      if (totem.left <= 0) {
+        this.time.delayedCall(TOTEM_TIME - 200, () => this.removeTotem(totem))
+      }
+    })
+    return true
+  },
+  // What a totem does each time it pulses: heals or restores the party, hardens it, or strikes a foe
+  pulseTotem: function (totem) {
+    let { info, image } = totem
+    if (!image.scene) return
+    Fx.pulseLight(this, image.x, image.y - 14, info.glow, 60, 500)
+    BattleAnimations.sparks(
+      this,
+      { x: image.x, y: image.y - 22 },
+      'spark-white',
+      8,
+      -40
+    )
+    let heroes = this.heroes.filter((hero) => hero.living)
+    let strength = totem.magic * totem.strength
+    if (info.heal) {
+      Sfx.heal()
+      let amount = Math.round(info.heal * strength * totem.heal)
+      heroes.forEach((hero) => {
+        let healed = hero.heal(amount)
+        if (healed) BattleAnimations.damageNumber(this, hero, healed, 0x8dff7a)
+      })
+    }
+    if (info.mana) {
+      Sfx.heal()
+      heroes.forEach((hero) => {
+        let before = hero.mp
+        hero.heal(0, Math.ceil(hero.maxMp * info.mana * totem.strength))
+        let gained = hero.mp - before
+        if (gained) BattleAnimations.damageNumber(this, hero, gained, 0x7ac8ff)
+      })
+    }
+    if (info.gives) {
+      Sfx.boost()
+      heroes.forEach((hero) => hero.addStatus(info.gives))
+    }
+    let foes = this.enemies.filter((enemy) => enemy.living)
+    if (info.power && foes.length) {
+      let strike = {
+        name: info.name,
+        power: info.power * totem.strength,
+        type: 'magic',
+        element: info.element,
+      }
+      BattleAnimations.zap(this, Phaser.Utils.Array.GetRandom(foes), (foe) => {
+        let dealt = totem.owner.attack(foe, strike)
+        let hit = totem.owner.lastHit || {}
+        if (!hit.dodged) {
+          BattleAnimations.damageNumber(this, foe, dealt, 0xfff070, hit.crit)
+        }
+        if (!foe.living) BattleAnimations.death(this, foe)
+        foe.updateBadges()
+      })
+    }
+  },
+  // Totemic Call: the Shaman's totems pulse at once and stand their full time again
+  // (or, with renew false, only pulse)
+  recallTotems: function (shaman, renew = true) {
+    this.totems
+      .filter((totem) => totem.owner === shaman)
+      .forEach((totem) => {
+        if (renew) totem.left = TOTEM_ROUNDS + (shaman.perks.totemRounds || 0)
+        this.pulseTotem(totem)
+      })
+  },
+  removeTotem: function (totem) {
+    if (!this.totems.includes(totem)) return
+    this.totems = this.totems.filter((other) => other !== totem)
+    Fx.removeLight(this, totem.light)
+    let { image, shadow } = totem
+    if (!image.scene) return
+    this.tweens.add({
+      targets: [image, shadow],
+      alpha: 0,
+      duration: 300,
+      onComplete: () => {
+        image.destroy()
+        shadow.destroy()
+      },
+    })
   },
   // The opening of a battle: the party runs in from the right and the monsters step out of the haze
   // on the left, one after another, before their HP gauges appear
@@ -474,6 +638,11 @@ export var BattleScene = new Phaser.Class({
       if (this.turnQueue.length === 0) {
         this.turnQueue = this.turnOrder()
         this.round++
+        // the Shaman's totems pulse as every round begins
+        if (this.pulseTotems()) {
+          this.time.delayedCall(TOTEM_TIME, () => this.nextTurn())
+          return
+        }
       }
       unit = this.turnQueue.shift()
     } while (!unit.living)
@@ -929,6 +1098,8 @@ export var BattleScene = new Phaser.Class({
           attacker.addStatus(name)
         )
         if (skill && skill.selfGives) attacker.updateBadges()
+        // Spirit Storm: the Shaman's totems pulse along with it
+        if (skill && skill.pulse) this.recallTotems(attacker, false)
         this.reportAction(attacker, targets, skill, results, notes)
       }
     })
@@ -1068,6 +1239,8 @@ export var BattleScene = new Phaser.Class({
   // Healing, boosts and revivals: the light reaches each target, then they take effect
   performSupport: function (user, targets, skill) {
     BattleAnimations.support(this, user, targets, skill, (target) => {
+      if (skill.totem) this.plantTotem(user, skill.totem)
+      if (skill.recall) this.recallTotems(user)
       if (skill.revive && !target.living) this.revive(target, skill.revive)
       let part = (share, max) => Math.ceil((share || 0) * max)
       let hp =
@@ -1079,6 +1252,18 @@ export var BattleScene = new Phaser.Class({
       let stronger = 1 + ((itemIndex[skill.name] ? itemPower : heal) || 0)
       hp = Math.round(hp * stronger)
       mp = Math.round(mp * stronger)
+      // Swiftmend: what is left of a heal over time, all at once
+      if (skill.swiftmend) {
+        let name = ['bloom', 'renew'].find(
+          (status) => target.statuses[status] !== undefined
+        )
+        if (name) {
+          let left = (target.statuses[name] + 1) * target.statusPower[name]
+          left += STATUSES[name].burst ? target.statusBurst[name] || 0 : 0
+          hp += Math.round(left * skill.swiftmend)
+          delete target.statuses[name]
+        }
+      }
       let before = target.mp
       let healed = target.heal(hp, mp)
       let gained = target.mp - before
@@ -1103,6 +1288,7 @@ export var BattleScene = new Phaser.Class({
       ;(skill.gives || []).forEach((name) =>
         target.addStatus(name, { extra: lasting || 0 })
       )
+      if (skill.hot) this.healOverTime(user, target, skill.hot)
       if (skill.cover && target !== user && target.addStatus('cover')) {
         target.coveredBy = user
       }
@@ -1115,6 +1301,20 @@ export var BattleScene = new Phaser.Class({
       this.gainBurst(user, BURST.support)
     }
     this.events.emit('Message', `${user.type} uses ${skill.name}!`)
+  },
+  // The Druid's Renew and Bloom: healing every turn for a few turns, from the Druid's magic
+  healOverTime: function (user, target, { status, power }) {
+    let { heal, hotPower, bloomPower, hotCure, lasting } = user.perks
+    let amount = Math.round(
+      power *
+        (user.magic + user.magicBonus) *
+        (1 + (heal || 0) + (hotPower || 0))
+    )
+    if (hotCure) target.cureStatuses()
+    if (!target.addStatus(status, { power: amount, extra: lasting || 0 }))
+      return
+    let burst = STATUSES[status].burst || 0
+    target.statusBurst[status] = amount * burst * (1 + (bloomPower || 0))
   },
   // A fallen hero gets back up with part of their HP
   revive: function (hero, part) {
@@ -1160,6 +1360,11 @@ export var BattleScene = new Phaser.Class({
     }
     ;(this.pets || []).forEach((pet) => pet.destroy())
     this.pets = []
+    ;(this.totems || []).forEach((totem) => {
+      totem.image.destroy()
+      totem.shadow.destroy()
+    })
+    this.totems = []
     // clear arrays
     this.heroes = []
     this.enemies = []

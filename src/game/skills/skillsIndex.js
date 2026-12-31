@@ -8,6 +8,8 @@ import { paladinSkills } from './paladinSkills.js'
 import { deathKnightSkills } from './deathKnightSkills.js'
 import { monkSkills } from './monkSkills.js'
 import { beastmasterSkills } from './beastmasterSkills.js'
+import { shamanSkills } from './shamanSkills.js'
+import { druidSkills } from './druidSkills.js'
 // individual exports
 export {
   warriorSkills,
@@ -20,6 +22,8 @@ export {
   deathKnightSkills,
   monkSkills,
   beastmasterSkills,
+  shamanSkills,
+  druidSkills,
 }
 
 // list export
@@ -34,6 +38,8 @@ export const skillsIndex = {
   deathKnightSkills,
   monkSkills,
   beastmasterSkills,
+  shamanSkills,
+  druidSkills,
 }
 
 // Each hero type's skills
@@ -48,4 +54,6 @@ export const skillsByHero = {
   'Death Knight': deathKnightSkills,
   Monk: monkSkills,
   Beastmaster: beastmasterSkills,
+  Shaman: shamanSkills,
+  Druid: druidSkills,
 }

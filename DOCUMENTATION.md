@@ -178,7 +178,7 @@ Every run earns **renown**, which the town keeps even when the party falls:
 
 The camp shows what each area earned, and the game over screen what the whole run did. A run that falls in the second part earns about 100, a run that slays the Elder Dragon about 350.
 
-Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties that fight every foe, a bare town (only the Warrior, Mage and Ranger) wins about one run in five, and half of the runs that fall end at the first boss. A fully built town wins a bit under half. Playing run after run and spending the renown, the first win usually comes within the first six runs and the whole town is built after about twenty. That is the rhythm of roguelikes like Hades and Slay the Spire, where most players who get past the first boss win at least once. Everything together costs 6580 renown.
+Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties that fight every foe, a bare town (only the Warrior, Mage and Ranger) wins about one run in five, and half of the runs that fall end at the first boss. A fully built town wins a bit under half. Playing run after run and spending the renown, the first win usually comes within the first six runs and the whole town is built after about twenty. That is the rhythm of roguelikes like Hades and Slay the Spire, where most players who get past the first boss win at least once. Everything together costs 6900 renown.
 
 | Building      | Cost to build         | What it offers                       |
 | ------------- | --------------------- | ------------------------------------ |
@@ -198,6 +198,8 @@ Renown builds the town's buildings and buys their upgrades. An upgrade with seve
 | Monk               | 160                | The Monk joins the guild               |
 | Beastmaster        | 200                | The Beastmaster joins the guild        |
 | Death Knight       | 200                | The Death Knight joins the guild       |
+| Shaman             | 160                | The Shaman joins the guild             |
+| Druid              | 160                | The Druid joins the guild              |
 | Veterans           | 400                | New parties set out a level higher     |
 | Seasoned Travelers | 200                | Heroes met at camp are a level higher  |
 | Pathfinders        | 240                | One more path to choose at every camp  |
@@ -311,30 +313,33 @@ The thin gold gauge under each hero's name fills when they land hits, find weakn
 
 Statuses last for a number of the affected unit's own turns. Bosses act twice a round, so theirs last twice as many turns.
 
-| Status  | Turns | Effect                                                                     |
-| ------- | ----- | -------------------------------------------------------------------------- |
-| Poison  | 3     | Loses 8% of max HP each turn                                               |
-| Burn    | 2     | Loses 10% of max HP each turn                                              |
-| Chill   | 3     | Half speed                                                                 |
-| Stun    | 1     | Loses its turn                                                             |
-| Weaken  | 3     | Does 30% less damage                                                       |
-| Expose  | 3     | Takes 30% more damage                                                      |
-| Power   | 3     | Does 30% more damage                                                       |
-| Protect | 3     | Takes 35% less damage                                                      |
-| Haste   | 3     | Acts sooner                                                                |
-| Regen   | 3     | Regains 10% of max HP each turn                                            |
-| Cover   | 3     | The Knight takes the single-target attacks meant for this hero             |
-| Provoke | 2     | Enemies' single-target attacks go for this hero, who takes 20% less damage |
-| Curse   | 4     | Loses 6% of max HP each turn                                               |
-| Silence | 2     | Can't use skills, and loses an attack it was preparing                     |
-| Shield  | 3     | A barrier takes the damage until it breaks                                 |
-| Grace   | 3     | Can't be given ailments                                                    |
+| Status    | Turns | Effect                                                                     |
+| --------- | ----- | -------------------------------------------------------------------------- |
+| Poison    | 3     | Loses 8% of max HP each turn                                               |
+| Burn      | 2     | Loses 10% of max HP each turn                                              |
+| Chill     | 3     | Half speed                                                                 |
+| Stun      | 1     | Loses its turn                                                             |
+| Weaken    | 3     | Does 30% less damage                                                       |
+| Expose    | 3     | Takes 30% more damage                                                      |
+| Power     | 3     | Does 30% more damage                                                       |
+| Protect   | 3     | Takes 35% less damage                                                      |
+| Haste     | 3     | Acts sooner                                                                |
+| Regen     | 3     | Regains 10% of max HP each turn                                            |
+| Renew     | 3     | Regains HP each turn, as much as the Druid cast it with                    |
+| Bloom     | 3     | Like Renew, and heals three times as much again when it ends               |
+| Stoneskin | 1     | Takes 15% less damage (from the Shaman's Stone Totem)                      |
+| Cover     | 3     | The Knight takes the single-target attacks meant for this hero             |
+| Provoke   | 2     | Enemies' single-target attacks go for this hero, who takes 20% less damage |
+| Curse     | 4     | Loses 6% of max HP each turn                                               |
+| Silence   | 2     | Can't use skills, and loses an attack it was preparing                     |
+| Shield    | 3     | A barrier takes the damage until it breaks                                 |
+| Grace     | 3     | Can't be given ailments                                                    |
 
 Poison, burn, curse and regen have a quarter of their effect on bosses. Poison, burn and curse can all drain a unit at once.
 
 ## Heroes and skills
 
-There are ten heroes. The Warrior, Mage and Ranger are in the guild from the start, and the others join it through the Guild Hall in town. You pick two at the start (party selection shows five at a time, left and right scroll), and at the first or second camp three other heroes from the guild offer to join, and you choose one as the third, at the party's level. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
+There are twelve heroes. The Warrior, Mage and Ranger are in the guild from the start, and the others join it through the Guild Hall in town. You pick two at the start (party selection shows five at a time, left and right scroll), and at the first or second camp three other heroes from the guild offer to join, and you choose one as the third, at the party's level. Skills are learned at the level shown. The signature move, in bold, needs a full Burst gauge.
 
 ### Warrior
 
@@ -520,6 +525,53 @@ Fights beside Ash, a grey wolfhound who stands in front of the Beastmaster in ba
 | Frenzy           | 9     | 10  | Random foes | Your hound bites three random foes |
 | Feral Fury       | 11    | 18  | One foe     | Your hound's fiercest attack       |
 | **Alpha Strike** | Burst | 0   | One foe     | Your hound tears through any guard |
+
+### Shaman
+
+Plants totems that work on their own, and calls down lightning and frost. A totem stands in front of the party, pulses once when it is planted and again as every round begins, for 3 rounds after the one it was planted in. The Shaman keeps two at a time: a new one replaces one of the same kind, or else the oldest. Totems take their strength from the Shaman's magic when they are planted, and keep working if the Shaman falls.
+
+| Totem        | Each pulse                                                         |
+| ------------ | ------------------------------------------------------------------ |
+| Spring Totem | Heals every hero for 0.55 times the Shaman's magic                 |
+| Storm Totem  | Strikes a random foe with lightning (0.9 times the Shaman's magic) |
+| Mana Totem   | Every hero regains 6% of their max MP                              |
+| Stone Totem  | Every hero takes 15% less damage until the next pulse (Stoneskin)  |
+
+| Skill            | Level | MP  | Target      | What it does                             |
+| ---------------- | ----- | --- | ----------- | ---------------------------------------- |
+| Thunderbolt      | 1     | 4   | One foe     | Strike a foe with lightning              |
+| Spring Totem     | 1     | 9   | Self        | A totem that heals the party             |
+| Frost Shock      | 2     | 5   | One foe     | Frost that may slow a foe                |
+| Storm Totem      | 3     | 8   | Self        | A totem that strikes foes                |
+| Healing Wave     | 4     | 7   | One ally    | Close the wounds of one ally             |
+| Mana Totem       | 5     | 4   | Self        | A totem that restores MP                 |
+| Chain Bolt       | 6     | 14  | All foes    | Lightning leaps to every foe             |
+| Stone Totem      | 7     | 10  | Self        | A totem that hardens the party           |
+| Spirit Call      | 8     | 18  | Fallen ally | Call a fallen ally back                  |
+| Totemic Call     | 9     | 10  | Self        | Your totems pulse and stand anew         |
+| Thunderstorm     | 10    | 22  | All foes    | A storm on every foe, may stun           |
+| Bloodlust        | 11    | 30  | Whole party | Haste and Power for all                  |
+| **Spirit Storm** | Burst | 0   | All foes    | Lightning on all, and every totem pulses |
+
+### Druid
+
+Heals over time instead of all at once, and turns moonlight and roots on the foes. Renew heals the hero at the start of each of their next 3 turns. Bloom does the same, then opens when it ends and heals three times as much again. How much they heal is set by the Druid's magic when they are cast. Swiftmend heals at once everything that is left of a hero's Bloom (or else Renew) and ends it.
+
+| Skill             | Level | MP  | Target      | What it does                           |
+| ----------------- | ----- | --- | ----------- | -------------------------------------- |
+| Moonfire          | 1     | 4   | One foe     | Moonlight that may burn a foe          |
+| Rejuvenate        | 1     | 5   | One ally    | Heal an ally over three turns          |
+| Entangle          | 2     | 5   | One foe     | Roots that slow a foe                  |
+| Barkskin          | 3     | 7   | One ally    | Protect and Renew for an ally          |
+| Lifebloom         | 4     | 8   | One ally    | Heals over time, then blooms           |
+| Wild Growth       | 5     | 14  | Whole party | Renew the whole party                  |
+| Swiftmend         | 6     | 8   | One ally    | All of a Renew or Bloom at once        |
+| Tranquility       | 7     | 20  | Whole party | Heal and Renew the party               |
+| Rebirth           | 8     | 18  | Fallen ally | A fallen ally rises, renewed           |
+| Moonstorm         | 9     | 20  | All foes    | Moonlight on every foe                 |
+| Overgrowth        | 10    | 24  | Whole party | Lifebloom on the whole party           |
+| Ironbark          | 11    | 30  | Whole party | Protect and Renew for all              |
+| **Verdant Bloom** | Burst | 0   | Whole party | Heals, cures and gives the party Bloom |
 
 ## Talents
 
@@ -724,6 +776,46 @@ Every hero has three paths of five talents. They get a talent point at level 2 a
 | Wild   | 3     | Call of Pack  | Your Burst gauge fills 30% faster                          |
 | Wild   | 4     | Feral Sense   | Dodge 8% of the attacks                                    |
 | Wild   | 5     | Nature's Bond | The party starts every battle regenerating                 |
+
+### Shaman talents
+
+| Path         | Order | Talent           | What it does                                   |
+| ------------ | ----- | ---------------- | ---------------------------------------------- |
+| Earthcaller  | 1     | Carved Spirits   | Your totems are 30% stronger                   |
+| Earthcaller  | 2     | Deep Roots       | Your totems stand a round longer               |
+| Earthcaller  | 3     | Spirit Tide      | Regain 4% of your MP every turn                |
+| Earthcaller  | 4     | Totem Circle     | Keep three totems instead of two               |
+| Earthcaller  | 5     | Ancestral Ground | Every battle starts with a Spring Totem        |
+| Stormcaller  | 1     | Overcharge       | Hitting a weakness does 25% more damage        |
+| Stormcaller  | 2     | Static           | Your ailments are 15% more likely to take hold |
+| Stormcaller  | 3     | Gathering Storm  | Skills that hit every foe do 20% more damage   |
+| Stormcaller  | 4     | Conductor        | 10% more critical hits                         |
+| Stormcaller  | 5     | Eye of the Storm | A 12% chance to act again right away           |
+| Spiritwalker | 1     | Gentle Rain      | Your healing is 25% stronger                   |
+| Spiritwalker | 2     | Spirit Link      | The party takes 6% less damage                 |
+| Spiritwalker | 3     | Ancestral Vigor  | Regain 3% of your HP every turn                |
+| Spiritwalker | 4     | Tide Caller      | Your skills cost 15% less MP                   |
+| Spiritwalker | 5     | Spirit Guard     | Survive one deadly blow each battle            |
+
+### Druid talents
+
+| Path      | Order | Talent          | What it does                                  |
+| --------- | ----- | --------------- | --------------------------------------------- |
+| Grove     | 1     | Verdant         | Your heals over time are 30% stronger         |
+| Grove     | 2     | Old Growth      | What you give lasts a turn longer             |
+| Grove     | 3     | Cleansing Bloom | Your heals over time cure ailments            |
+| Grove     | 4     | Wild Bloom      | Your blooms open 50% stronger                 |
+| Grove     | 5     | Evergreen       | The party starts every battle renewed         |
+| Wildheart | 1     | Thornhide       | A 35% chance to strike back when hit up close |
+| Wildheart | 2     | Wild Venom      | Your attacks have a 30% chance to poison      |
+| Wildheart | 3     | Moon Fury       | 20% more damage to foes with ailments         |
+| Wildheart | 4     | Deep Rot        | Your ailments drain 30% more                  |
+| Wildheart | 5     | Wild Echo       | A 12% chance to act again right away          |
+| Ancient   | 1     | Barkhide        | You take 12% less damage                      |
+| Ancient   | 2     | Regrowth        | Regain 4% of your HP every turn               |
+| Ancient   | 3     | Kinship         | The party takes 6% less damage                |
+| Ancient   | 4     | Serenity        | Your skills cost 20% less MP                  |
+| Ancient   | 5     | Heartwood       | Survive one deadly blow each battle           |
 
 ## Items and equipment
 
@@ -946,6 +1038,7 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 | Enemy strength and levels     | `progression.js`                     |
 | Talents                       | `talents.js`                         |
 | Heroes and the hound          | `units/heroes/`, `pet.js`            |
+| The Shaman's totems           | `totems.js`                          |
 | Gold, prices and the forge    | `gold.js`                            |
 | Camp and ending               | `scenes/camp.js`, `scenes/ending.js` |
 | Loot                          | `loot.js`                            |
@@ -958,6 +1051,11 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 ## History
 
 Newest first.
+
+### 2027-01-01
+
+- Two new healers, so the Priest is no longer the only one: the Shaman, whose totems heal, strike foes, restore MP or harden the party on their own every round, and the Druid, who heals over time with Renew and Bloom. Each has twelve skills, a Burst move and three talent paths, and joins through the Guild Hall (160 renown each)
+- The town square fits twelve heroes
 
 ### 2026-12-31
 

@@ -166,8 +166,8 @@ export let TownScene = new Phaser.Class({
     const spots =
       classes.length > 5
         ? [
-            ...line(front, 136, HERO_Y + 10, false, 30),
-            ...line(classes.length - front, 148, HERO_Y - 12, false, 30),
+            ...line(front, 128, HERO_Y + 10, false, 28),
+            ...line(classes.length - front, 142, HERO_Y - 12, false, 28),
           ]
         : line(classes.length, 160, HERO_Y, true)
     this.heroes = classes.map((type, i) => {

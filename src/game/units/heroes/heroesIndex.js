@@ -8,6 +8,8 @@ import { Paladin } from './paladin.js'
 import { DeathKnight } from './deathKnight.js'
 import { Monk } from './monk.js'
 import { Beastmaster } from './beastmaster.js'
+import { Shaman } from './shaman.js'
+import { Druid } from './druid.js'
 // individual exports
 export {
   Warrior,
@@ -20,6 +22,8 @@ export {
   DeathKnight,
   Monk,
   Beastmaster,
+  Shaman,
+  Druid,
 }
 
 // list export, by hero type
@@ -34,6 +38,8 @@ export const heroesIndex = {
   'Death Knight': DeathKnight,
   Monk,
   Beastmaster,
+  Shaman,
+  Druid,
 }
 
 // A hero type as it appears in texture keys: battler-<key>, map-<key>

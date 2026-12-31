@@ -12,6 +12,9 @@ import { monkSprite } from './monk'
 import { beastmasterSprite } from './beastmaster'
 import { houndSprite } from './hound'
 import { campfireSprite } from './campfire'
+import { shamanSprite, totemSprite } from './shaman'
+import { druidSprite } from './druid'
+import { TOTEMS } from '../../totems'
 import {
   wolfSprite,
   viperSprite,
@@ -74,6 +77,11 @@ const SPRITES = [
   { make: campfireSprite, keys: { campfire: BATTLE_PIXEL } },
   // the beastmaster's hound, in battle and beside its master on the party cards
   { make: houndSprite, keys: { 'pet-hound': BATTLE_PIXEL } },
+  // the shaman's totems, one for each kind
+  ...Object.entries(TOTEMS).map(([kind, { gem }]) => ({
+    make: () => totemSprite(gem),
+    keys: { [`totem-${kind}`]: BATTLE_PIXEL },
+  })),
   ...[
     ['ranger', rangerSprite],
     ['warlock', warlockSprite],
@@ -83,6 +91,8 @@ const SPRITES = [
     ['death-knight', deathKnightSprite],
     ['monk', monkSprite],
     ['beastmaster', beastmasterSprite],
+    ['shaman', shamanSprite],
+    ['druid', druidSprite],
   ].map(([hero, make]) => ({
     make,
     keys: { [`battler-${hero}`]: BATTLE_PIXEL, [`map-${hero}`]: MAP_PIXEL },
