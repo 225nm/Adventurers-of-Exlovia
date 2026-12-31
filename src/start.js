@@ -16,6 +16,7 @@ import { TownScene } from './game/scenes/town'
 import { CampScene } from './game/scenes/camp'
 import { EndingScene } from './game/scenes/ending'
 import { BoonScene } from './game/scenes/boon'
+import { EventScene } from './game/scenes/event'
 import { PIPELINES } from './game/fx'
 import { HD, installCameras } from './game/hd'
 import { registerTextFactories } from './game/text'
@@ -63,6 +64,7 @@ var config = {
     StatsScene,
     GameOverScene,
     BoonScene,
+    EventScene,
     // last so it draws on top of whichever scene opened it
     OptionsScene,
   ],

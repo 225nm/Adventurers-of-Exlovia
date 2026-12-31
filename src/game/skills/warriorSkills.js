@@ -3,6 +3,7 @@
 // Optional: inflict { status, chance }, breaks (guard lost by a weak hit, usually 1), pierce (wears down
 // guard without hitting a weakness), crit (extra chance in percent). Support skills: gives (statuses),
 // heal, healPart, cures, revive. See combat.js
+// fury: power grows by that part for every bit of the user's HP lost (1.5 at 0 HP is 2.5 times)
 export const warriorSkills = [
   {
     name: 'Heavy Strike',
@@ -57,6 +58,15 @@ export const warriorSkills = [
     target: 'party',
     type: 'support',
     gives: ['power'],
+  },
+  {
+    name: 'Rampage',
+    description: 'Hits harder the more HP you lack',
+    power: 1.3,
+    fury: 1.5,
+    mpCost: 10,
+    levelReq: 7,
+    type: 'physical',
   },
   {
     name: 'Quake',

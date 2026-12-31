@@ -1,4 +1,5 @@
-// power multiplies the ranger's attack. See warriorSkills.js for the other fields
+// power multiplies the ranger's attack. execute adds that part of the damage against foes below a third
+// of their HP. See warriorSkills.js for the other fields
 export const rangerSkills = [
   {
     name: 'Aimed Shot',
@@ -72,6 +73,15 @@ export const rangerSkills = [
     power: 3.2,
     mpCost: 14,
     levelReq: 8,
+    type: 'physical',
+  },
+  {
+    name: 'Kill Shot',
+    description: 'Double damage to foes below 1/3 HP',
+    power: 1.5,
+    execute: 1,
+    mpCost: 9,
+    levelReq: 9,
     type: 'physical',
   },
   {

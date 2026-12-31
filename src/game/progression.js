@@ -16,21 +16,24 @@ const BOSS_GOLD = 12
 const HEAVY_HP = 150
 const HEAVY_WEIGHT = 1.5
 
+// how much stronger elite foes are, and how much more they give
+export const ELITE = { hp: 2.4, damage: 1.4, guard: 1, xp: 1.5, gold: 2 }
+
 export const Progression = {
   // How strong bosses are in each part of the run, on top of the growth of all foes: [HP, damage]. Either of
   // the first two can come first
   bossParts: [
     [1.3, 1.2],
-    [1.42, 1.22],
-    [1.35, 1.22],
+    [1.5, 1.27],
+    [1.45, 1.27],
   ],
 
   // Multipliers for an enemy's floor 1 stats, every floor makes enemies tougher
   enemyScaling: function (floor) {
     const depth = floor - 1
     return {
-      hp: 1 + 0.92 * depth + 0.195 * depth * depth,
-      damage: 1 + 0.5 * depth + 0.05 * depth * depth,
+      hp: 1 + 1.05 * depth + 0.23 * depth * depth,
+      damage: 1 + 0.58 * depth + 0.06 * depth * depth,
       speed: 1 + 0.05 * depth,
       xp: 1 + 0.25 * depth,
       defense: Math.floor(depth / 2),
@@ -62,6 +65,21 @@ export const Progression = {
     enemy.xpDrop = Math.round(enemy.xpDrop * scale.xp)
     enemy.gold =
       (GOLD + GOLD_PER_FLOOR * floor) * (enemy.boss ? BOSS_GOLD : gold)
+    enemy.updateStatusBar()
+  },
+
+  // An elite foe (Run.elites): much more HP, harder blows, one more guard, and twice the XP and gold
+  elite: function (enemy) {
+    enemy.elite = true
+    enemy.type = `Elite ${enemy.type}`
+    enemy.maxHp = Math.round(enemy.maxHp * ELITE.hp)
+    enemy.hp = enemy.maxHp
+    enemy.damage = Math.round(enemy.damage * ELITE.damage)
+    enemy.magic = Math.round(enemy.magic * ELITE.damage)
+    enemy.maxGuard += ELITE.guard
+    enemy.guard = enemy.maxGuard
+    enemy.xpDrop = Math.round(enemy.xpDrop * ELITE.xp)
+    enemy.gold *= ELITE.gold
     enemy.updateStatusBar()
   },
 

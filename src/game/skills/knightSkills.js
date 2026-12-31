@@ -1,6 +1,7 @@
 // The knight holds the line: covers allies, draws attacks and shields the party. cover makes the
 // Knight take the single attacks meant for the target, shieldPart gives a barrier of that part of
-// the Knight's max HP. See warriorSkills.js for the other fields
+// the Knight's max HP, armor adds the Knight's defense times this much to the damage. See
+// warriorSkills.js for the other fields
 export const knightSkills = [
   {
     name: 'Shield Bash',
@@ -74,6 +75,15 @@ export const knightSkills = [
     levelReq: 8,
     target: 'party',
     type: 'support',
+  },
+  {
+    name: 'Aegis Slam',
+    description: 'Strike with the weight of your armor',
+    power: 0.9,
+    armor: 2,
+    mpCost: 8,
+    levelReq: 9,
+    type: 'physical',
   },
   {
     name: 'Judgment',

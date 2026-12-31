@@ -1,5 +1,6 @@
 // Accessories, worn beside a weapon and armor. crit is extra chance of critical hits in percent, wards
-// are statuses the wearer is immune to, regen and mpRegen are restored every turn in battle
+// are statuses the wearer is immune to, regen and mpRegen are restored every turn in battle. perks are
+// the same as those of talents (see talents.js) and last while the accessory is worn
 
 // ---- tier 1 ----
 export const PowerRing = {
@@ -23,6 +24,23 @@ export const SwiftBoots = {
   description: 'Speed +4',
   slot: 'accessory',
   speed: 4,
+  tier: 1,
+}
+
+export const FoxCharm = {
+  name: 'Fox Charm',
+  description: 'Speed +2, dodge 8% of attacks',
+  slot: 'accessory',
+  speed: 2,
+  perks: { dodge: 0.08 },
+  tier: 1,
+}
+
+export const MerchantSeal = {
+  name: 'Merchant Seal',
+  description: '30% more gold from battles',
+  slot: 'accessory',
+  perks: { gold: 0.3 },
   tier: 1,
 }
 
@@ -62,6 +80,41 @@ export const ManaStone = {
   tier: 2,
 }
 
+export const BloodGarnet = {
+  name: 'Blood Garnet',
+  description: 'ATK +1, heal 6% of damage dealt',
+  slot: 'accessory',
+  attack: 1,
+  perks: { leech: 0.06 },
+  tier: 2,
+}
+
+export const ThornBracer = {
+  name: 'Thorn Bracer',
+  description: 'DEF +2, 30% chance to strike back',
+  slot: 'accessory',
+  defense: 2,
+  perks: { counter: 0.3 },
+  tier: 2,
+}
+
+export const EmberHeart = {
+  name: 'Ember Heart',
+  description: 'Burst starts 35% full',
+  slot: 'accessory',
+  perks: { burstStart: 35, burstGain: 0.1 },
+  tier: 2,
+}
+
+export const HunterTotem = {
+  name: 'Hunter Totem',
+  description: 'ATK +2, felling a foe heals 8%',
+  slot: 'accessory',
+  attack: 2,
+  perks: { killHeal: 0.08 },
+  tier: 2,
+}
+
 // ---- tier 3 ----
 export const HeroMedal = {
   name: 'Hero Medal',
@@ -78,6 +131,24 @@ export const HawkEye = {
   slot: 'accessory',
   crit: 25,
   speed: 3,
+  tier: 3,
+}
+
+export const SageHourglass = {
+  name: 'Sage Hourglass',
+  description: 'SPD +2, 10% chance to act again',
+  slot: 'accessory',
+  speed: 2,
+  perks: { again: 0.1 },
+  tier: 3,
+}
+
+export const WardingLily = {
+  name: 'Warding Lily',
+  description: 'M.Def +3, survive a deadly blow',
+  slot: 'accessory',
+  magicDefense: 3,
+  perks: { lastStand: 1 },
   tier: 3,
 }
 

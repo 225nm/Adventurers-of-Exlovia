@@ -7,9 +7,12 @@ import {
   CRIT_CHANCE,
   ITEM_GROWTH,
   attackKinds,
+  aimSkill,
 } from './combat'
 import { Icons } from './icons'
 import { Fx } from './fx'
+// the most hits that count for the Onslaught talent
+const MOMENTUM_MAX = 5
 // base class for heroes and enemies
 export var Unit = new Phaser.Class({
   Extends: Phaser.GameObjects.Sprite,
@@ -199,6 +202,12 @@ export var Unit = new Phaser.Class({
         .setDepth(50)
     )
     found.forEach((name) => icon(name, (x += step), y))
+    // an elite has a red star left of its HP gauge, as on the map
+    if (this.elite) {
+      icon('burst', this.x - this.gaugeWidth() / 2 - 5, this.groundY + 4.2)
+        .setTint(0xff7058)
+        .setScale(0.9)
+    }
     Icons.ofUnit(this).forEach((name, i) =>
       icon(
         name,
@@ -307,6 +316,12 @@ export var Unit = new Phaser.Class({
   hitsOf: function (skill) {
     return skill && skill.hits > 1 ? skill.hits + (this.perks.combo || 0) : 1
   },
+  // How much stronger each blow of a skill that strikes several times is than the one before it
+  rampOf: function (skill) {
+    return skill && skill.hits > 1
+      ? (skill.ramp || 0) + (this.perks.ramp || 0)
+      : 0
+  },
   // attack the target unit, skill is left out for basic attacks. Returns the damage actually dealt,
   // and leaves the rest of what happened in lastHit: { crit, weak, resisted, staggered, dodged }
   attack: function (target, skill) {
@@ -318,6 +333,7 @@ export var Unit = new Phaser.Class({
       this.lastHit.dodged = true
       return 0
     }
+    skill = aimSkill(skill, target)
     let type = (skill && skill.type) || 'physical'
     let kinds = attackKinds(this, skill)
     let weak = kinds.some((kind) => target.weak.includes(kind))
@@ -363,6 +379,9 @@ export var Unit = new Phaser.Class({
       target.statusFactor('taken') *
       (1 + target.takenPart) *
       (1 + ((skill && skill.perAilment) || 0) * target.ailments()) *
+      // Rampage grows with the HP the attacker has lost, Kill Shot with the HP the target has lost
+      (1 + ((skill && skill.fury) || 0) * (1 - this.hp / this.maxHp)) *
+      (1 + ((skill && target.hp < target.maxHp / 3 && skill.execute) || 0)) *
       (skill && skill.fixed ? 1 : this.perkFactor(target, weak, skill))
     )
   },
@@ -380,7 +399,10 @@ export var Unit = new Phaser.Class({
       perk('ailing', ails) +
       perk('healthy', target.hp > target.maxHp / 2) +
       perk('weak', weak) +
-      perk('wide', skill && skill.target === 'all')
+      perk('wide', skill && skill.target === 'all') +
+      perk('execute', target.hp < target.maxHp / 3) +
+      perk('frostbite', !!target.statuses.chill) +
+      perk('momentum') * Math.min(MOMENTUM_MAX, this.momentum || 0)
     )
   },
   // Damage before the target's defenses: physical uses attack plus weapon bonus, magic uses magic plus
@@ -391,11 +413,16 @@ export var Unit = new Phaser.Class({
       return Math.round(skill.fixed * grown * (1 + (this.perks.itemPower || 0)))
     }
     let power = (skill ? skill.power : 1) * this.statusFactor('attack')
-    let stat =
-      skill && skill.type === 'magic'
-        ? (this.magic || 0) + this.magicBonus
-        : this.damage + this.attackBonus
-    return Math.round(stat * power)
+    let magic = skill && skill.type === 'magic'
+    let stat = magic
+      ? (this.magic || 0) + this.magicBonus
+      : this.damage + this.attackBonus
+    // the Knight puts the weight of their armor behind Aegis Slam and the Shield Weight talent
+    let armor = magic
+      ? 0
+      : (this.defense || 0) *
+        (((skill && skill.armor) || 0) + (this.perks.armorStrike || 0))
+    return Math.round(stat * power + armor)
   },
   // Damage this unit would deal to the target with a skill (or a basic attack), without dealing it.
   // Uses the same formula as attack and takeDamage, so the preview matches a hit that isn't critical
@@ -407,6 +434,7 @@ export var Unit = new Phaser.Class({
       this.pet.sync()
       return this.pet.previewDamage(target, { ...skill, byPet: false })
     }
+    skill = aimSkill(skill, target)
     let type = (skill && skill.type) || 'physical'
     let known = attackKinds(this, skill).filter((kind) =>
       target.tested.includes(kind)
@@ -417,7 +445,9 @@ export var Unit = new Phaser.Class({
       1,
       Math.round(damage * this.hitFactor(target, known, skill) * crit)
     )
-    return hit * this.hitsOf(skill)
+    // blows that grow stronger one after another: the average blow
+    let hits = this.hitsOf(skill)
+    return Math.round(hit * hits * (1 + (this.rampOf(skill) * (hits - 1)) / 2))
   },
   // armor reduces physical damage and robes reduce magic damage, but a hit always deals at least 1
   reduceDamage: function (damage, type) {

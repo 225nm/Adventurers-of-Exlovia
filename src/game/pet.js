@@ -5,7 +5,7 @@ import { Unit } from './units'
 // attacked, right after each of the master's attacks (BattleScene.petFollow). Skills with byPet are
 // done by the hound instead of the master. It takes no turns of its own and foes never attack it.
 // Its strength is a part of its master's attack (power), more with the master's petPower perk
-export const PET = { name: 'Ash', texture: 'pet-hound', power: 1 }
+export const PET = { name: 'Ash', texture: 'pet-hound', power: 1.08 }
 
 export var Pet = new Phaser.Class({
   Extends: Unit,

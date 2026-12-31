@@ -50,6 +50,22 @@ export const BOUNTIES = [
     reward: 70,
   },
   {
+    key: 'elites1',
+    name: 'Champion Slayer',
+    description: 'Beat 10 elite foes',
+    progress: count('elites'),
+    goal: 10,
+    reward: 40,
+  },
+  {
+    key: 'events1',
+    name: 'Curious Soul',
+    description: 'Answer 15 wayside events',
+    progress: count('events'),
+    goal: 15,
+    reward: 35,
+  },
+  {
     key: 'chests1',
     name: 'Treasure Seeker',
     description: 'Open 25 chests',

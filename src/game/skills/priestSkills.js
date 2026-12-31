@@ -1,6 +1,6 @@
 // Healing and blessings, and holy light for the foes. shield gives the target a barrier of the user's
-// magic times this much, which takes the blows until it breaks. See warriorSkills.js for the other
-// fields
+// magic times this much, which takes the blows until it breaks. atone heals the most hurt ally for
+// that part of the damage dealt. See warriorSkills.js for the other fields
 export const priestSkills = [
   {
     name: 'Smite',
@@ -91,6 +91,16 @@ export const priestSkills = [
     mpCost: 22,
     levelReq: 9,
     target: 'all',
+    type: 'magic',
+    element: 'light',
+  },
+  {
+    name: 'Atonement',
+    description: 'Light that heals the most hurt ally',
+    power: 1.5,
+    atone: 0.6,
+    mpCost: 10,
+    levelReq: 10,
     type: 'magic',
     element: 'light',
   },

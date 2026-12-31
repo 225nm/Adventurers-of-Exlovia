@@ -15,6 +15,8 @@ import { itemIndex } from '../items/itemIndex'
 import { heroesIndex, heroKey } from '../units/heroes/heroesIndex'
 import { Town } from '../town'
 import { Trials } from '../trials'
+import { Party } from '../party'
+import { Progression } from '../progression'
 
 const ADD = Phaser.BlendModes.ADD
 const FIRE = { x: 214, y: 186 }
@@ -38,6 +40,70 @@ const STATS = {
   speed: 'SPD',
   crit: 'CRT',
 }
+
+// What the party can do by the campfire, once at each camp. part is how much, made stronger by the
+// training yard's Fireside Tales
+export const FIRESIDE = [
+  {
+    label: 'Rest',
+    info: (part) => `Recover another ${Math.round(20 * part)}% of HP and MP`,
+    apply: (scene, part) => {
+      scene.registry.get('partyData').forEach((hero) => {
+        if (hero.hp <= 0) return
+        hero.hp = Math.min(
+          hero.maxHp,
+          hero.hp + Math.ceil(hero.maxHp * 0.2 * part)
+        )
+        hero.mp = Math.min(
+          hero.maxMp,
+          hero.mp + Math.ceil(hero.maxMp * 0.2 * part)
+        )
+      })
+      return 'The party sleeps soundly by the fire'
+    },
+  },
+  {
+    label: 'Train',
+    info: (part) => `Everyone gains ${Math.round(12 * part)}% of a level's XP`,
+    apply: (scene, part) => {
+      const grown = scene.registry
+        .get('partyData')
+        .filter(
+          (hero) =>
+            Party.gainXp(
+              hero,
+              Progression.xpToNext(hero.level) * 0.12 * part,
+              Progression.xpToNext
+            ) > 0
+        )
+      return grown.length
+        ? `${grown.map((hero) => hero.type).join(' and ')} grew a level!`
+        : 'The party drills until late'
+    },
+  },
+  {
+    label: 'Forage',
+    info: (part, floor) =>
+      `Find about ${Math.round((25 + 6 * floor) * part)} gold in the woods`,
+    apply: (scene, part, floor) => {
+      const found = Math.round(
+        (25 + 6 * floor) * part * (0.8 + Math.random() * 0.4)
+      )
+      scene.registry.set('gold', (scene.registry.get('gold') || 0) + found)
+      return `The party finds ${found} gold`
+    },
+  },
+  {
+    label: 'Meditate',
+    info: (part) => `Burst gauges fill by ${Math.round(30 * part)}`,
+    apply: (scene, part) => {
+      scene.registry.get('partyData').forEach((hero) => {
+        hero.burst = Math.min(100, (hero.burst || 0) + Math.round(30 * part))
+      })
+      return 'Their minds grow calm and sharp'
+    },
+  },
+]
 
 // The camp between two areas: the party rests by a fire, trades, forges their gear, changes talents and
 // picks where to go next
@@ -165,6 +231,7 @@ export let CampScene = new Phaser.Class({
       ['PARTY', () => this.openScene('PartyScene', { mode: 'VIEW' })],
       ['ITEMS', () => this.openScene('ItemScene', {})],
       ['BOONS', () => this.openScene('BoonScene', { returnTo: 'CampScene' })],
+      ['CAMPFIRE', () => this.openFire()],
       ['TRADE', () => this.openTrade('buy')],
       ['FORGE', () => this.openForge()],
       ['RETRAIN', () => this.openRetrain()],
@@ -172,7 +239,7 @@ export let CampScene = new Phaser.Class({
     ].map(([label, pick], i) => ({
       pick,
       text: this.add
-        .pixelText(MENU_X + 26, 61 + i * 16, label)
+        .pixelText(MENU_X + 26, 59 + i * 14, label)
         .setOrigin(0, 0.5),
     }))
     this.goldText = this.add
@@ -180,7 +247,7 @@ export let CampScene = new Phaser.Class({
       .setFont('pressstarty')
     // talent points waiting to be spent
     this.star = this.add
-      .image(MENU_X + MENU_W - 16, 61, 'icon-burst')
+      .image(MENU_X + MENU_W - 16, 59, 'icon-burst')
       .setScale(1.3)
     this.menu = this.ui([
       Ui.window(this, MENU_X, 46, MENU_W, 126),
@@ -465,6 +532,35 @@ export let CampScene = new Phaser.Class({
         this.pay(price)
       },
     }
+  },
+  // One thing to do by the fire at each camp
+  openFire: function () {
+    const run = Run.of(this.registry)
+    const part = 1 + 0.5 * Town.rank('campfire')
+    this.openList('BY THE CAMPFIRE', () =>
+      FIRESIDE.map((choice) => ({
+        label: choice.label,
+        detail: run.fire ? '' : 'ONCE',
+        disabled: !!run.fire,
+        info: run.fire
+          ? 'The fire burns low. Again at the next camp'
+          : choice.info(part, this.floor),
+        pick: () => {
+          Sfx.boost()
+          run.fire = true
+          this.registry.set('partyData', this.registry.get('partyData'))
+          this.registry.set(
+            'floorMessage',
+            choice.apply(this, part, this.floor)
+          )
+          // the news tells what came of it once the list closes
+          this.news.destroy()
+          this.createNews()
+          this.news.setVisible(false)
+          this.refresh()
+        },
+      }))
+    )
   },
   openRetrain: function () {
     this.openList('RETRAIN', () =>

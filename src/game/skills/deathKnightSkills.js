@@ -1,6 +1,6 @@
 // The death knight strikes with frost and darkness and drinks the life of its foes. Blood skills cost
 // hpCost (a part of max HP) instead of MP, and never the last of it. leech heals for that part of the
-// damage. See warriorSkills.js for the other fields
+// damage, burstFill fills the Burst gauge by that much. See warriorSkills.js for the other fields
 export const deathKnightSkills = [
   {
     name: 'Death Strike',
@@ -77,6 +77,15 @@ export const deathKnightSkills = [
     hpCost: 0.12,
     levelReq: 8,
     type: 'physical',
+  },
+  {
+    name: 'Blood Rite',
+    description: 'Pay HP to fill your Burst gauge',
+    hpCost: 0.15,
+    burstFill: 40,
+    levelReq: 9,
+    target: 'self',
+    type: 'support',
   },
   {
     name: 'Soul Reaper',

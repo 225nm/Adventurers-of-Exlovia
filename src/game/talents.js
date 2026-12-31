@@ -8,6 +8,11 @@
 //   crit (percent), critDamage (added to the factor), critBurst (Burst gained by critical hits)
 //   weakGuard: extra guard lost to weak hits    weakMp: part of max MP regained by weak hits
 //   inflict: added chance of ailments           venom: chance of poison from attacks without an ailment
+//   scorch: the same for burn                   execute: extra damage to foes below a third of their HP
+//   momentum: extra damage for every attack that has landed this battle (up to 5)
+//   frostbite: extra damage to chilled foes     holyArms: weapon blows strike with light as well
+//   armorStrike: part of defense added to physical damage   ramp: each blow of a skill with hits is that
+//   part stronger than the one before
 //   heal: stronger healing     cost: change in MP costs
 //   counter, dodge, again: chances to strike back, to avoid an attack and to act twice in a row
 //   followUp: breaking a guard gives another turn
@@ -63,7 +68,11 @@ export const talentPaths = {
     {
       name: 'Berserker',
       talents: [
-        { name: 'Brutality', description: 'Do 10% more damage', damage: 0.1 },
+        {
+          name: 'Onslaught',
+          description: 'Each attack that lands adds 3% damage, up to 15%',
+          momentum: 0.03,
+        },
         {
           name: 'Blood Rage',
           description: 'Do 30% more damage while below half HP',
@@ -216,9 +225,9 @@ export const talentPaths = {
       name: 'Sharpshooter',
       talents: [
         {
-          name: 'Keen Eye',
-          description: 'Critical hits are 15% more likely',
-          crit: 15,
+          name: 'Kill Zone',
+          description: 'Do 30% more damage to foes below a third of their HP',
+          execute: 0.3,
         },
         {
           name: 'Weak Spot',
@@ -462,8 +471,8 @@ export const talentPaths = {
       talents: [
         {
           name: 'Holy Fire',
-          description: 'Do 15% more damage',
-          damage: 0.15,
+          description: 'Your attacks have a 30% chance to burn',
+          scorch: 0.3,
         },
         {
           name: 'Retribution',
@@ -524,9 +533,9 @@ export const talentPaths = {
       name: 'Vanguard',
       talents: [
         {
-          name: 'Heavy Blows',
-          description: 'Do 12% more damage',
-          damage: 0.12,
+          name: 'Shield Weight',
+          description: 'Half your defense adds to your physical damage',
+          armorStrike: 0.5,
         },
         {
           name: 'Shield Slam',
@@ -618,9 +627,10 @@ export const talentPaths = {
       name: 'Retribution',
       talents: [
         {
-          name: 'Zeal',
-          description: 'Do 12% more damage',
-          damage: 0.12,
+          name: 'Holy Arms',
+          description: 'Your weapon strikes with light, and 5% harder',
+          holyArms: 1,
+          damage: 0.05,
         },
         {
           name: 'Sacred Edge',
@@ -741,9 +751,9 @@ export const talentPaths = {
       name: 'Unholy',
       talents: [
         {
-          name: 'Dark Might',
-          description: 'Do 10% more damage',
-          damage: 0.1,
+          name: 'Frostbite',
+          description: 'Do 25% more damage to chilled foes',
+          frostbite: 0.25,
         },
         {
           name: 'Plaguebringer',
@@ -773,9 +783,9 @@ export const talentPaths = {
       name: 'Fist',
       talents: [
         {
-          name: 'Hard Fists',
-          description: 'Do 10% more damage',
-          damage: 0.1,
+          name: 'Crescendo',
+          description: 'Each blow of a combo is 10% stronger than the last',
+          ramp: 0.1,
         },
         {
           name: 'Combo',

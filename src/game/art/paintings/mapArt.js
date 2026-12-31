@@ -667,3 +667,233 @@ export const stairs = () => {
   p.soft(hole, [[oval(90, 150, 70, 50), '#000000', 0.9]], 14)
   return p.toString()
 }
+
+// A lantern hanging from a wooden post with a traveler's bundle at its foot: something waits by the
+// road (a wayside event, see events.js)
+export const wayside = () => {
+  const p = new Painting(18, 30)
+  const wood = (x1, y1, x2, y2) =>
+    p.paint(
+      linearAt(
+        [
+          [0, '#c89a64'],
+          [0.5, '#8a5e36'],
+          [1, '#3e2614'],
+        ],
+        x1,
+        y1,
+        x2,
+        y2
+      )
+    )
+  // mossy stones holding the post
+  const stones = blob(
+    [
+      [34, 284],
+      [60, 262],
+      [104, 258],
+      [128, 270],
+      [132, 292],
+      [40, 296],
+    ],
+    0.5
+  )
+  p.part(stones, {
+    fill: p.paint(
+      linearAt(
+        [
+          [0, '#d6d8e6'],
+          [0.5, '#8a8ea4'],
+          [1, '#3a3c50'],
+        ],
+        40,
+        258,
+        120,
+        296
+      )
+    ),
+    line: '#16172a',
+    width: 4,
+    shade: '#10111e',
+    light: '#ffffff',
+    offset: 6,
+  })
+  p.soft(stones, [[oval(70, 262, 40, 10), '#5c9a3e', 0.85]], 5)
+  // the post and its arm
+  const post = blob(
+    [
+      [70, 280],
+      [68, 52],
+      [74, 36],
+      [92, 36],
+      [96, 52],
+      [94, 280],
+    ],
+    0.2
+  )
+  p.part(post, {
+    fill: wood(60, 40, 100, 120),
+    line: '#24140a',
+    width: 4,
+    shade: '#1a0e06',
+    light: '#ffe8c0',
+    offset: 6,
+  })
+  const arm = blob(
+    [
+      [80, 46],
+      [156, 44],
+      [160, 58],
+      [80, 62],
+    ],
+    0.2
+  )
+  p.part(arm, {
+    fill: wood(80, 40, 120, 70),
+    line: '#24140a',
+    width: 4,
+    shade: '#1a0e06',
+    light: '#ffe8c0',
+    offset: 5,
+  })
+  // the grain of the wood
+  p.shape(
+    curve(
+      [
+        [82, 90],
+        [80, 160],
+        [84, 240],
+      ],
+      0.5
+    ),
+    {
+      line: '#4a2c14',
+      width: 4,
+      opacity: 0.5,
+    }
+  )
+  // a soft warm halo around the lantern
+  p.shape(oval(142, 112, 46, 46), {
+    fill: p.paint(
+      radialAt(
+        [
+          [0, '#ffd27a', 0.55],
+          [1, '#ffd27a', 0],
+        ],
+        142,
+        112,
+        46
+      )
+    ),
+  })
+  // the chain, the lantern's cap, glass and foot
+  p.shape(`M142,58 V82`, { line: '#2a2a36', width: 5 })
+  const cap = blob(
+    [
+      [124, 96],
+      [132, 80],
+      [152, 80],
+      [160, 96],
+    ],
+    0.1
+  )
+  const metal = p.paint(
+    linearAt(
+      [
+        [0, '#9aa0b8'],
+        [1, '#2e3040'],
+      ],
+      124,
+      80,
+      160,
+      140
+    )
+  )
+  p.part(cap, { fill: metal, line: '#14141e', width: 4 })
+  const glass = blob(
+    [
+      [128, 98],
+      [156, 98],
+      [158, 130],
+      [126, 130],
+    ],
+    0.2
+  )
+  p.shape(glass, {
+    fill: p.paint(
+      radialAt(
+        [
+          [0, '#fffbe0'],
+          [0.45, '#ffd060'],
+          [1, '#d8781e'],
+        ],
+        140,
+        112,
+        24
+      )
+    ),
+    line: '#14141e',
+    width: 4,
+  })
+  p.shape(`M142,98 V130`, { line: '#2e3040', width: 4 })
+  p.part(
+    blob(
+      [
+        [122, 130],
+        [162, 130],
+        [156, 142],
+        [128, 142],
+      ],
+      0.1
+    ),
+    { fill: metal, line: '#14141e', width: 4 }
+  )
+  // the bundle leaning on the post, tied with cord
+  const bundle = blob(
+    [
+      [22, 290],
+      [18, 250],
+      [36, 222],
+      [62, 226],
+      [72, 256],
+      [70, 292],
+    ],
+    0.6
+  )
+  p.part(bundle, {
+    fill: p.paint(
+      linearAt(
+        [
+          [0, '#e8d2a4'],
+          [0.5, '#a88454'],
+          [1, '#5a4224'],
+        ],
+        20,
+        222,
+        70,
+        292
+      )
+    ),
+    line: '#2a1c0c',
+    width: 4,
+    shade: '#24170a',
+    light: '#fff4d8',
+    offset: 6,
+  })
+  p.shape(
+    curve(
+      [
+        [24, 246],
+        [44, 240],
+        [68, 246],
+      ],
+      0.5
+    ),
+    {
+      line: '#6a2a1a',
+      width: 5,
+    }
+  )
+  glint(p, 134, 106, 8, 0.8)
+  return p.toString()
+}

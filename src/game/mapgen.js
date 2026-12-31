@@ -196,8 +196,8 @@ const distances = (grid, [sx, sy]) => {
   return steps
 }
 
-// area: { seed, layout, chests, foes, shrines }, the last three are how many of each. Returns
-// { tiles, start, stairs, chests, foes, shrines }, with places as { x, y } in the middle of a tile
+// area: { seed, layout, chests, foes, shrines, events }, the last four are how many of each. Returns
+// { tiles, start, stairs, chests, foes, shrines, events }, with places as { x, y } in the middle of a tile
 export const generateMap = (area) => {
   const random = seededRandom(area.seed)
   let grid, open
@@ -247,6 +247,8 @@ export const generateMap = (area) => {
   const tiles = grid.map((row) =>
     row.map((tree) => (tree ? pick(wood, random) : OPEN))
   )
+  // placed last, so the rest of a map stays as it was before areas had them
+  const events = many(area.events || 0, roomy, 8, 7)
   return {
     tiles,
     start: point(start),
@@ -254,5 +256,6 @@ export const generateMap = (area) => {
     shrines,
     chests,
     foes,
+    events,
   }
 }

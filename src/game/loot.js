@@ -45,6 +45,13 @@ export const Loot = {
   },
 
   // Items dropped by a defeated enemy, each loot table entry rolls on its own
+  // A piece of gear, as a chest on that floor would hold
+  rollGear: function (floor) {
+    let name
+    do name = this.rollChest(floor)
+    while (!isEquipment(itemIndex[name]))
+    return name
+  },
   rollDrops: function (enemy) {
     return enemy.lootTable
       .filter((drop) => Math.random() < drop.chance)

@@ -65,3 +65,31 @@ export const StoneTonic = {
   use: 'battle',
   tier: 2,
 }
+
+export const PoisonDart = {
+  name: 'Poison Dart',
+  description: 'Poisons one foe',
+  type: 'physical',
+  fixed: 70,
+  target: 'foe',
+  inflict: { status: 'poison', chance: 0.9 },
+  use: 'battle',
+  tier: 1,
+}
+
+export const HasteDraught = {
+  name: 'Haste Draught',
+  description: 'The party speeds up',
+  gives: ['haste'],
+  target: 'party',
+  use: 'battle',
+  tier: 2,
+}
+
+export const BurstTonic = {
+  name: 'Burst Tonic',
+  description: "Fills half an ally's Burst gauge",
+  burstFill: 50,
+  use: 'battle',
+  tier: 2,
+}

@@ -15,7 +15,14 @@ import { GameText } from '../text.js'
 import { HD } from '../hd.js'
 import { Fx } from '../fx'
 import { Scenery } from '../fx/scenery'
-import { STATUSES, KINDS, BURST, attackKinds, itemAction } from '../combat'
+import {
+  STATUSES,
+  KINDS,
+  BURST,
+  attackKinds,
+  itemAction,
+  aimSkill,
+} from '../combat'
 import { burstSkills } from '../skills/burstSkills'
 import { Talents, arcaneBolt } from '../talents'
 import { Run } from '../run'
@@ -185,6 +192,7 @@ export var BattleScene = new Phaser.Class({
       hero.weaponInflict = Equipment.getTraits(partyData[i], 'inflict')[0]
       hero.perks = Talents.perks(partyData[i])
       Talents.addPerks(hero.perks, townPerks)
+      Talents.addPerks(hero.perks, Equipment.getPerks(partyData[i]))
       // what the hero's class always has, like the Knight's armor
       Talents.addPerks(hero.perks, heroesIndex[partyData[i].type].traits || {})
       Run.boons(this.registry).forEach((boon) => {
@@ -215,6 +223,9 @@ export var BattleScene = new Phaser.Class({
       ? encounter
       : Progression.pickEnemy(natives)
     let types = boss ? [lead] : Progression.encounter(lead, natives, floor)
+    // the number of the elite foe on the map, if it was one
+    this.eliteId = boss ? null : (this.registry.get('elite') ?? null)
+    this.registry.set('elite', null)
     let enemyAmount = types.length
     Music.play(boss ? 'boss' : 'battle')
     // what the party knows about each type of enemy, kept between battles
@@ -235,6 +246,8 @@ export var BattleScene = new Phaser.Class({
       )
       // and harder still on a trial
       Trials.toughen(enemy, Run.of(this.registry))
+      // the foe touched on the map leads, and may be an elite
+      if (i === 0 && !boss && this.eliteId !== null) Progression.elite(enemy)
       enemy.tested = bestiary[type] = bestiary[type] || []
       this.add.existing(enemy)
       // wisps and the like light up the field around them
@@ -713,21 +726,27 @@ export var BattleScene = new Phaser.Class({
       attacker.pet.sync()
       attacker = attacker.pet
     }
+    // Spectrum takes the element of its target's weakness, for its look as well
+    if (targets.length === 1) skill = aimSkill(skill, targets[0])
     // skills that strike several times: one blow after another, moving on to another foe when the
-    // one struck falls
+    // one struck falls. Each blow at a random foe with scatter, and stronger than the last with ramp
     let hits = attacker.hitsOf(skill)
     if (hits > 1) {
       // the message keeps a running count of the blows and their damage
       let blow = { ...skill, hits: 1, tally: { hits: 0, damage: 0 } }
+      let ramp = attacker.rampOf(skill)
       for (let i = 0; i < hits; i++) {
+        let power = skill.power * (1 + ramp * i)
         BattleAnimations.later(this, i * HIT_GAP, () => {
           let foes = this.enemies.filter((enemy) => enemy.living)
           let alive = targets.filter((target) => target.living)
-          if (!alive.length && skill.target !== 'all' && foes.length) {
+          if (skill.scatter && foes.length) {
+            alive = [Phaser.Utils.Array.GetRandom(foes)]
+          } else if (!alive.length && skill.target !== 'all' && foes.length) {
             alive = [Phaser.Utils.Array.GetRandom(foes)]
           }
           if (alive.length && attacker.living) {
-            this.performAction(attacker, alive, blow)
+            this.performAction(attacker, alive, { ...blow, power })
           }
         })
       }
@@ -758,13 +777,23 @@ export var BattleScene = new Phaser.Class({
         if (hit.staggered) notes.push(`${target.type} is staggered!`)
         let note = this.inflictStatus(attacker, target, skill)
         if (note) notes.push(note)
+        if (skill && skill.spreads) {
+          note = this.spreadFrom(attacker, target)
+          if (note) notes.push(note)
+        }
       }
+      if (skill && skill.atone) this.atone(attacker, dealt * skill.atone)
       target.updateBadges()
       this.fillBurst(attacker, target, dealt, hit, skill, targets.length)
       this.talentsAfterHit(attacker, target, hit, skill, !results.length)
       results.push(dealt)
       // report once every target has been hit
       if (results.length === targets.length) {
+        // Holy Charge: the attacker gains statuses once the blow has landed
+        ;((skill && skill.selfGives) || []).forEach((name) =>
+          attacker.addStatus(name)
+        )
+        if (skill && skill.selfGives) attacker.updateBadges()
         this.reportAction(attacker, targets, skill, results, notes)
       }
     })
@@ -785,6 +814,30 @@ export var BattleScene = new Phaser.Class({
     ailments.forEach((name) => foe.addStatus(name, this.statusBoost(attacker)))
     foe.updateBadges()
     return `The ailments spread to ${foe.type}!`
+  },
+  // Epidemic: the target's ailments pass to every other foe. Returns what to tell the player
+  spreadFrom: function (attacker, target) {
+    let ailments = Object.keys(target.statuses).filter(
+      (name) => STATUSES[name].bad
+    )
+    let others = this.enemies.filter((foe) => foe.living && foe !== target)
+    if (!ailments.length || !others.length) return null
+    others.forEach((foe) => {
+      ailments.forEach((name) =>
+        foe.addStatus(name, this.statusBoost(attacker))
+      )
+      foe.updateBadges()
+    })
+    return 'The ailments spread to every foe!'
+  },
+  // Atonement: the most hurt ally is healed for part of the damage dealt
+  atone: function (attacker, amount) {
+    let hurt = this.heroes
+      .filter((hero) => hero.living && hero.hp < hero.maxHp)
+      .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
+    if (!hurt || !attacker.living) return
+    let healed = hurt.heal(Math.ceil(amount * (1 + (attacker.perks.heal || 0))))
+    if (healed) BattleAnimations.damageNumber(this, hurt, healed, 0x8dff7a)
   },
   // How the attacker's talents make the statuses they cause stronger and longer
   statusBoost: function (attacker) {
@@ -818,8 +871,12 @@ export var BattleScene = new Phaser.Class({
   // Talents that answer a hit: HP and MP gained, another turn, and striking back at whoever came close.
   // first is whether this is the first foe the attack hits
   talentsAfterHit: function (attacker, target, hit, skill, first) {
-    let { weakMp, followUp, again, critBurst, killHeal, killMp } =
+    let { weakMp, followUp, again, critBurst, killHeal, killMp, momentum } =
       attacker.perks
+    // the Warrior's Onslaught talent: every attack that lands makes the next ones stronger
+    if (momentum && first && !hit.dodged) {
+      attacker.momentum = (attacker.momentum || 0) + 1
+    }
     if (killHeal && !target.living) {
       let healed = attacker.heal(Math.ceil(attacker.maxHp * killHeal))
       if (healed)
@@ -862,6 +919,10 @@ export var BattleScene = new Phaser.Class({
     if (!inflict && attacker.perks.venom && !(skill && skill.fixed)) {
       inflict = { status: 'poison', chance: attacker.perks.venom }
     }
+    // the Priest's holy fire
+    if (!inflict && attacker.perks.scorch && !(skill && skill.fixed)) {
+      inflict = { status: 'burn', chance: attacker.perks.scorch }
+    }
     let chance = inflict && inflict.chance + (attacker.perks.inflict || 0)
     if (!inflict || Math.random() > chance) return null
     if (!target.addStatus(inflict.status, this.statusBoost(attacker))) {
@@ -902,6 +963,7 @@ export var BattleScene = new Phaser.Class({
         BattleAnimations.damageNumber(this, target, shield, 0xbfe4ff)
       }
       if (skill.cures) target.cureStatuses()
+      if (skill.burstFill) this.gainBurst(target, skill.burstFill)
       if (shield > 0) target.shield(shield)
       ;(skill.gives || []).forEach((name) =>
         target.addStatus(name, { extra: lasting || 0 })
@@ -1003,6 +1065,15 @@ export var BattleScene = new Phaser.Class({
       let enemy = this.enemies[i]
       totalXp += enemy.xpDrop
       totalLoot.push(...Loot.rollDrops(enemy))
+    }
+    // a beaten elite leaves a boon to choose on the map, and gear with the armory's Trophy Hunters
+    if (this.eliteId !== null) {
+      this.registry.set('eliteSpoils', this.eliteId)
+      Legacy.count('elites')
+      let floor = this.registry.get('floor') || 1
+      for (let i = 0; i < Town.rank('trophies'); i++) {
+        totalLoot.push(Loot.rollGear(floor + 2))
+      }
     }
     if (this.game.inventory) {
       totalLoot.forEach((drop) => this.game.inventory.addItem(drop, 1))

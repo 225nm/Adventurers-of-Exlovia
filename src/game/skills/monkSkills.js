@@ -1,5 +1,6 @@
 // The monk fights with fists and feet. hits strikes that many times, each blow at the skill's power,
-// moving on to another foe if the first falls. See warriorSkills.js for the other fields
+// moving on to another foe if the first falls. ramp makes each blow that part stronger than the one
+// before. See warriorSkills.js for the other fields
 export const monkSkills = [
   {
     name: 'Flurry',
@@ -79,6 +80,16 @@ export const monkSkills = [
     type: 'physical',
     element: 'ice',
     inflict: { status: 'chill', chance: 0.6 },
+  },
+  {
+    name: 'Rising Fist',
+    description: 'Four blows, each stronger',
+    power: 0.6,
+    hits: 4,
+    ramp: 0.3,
+    mpCost: 12,
+    levelReq: 9,
+    type: 'physical',
   },
   {
     name: 'Fist Storm',

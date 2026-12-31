@@ -1,5 +1,6 @@
 // power and heal multiply the user's magic, element decides the spell's color, particles and sound, and
-// what it is strong against. See warriorSkills.js for the other fields
+// what it is strong against. prism takes the element the target is weak to. See warriorSkills.js for
+// the other fields
 export const mageSkills = [
   {
     name: 'Fireball',
@@ -88,6 +89,15 @@ export const mageSkills = [
     levelReq: 8,
     target: 'fallen',
     type: 'support',
+  },
+  {
+    name: 'Spectrum',
+    description: "Strikes with the foe's weakness",
+    power: 2.2,
+    prism: true,
+    mpCost: 12,
+    levelReq: 8,
+    type: 'magic',
   },
   {
     name: 'Renewal',

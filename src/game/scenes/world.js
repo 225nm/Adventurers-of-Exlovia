@@ -15,6 +15,7 @@ import { paintGround } from '../art/ground'
 import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { HD } from '../hd'
+import { Events } from '../events'
 
 // map objects are drawn in order of their feet's y position, the HUD above all of them
 const HUD_DEPTH = 10000
@@ -36,6 +37,8 @@ export var WorldScene = new Phaser.Class({
     // every area has a map of its own (see mapgen.js), and what the party has done there is kept
     this.area = Run.area(this.registry)
     this.done = Run.of(this.registry).done
+    // saves from before there were wayside events
+    this.done.events = this.done.events || []
     const layout = generateMap(this.area)
     var map = this.make.tilemap({
       data: layout.tiles,
@@ -154,6 +157,7 @@ export var WorldScene = new Phaser.Class({
     this.placeBoss()
 
     this.placeShrines(layout.shrines)
+    this.placeEvents(layout.events)
 
     //--------------------------------------- user input --------------------------------------------
     this.cursors = this.input.keyboard.createCursorKeys()
@@ -163,6 +167,7 @@ export var WorldScene = new Phaser.Class({
       classType: Phaser.Physics.Arcade.Sprite,
     })
     const random = seededRandom(this.area.seed + 1)
+    const elites = Run.elites(this.area)
     layout.foes.forEach(({ x, y }, id) => {
       // each roaming enemy shows the enemy type that leads the battle when touched
       let enemyType = Progression.pickEnemy(this.area.natives, random)
@@ -178,6 +183,11 @@ export var WorldScene = new Phaser.Class({
         .setSize(enemy.width * 0.7, enemy.height * 0.6)
         .setOffset(enemy.width * 0.15, enemy.height * 0.4)
 
+      // elites are marked by a star over their head and a red glow (see createAtmosphere)
+      if (elites.includes(id)) {
+        enemy.elite = true
+        enemy.mark = this.add.image(x, y, 'icon-burst').setTint(0xff7058)
+      }
       enemy.setCollideWorldBounds(true)
       enemy.setBounce(1)
       enemy.setVelocity(
@@ -223,9 +233,13 @@ export var WorldScene = new Phaser.Class({
 
   openMenu: function () {
     if (
-      ['WorldMenuScene', 'ItemScene', 'PartyScene', 'BoonScene'].some((key) =>
-        this.scene.isActive(key)
-      ) ||
+      [
+        'WorldMenuScene',
+        'ItemScene',
+        'PartyScene',
+        'BoonScene',
+        'EventScene',
+      ].some((key) => this.scene.isActive(key)) ||
       this.transitioning ||
       this.descending
     ) {
@@ -244,6 +258,7 @@ export var WorldScene = new Phaser.Class({
   onResume: function () {
     this.resetKeys()
     this.refreshShrines()
+    this.refreshEvents()
   },
   resetKeys: function () {
     Object.values(this.cursors).forEach((key) => key.reset())
@@ -287,6 +302,49 @@ export var WorldScene = new Phaser.Class({
       shrine.setTint(0x8088a0)
       Fx.removeLight(this, shrine.light)
       shrine.light = null
+    })
+  },
+
+  // Lanterns where something waits by the road (events.js), once each
+  placeEvents: function (places) {
+    this.lanterns = places.map(({ x, y }, id) => {
+      const lantern = this.physics.add
+        .staticImage(x, y - 7, 'wayside')
+        .setDepth(y + 6)
+      lantern.id = id
+      lantern.event = Events.at(Run.of(this.registry), this.area, id)
+      // only the post and the bundle at its foot are in the way
+      lantern.body.setSize(12, 6).setOffset(2, 23)
+      this.physics.add.collider(this.player, lantern, () =>
+        this.openEvent(lantern)
+      )
+      this.stampShadow(x + 2, y + 7, 18)
+      return lantern
+    })
+  },
+  openEvent: function (lantern) {
+    const busy = this.transitioning || this.descending || lantern.asked
+    if (busy || this.done.events.includes(lantern.id) || !lantern.event) return
+    // not again until the leader has stepped away
+    lantern.asked = true
+    this.player.body.setVelocity(0)
+    this.walk(0)
+    this.rememberPlace()
+    Sfx.confirm()
+    this.scene.pause()
+    this.scene.launch('EventScene', {
+      id: lantern.id,
+      key: lantern.event.key,
+      returnTo: 'WorldScene',
+    })
+  },
+  // Lanterns of events already met go out
+  refreshEvents: function () {
+    this.lanterns.forEach((lantern) => {
+      if (!this.done.events.includes(lantern.id)) return
+      lantern.setTint(0x8a8090)
+      Fx.removeLight(this, lantern.light)
+      lantern.light = null
     })
   },
 
@@ -336,6 +394,8 @@ export var WorldScene = new Phaser.Class({
   // Takes a beaten enemy off the map, with its light and shadow
   removeFoe: function (foe) {
     Fx.removeLight(this, foe.glow)
+    Fx.removeLight(this, foe.eliteLight)
+    if (foe.mark) foe.mark.destroy()
     this.movingShadows = this.movingShadows.filter(({ target, shadow }) => {
       if (target === foe) shadow.destroy()
       return target !== foe
@@ -434,6 +494,31 @@ export var WorldScene = new Phaser.Class({
       })
     })
     this.refreshShrines()
+    this.lanterns.forEach((lantern) => {
+      lantern.light = Fx.addLight(this, {
+        x: lantern.x + 4,
+        y: lantern.y - 4,
+        radius: 34,
+        intensity: 0.35 + dark * 0.8,
+        color: [1, 0.78, 0.4],
+        flicker: true,
+        priority: 1,
+      })
+    })
+    this.refreshEvents()
+    this.spawns
+      .getChildren()
+      .filter((enemy) => enemy.elite)
+      .forEach((enemy) => {
+        enemy.eliteLight = Fx.addLight(this, {
+          x: enemy.x,
+          y: enemy.y,
+          radius: 30,
+          intensity: 0.4 + dark * 0.6,
+          color: [1, 0.3, 0.2],
+          priority: 1,
+        })
+      })
 
     // wisps and the like glow in the dark
     this.spawns.getChildren().forEach((enemy) => {
@@ -590,6 +675,20 @@ export var WorldScene = new Phaser.Class({
     this.fighting = null
 
     this.startGracePeriod()
+    // a beaten elite leaves a boon to choose
+    const spoils = this.registry.get('eliteSpoils')
+    if (spoils !== null && spoils !== undefined) {
+      this.registry.set('eliteSpoils', null)
+      this.time.delayedCall(450, () => {
+        this.rememberPlace()
+        this.scene.pause()
+        this.scene.launch('BoonScene', {
+          shrine: 100 + spoils,
+          elite: true,
+          returnTo: 'WorldScene',
+        })
+      })
+    }
   },
   // After a battle the player can't be attacked for a moment and blinks to show it
   startGracePeriod: function () {
@@ -620,12 +719,13 @@ export var WorldScene = new Phaser.Class({
     // beaten foes don't come back
     this.fighting = zone
     this.done.foes.push(zone.id)
-    this.startEncounter(zone.enemyType)
+    this.startEncounter(zone.enemyType, zone.elite ? zone.id : null)
   },
-  // The transition into a battle led by this type of enemy
-  startEncounter: function (enemyType) {
+  // The transition into a battle led by this type of enemy. elite is the number of an elite foe
+  startEncounter: function (enemyType, elite = null) {
     this.transitioning = true
     this.registry.set('encounter', enemyType)
+    this.registry.set('elite', elite)
     this.rememberPlace()
 
     // SNES-style battle transition: flash, then the screen swirls and zooms into darkness
@@ -757,9 +857,24 @@ export var WorldScene = new Phaser.Class({
       )
       shadow.setVisible(target.visible).setAlpha(0.35 * target.alpha)
     })
-    this.spawns
-      .getChildren()
-      .forEach((enemy) => enemy.setDepth(enemy.y + enemy.displayHeight / 2))
+    this.spawns.getChildren().forEach((enemy) => {
+      enemy.setDepth(enemy.y + enemy.displayHeight / 2)
+      // an elite's star floats over its head, its glow follows it
+      if (enemy.mark) {
+        enemy.mark
+          .setPosition(
+            Math.round(enemy.x),
+            Math.round(
+              enemy.y - enemy.displayHeight / 2 - 5 + Math.sin(time / 300)
+            )
+          )
+          .setDepth(enemy.depth + 1)
+      }
+      if (enemy.eliteLight) {
+        enemy.eliteLight.x = enemy.x
+        enemy.eliteLight.y = enemy.y
+      }
+    })
     this.player.body.setVelocity(0)
     // player can't move during the battle transition or while going down the stairs
     if (this.transitioning || this.descending) return
@@ -780,6 +895,11 @@ export var WorldScene = new Phaser.Class({
       const { x, y } = this.player
       const away = Phaser.Math.Distance.Between(x, y, shrine.x, shrine.y)
       if (away > 26) shrine.asked = false
+    })
+    this.lanterns.forEach((lantern) => {
+      const { x, y } = this.player
+      const away = Phaser.Math.Distance.Between(x, y, lantern.x, lantern.y)
+      if (away > 26) lantern.asked = false
     })
     const velocity = this.player.body.velocity
     if (velocity.x || velocity.y) this.kickDust(delta)

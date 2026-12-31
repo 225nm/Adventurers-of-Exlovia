@@ -1,6 +1,6 @@
 // The beastmaster hunts with a hound (pet.js), which also bites after each of the Beastmaster's
-// attacks. byPet skills are done by the hound, with its own strength. See warriorSkills.js for the
-// other fields
+// attacks. byPet skills are done by the hound, with its own strength. scatter aims every blow of a
+// skill with hits at a random foe. See warriorSkills.js for the other fields
 export const beastmasterSkills = [
   {
     name: "Sic 'Em",
@@ -75,6 +75,17 @@ export const beastmasterSkills = [
     target: 'self',
     type: 'support',
     gives: ['power', 'haste'],
+  },
+  {
+    name: 'Frenzy',
+    description: 'Your hound bites three random foes',
+    power: 1.0,
+    hits: 3,
+    scatter: true,
+    mpCost: 10,
+    levelReq: 9,
+    type: 'physical',
+    byPet: true,
   },
   {
     name: 'Feral Fury',

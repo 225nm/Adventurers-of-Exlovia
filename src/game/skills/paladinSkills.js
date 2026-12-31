@@ -1,5 +1,6 @@
 // The paladin strikes with holy light and looks after the party. A physical skill with an element
-// strikes with the weapon and the element. See warriorSkills.js for the other fields
+// strikes with the weapon and the element. selfGives are statuses the paladin gains after the blow.
+// See warriorSkills.js for the other fields
 export const paladinSkills = [
   {
     name: 'Holy Strike',
@@ -75,6 +76,16 @@ export const paladinSkills = [
     target: 'self',
     type: 'support',
     gives: ['power', 'haste'],
+  },
+  {
+    name: 'Holy Charge',
+    description: 'A holy blow, then you are protected',
+    power: 1.4,
+    selfGives: ['protect'],
+    mpCost: 12,
+    levelReq: 9,
+    type: 'physical',
+    element: 'light',
   },
   {
     name: 'Verdict',

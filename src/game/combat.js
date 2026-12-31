@@ -93,11 +93,21 @@ export const itemAction = (item) => ({
   target: item.target || 'ally',
 })
 
-// The kinds an attack strikes with, skill is left out for basic attacks
+// The kinds an attack strikes with, skill is left out for basic attacks. The Paladin's Holy Arms talent
+// adds light to their weapon's blows
 export const attackKinds = (attacker, skill) =>
   skill && skill.type === 'magic'
     ? [skill.element].filter(Boolean)
     : [
         attacker.weaponKind,
         (skill && skill.element) || attacker.weaponElement,
-      ].filter(Boolean)
+        (attacker.perks || {}).holyArms && !(skill && skill.fixed) && 'light',
+      ].filter((kind, i, all) => kind && all.indexOf(kind) === i)
+
+const SPELL_KINDS = ['fire', 'ice', 'lightning', 'light', 'dark']
+// A prism spell (the Mage's Spectrum) takes the element its target is weak to, if it has one
+export const aimSkill = (skill, target) => {
+  if (!skill || !skill.prism || !target) return skill
+  const element = SPELL_KINDS.find((kind) => target.weak.includes(kind))
+  return element ? { ...skill, element } : skill
+}

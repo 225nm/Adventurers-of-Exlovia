@@ -49,6 +49,16 @@ export const Equipment = {
     )
   },
 
+  // The perks the hero's equipment gives, the same as those of talents
+  getPerks: function (hero) {
+    const perks = {}
+    this.slots.forEach((slot) => {
+      const itemData = itemIndex[(hero.equipment || {})[slot]]
+      if (itemData && itemData.perks) Talents.addPerks(perks, itemData.perks)
+    })
+    return perks
+  },
+
   // Stat change the hero would get from equipping the item, compared to what is in that slot now
   getGain: function (hero, itemName) {
     const itemData = itemIndex[itemName]

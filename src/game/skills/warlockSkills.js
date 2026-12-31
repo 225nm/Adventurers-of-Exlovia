@@ -1,6 +1,7 @@
 // Curses and withering: the warlock's spells hurt a little at first and much more over time, and
 // make foes weaker. leech heals the caster for that part of the damage, perAilment adds that much
-// power for each ailment the foe has. See warriorSkills.js for the other fields
+// power for each ailment the foe has, spreads gives the target's ailments to every other foe. See
+// warriorSkills.js for the other fields
 export const warlockSkills = [
   {
     name: 'Hexbolt',
@@ -83,6 +84,16 @@ export const warlockSkills = [
     type: 'magic',
     element: 'dark',
     inflict: { status: 'curse', chance: 0.8 },
+  },
+  {
+    name: 'Epidemic',
+    description: "Spreads a foe's ailments to all",
+    power: 1.0,
+    spreads: true,
+    mpCost: 12,
+    levelReq: 9,
+    type: 'magic',
+    element: 'dark',
   },
   {
     name: 'Void',

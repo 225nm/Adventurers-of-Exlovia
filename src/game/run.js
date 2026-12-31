@@ -17,18 +17,23 @@ import { Trials } from './trials'
 //   names: area names used so far   boons: names of the boons found   renown: earned on this run
 //   area: where the party is   paths: where they can go next (at camp)
 //   recruits: the heroes offering to join at the camp, one of them can
-//   done: what has happened in the area: { chests, foes, shrines } as indexes, boss, x, y
+//   done: what has happened in the area: { chests, foes, shrines, events } as indexes, boss, x, y
+//   events: the wayside events met so far (keys, see events.js)   fire: whether the campfire was used
+//   at this camp
 // registry.floor is how many areas deep the party is. Foes, loot and prices follow it
 
-// What an area has to offer. tough foes have that much more HP and do half as much more damage. gold and xp
-// multiply what they give
+// What an area has to offer: how many foes, chests, shrines, wayside events (events.js) and elite foes
+// it has. tough foes have that much more HP and do half as much more damage. gold and xp multiply what
+// they give
 export const AREA_KINDS = {
   wilds: {
     label: 'Wilds',
-    info: 'Foes, treasure and a shrine',
+    info: 'Foes, treasure, a shrine and a wayside event',
     foes: 7,
     chests: 3,
     shrines: 1,
+    events: 1,
+    elites: 1,
   },
   hunt: {
     label: 'Hunting ground',
@@ -36,6 +41,7 @@ export const AREA_KINDS = {
     foes: 7,
     chests: 2,
     shrines: 1,
+    elites: 1,
     tough: 0.3,
     gold: 2,
     xp: 1.4,
@@ -46,6 +52,14 @@ export const AREA_KINDS = {
     foes: 5,
     chests: 7,
     shrines: 0,
+  },
+  crossroads: {
+    label: 'Crossroads',
+    info: 'Three wayside events, few foes, no shrine',
+    foes: 4,
+    chests: 1,
+    shrines: 0,
+    events: 3,
   },
   sanctum: {
     label: 'Sanctum',
@@ -62,7 +76,7 @@ export const AREA_KINDS = {
     shrines: 1,
   },
 }
-const PATHS = ['wilds', 'wilds', 'hunt', 'hoard', 'sanctum']
+const PATHS = ['wilds', 'wilds', 'hunt', 'hoard', 'sanctum', 'crossroads']
 
 // The light an area can have in each part of the run (see Fx.mood)
 const LIGHT = [
@@ -141,7 +155,7 @@ export const Run = {
     const rain = light !== 'abyss' && Math.random() < RAIN
     const layout = pick(Object.keys(LAST_NAMES))
     const first = pick(FIRST_NAMES[rain ? 'rain' : light])
-    const { chests, foes, shrines } = AREA_KINDS[kind]
+    const { chests, foes, shrines, events = 0, elites = 0 } = AREA_KINDS[kind]
     const names = LAST_NAMES[layout].map((last) => `${first} ${last}`)
     const unused = names.filter((name) => !run.names.includes(name))
     const name = pick(unused.length ? unused : names)
@@ -158,13 +172,15 @@ export const Run = {
       chests,
       foes,
       shrines,
+      events,
+      elites,
     }
   },
   enter: function (registry, area) {
     const run = this.of(registry)
     run.area = area
     run.paths = []
-    run.done = { chests: [], foes: [], shrines: [], boss: false }
+    run.done = { chests: [], foes: [], shrines: [], events: [], boss: false }
   },
 
   // The party leaves the area: they rest, the third hero may join, and new paths open up.
@@ -192,6 +208,7 @@ export const Run = {
     registry.set('floor', depth)
 
     run.step += 1
+    run.fire = false
     if (run.area.boss) {
       run.part += 1
       run.step = 1
@@ -223,7 +240,12 @@ export const Run = {
         this.newArea(run, depth, 'lair', boss)
       )
     }
-    const count = 2 + (Math.random() < 0.5 ? 1 : 0) + run.extraPath
+    // and more with a keepsake and the guild's Pathfinders
+    const count =
+      2 +
+      (Math.random() < 0.5 ? 1 : 0) +
+      run.extraPath +
+      Town.rank('pathfinders')
     return [...new Set(shuffle(PATHS))]
       .slice(0, count)
       .map((kind) => this.newArea(run, depth, kind))
@@ -253,17 +275,33 @@ export const Run = {
     return won
   },
 
-  // Three boons the party doesn't have. A shrine always offers the same
+  // Three boons the party doesn't have, four with the guild's Shrine Keepers. A shrine always offers the
+  // same. Elite foes offer them too, with their own numbers (from 100)
   offer: function (registry, shrine) {
     const run = this.of(registry)
     const random = seededRandom(run.area.seed + shrine * 31 + 7)
     const order = shuffle(boons, random)
-    return order.filter(({ name }) => !run.boons.includes(name)).slice(0, 3)
+    return order
+      .filter(({ name }) => !run.boons.includes(name))
+      .slice(0, 3 + Town.rank('keepers'))
   },
+  // Which of the area's roaming foes are elites: the same ones every time
+  elites: function (area) {
+    const random = seededRandom(area.seed + 3)
+    const ids = shuffle(
+      Array.from({ length: area.foes }, (_, i) => i),
+      random
+    )
+    return ids.slice(0, area.elites || 0)
+  },
+  // Adds a boon the party doesn't have, and returns it
   randomBoon: function (registry) {
     const run = this.of(registry)
     const left = boons.filter(({ name }) => !run.boons.includes(name))
-    if (left.length) run.boons.push(pick(left).name)
+    if (!left.length) return null
+    const boon = pick(left)
+    run.boons.push(boon.name)
+    return boon
   },
   boons: function (registry) {
     const run = this.of(registry)

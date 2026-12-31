@@ -7,13 +7,16 @@ import { Run } from '../run'
 import { Legacy } from '../legacy'
 
 const ADD = Phaser.BlendModes.ADD
-const CARD_W = 112
 const CARD_H = 92
 const CARD_Y = 74
-const cardX = (i, count) => 160 + (i - (count - 1) / 2) * (CARD_W + 10)
+// four cards (the guild's Shrine Keepers) are narrower, to fit the screen
+const cardW = (count) => (count > 3 ? 96 : 112)
+const cardX = (i, count) =>
+  160 + (i - (count - 1) / 2) * (cardW(count) + (count > 3 ? 6 : 10))
 
-// Opened over the map at a shrine ({ shrine, returnTo }): pick one of three boons for the run. Without a
-// shrine it lists the boons the party has
+// Opened over the map at a shrine ({ shrine, returnTo }): pick one of three boons for the run. A beaten
+// elite foe offers them too ({ shrine: 100 + its number, elite: true }), only right after the battle.
+// Without a shrine it lists the boons the party has
 export let BoonScene = new Phaser.Class({
   Extends: Phaser.Scene,
 
@@ -22,6 +25,7 @@ export let BoonScene = new Phaser.Class({
   },
   init: function (data) {
     this.shrine = data.shrine
+    this.elite = !!data.elite
     this.returnTo = data.returnTo
   },
 
@@ -39,16 +43,20 @@ export let BoonScene = new Phaser.Class({
 
   createOffer: function () {
     this.index = 0
-    this.add.pixelText(160, 44, 'THE SHRINE OFFERS A BOON', 14)
+    const title = this.elite
+      ? 'THE ELITE LEAVES A BOON BEHIND'
+      : 'THE SHRINE OFFERS A BOON'
+    this.add.pixelText(160, 44, title, 14)
     this.glow = this.add
       .image(0, CARD_Y + CARD_H / 2, 'fx-glow')
       .setScale(4.4, 3.6)
       .setTint(0x60c8ff)
       .setBlendMode(ADD)
       .setAlpha(0.4)
+    const width = cardW(this.offer.length)
     this.cards = this.offer.map((boon, i) => {
       const x = cardX(i, this.offer.length)
-      const at = [x - CARD_W / 2, CARD_Y, CARD_W, CARD_H]
+      const at = [x - width / 2, CARD_Y, width, CARD_H]
       const frames = {
         silver: Ui.window(this, ...at),
         gold: Ui.window(this, ...at, { frame: 'gold' }),
@@ -56,14 +64,18 @@ export let BoonScene = new Phaser.Class({
       const name = this.add.pixelText(x, CARD_Y + 20, boon.name)
       this.add
         .pixelText(x, CARD_Y + 54, boon.description)
-        .setMaxWidth(CARD_W - 16)
+        .setMaxWidth(width - 16)
         .setCenterAlign()
       return { frames, name, x }
     })
     this.add
       .pixelText(160, 186, 'It stays with the party for this run')
       .setFont('pressstartb')
-    this.add.pixelText(160, 204, '< > CHOOSE   Z: TAKE IT   X: LATER')
+    this.add.pixelText(
+      160,
+      204,
+      `< > CHOOSE   Z: TAKE IT   X: ${this.elite ? 'NONE' : 'LATER'}`
+    )
     this.updateCards()
   },
   updateCards: function () {
@@ -113,7 +125,7 @@ export let BoonScene = new Phaser.Class({
     } else if (confirm && this.offer.length) {
       const run = Run.of(this.registry)
       run.boons.push(this.offer[this.index].name)
-      run.done.shrines.push(this.shrine)
+      if (!this.elite) run.done.shrines.push(this.shrine)
       Legacy.count('boons')
       saveSystem.saveGame(this.registry)
       Sfx.boost()

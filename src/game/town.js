@@ -104,6 +104,12 @@ export const BUILDINGS = [
         description: '5% more XP from battles',
         prices: [200],
       },
+      {
+        key: 'campfire',
+        name: 'Fireside Tales',
+        description: 'Campfire choices are half as strong again',
+        prices: [160],
+      },
     ],
   },
   {
@@ -151,6 +157,18 @@ export const BUILDINGS = [
         description: 'Heroes met at camp are a level higher',
         prices: [200],
       },
+      {
+        key: 'pathfinders',
+        name: 'Pathfinders',
+        description: 'One more path to choose at every camp',
+        prices: [240],
+      },
+      {
+        key: 'keepers',
+        name: 'Shrine Keepers',
+        description: 'Shrines and elites offer a fourth boon',
+        prices: [260],
+      },
     ],
   },
   {
@@ -181,6 +199,12 @@ export const BUILDINGS = [
         key: 'fitting',
         name: 'Fitted Plates',
         description: 'Armor starts forged once',
+        prices: [180],
+      },
+      {
+        key: 'trophies',
+        name: 'Trophy Hunters',
+        description: 'Beaten elites also leave a piece of gear',
         prices: [180],
       },
     ],
