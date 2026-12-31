@@ -4,8 +4,7 @@ The combat expansion (weaknesses, statuses, Burst, items, accessories, bosses), 
 
 Ideas for later:
 
-- A bestiary page in the world menu, showing the weaknesses found so far
-- More bosses: every run has the same three
-- Events on the map, such as a wandering trader or a cursed chest
 - A harder difficulty to unlock by winning
 - Something new to find in the endless areas after the ending
+- Balance pass for the content added on 2026-12-31 (events, elites, campfire, banes, new boons, gear, skills, talents and foes): measure with the run simulation before tuning
+- More foes with tricks of their own (a summoner, a thief and molten skin exist; healers that shield allies, foes that split, foes that reflect spells)
