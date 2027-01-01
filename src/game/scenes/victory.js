@@ -37,15 +37,28 @@ export var VictoryScene = new Phaser.Class({
     // Experience award text
     this.add.pixelText(
       160,
-      70,
+      67,
       `Your heroes gained ${lootData.xp} XP and ${lootData.gold || 0} gold!`
     )
 
+    // what was done well, and paid extra for
+    const feats = lootData.feats || []
+    if (feats.length) {
+      this.add
+        .pixelText(
+          160,
+          82,
+          `${feats.slice(0, 3).join(', ')}:  +${Math.round(lootData.featGold * 100)}% gold`
+        )
+        .setFont('pressstarty')
+        .setMaxWidth(256)
+        .setCenterAlign()
+    }
     // Loot awards logic display block
     if (lootData.loot && lootData.loot.length > 0) {
       let lootString = `Your party found: ${lootData.loot.join(', ')}`
 
-      let lootText = this.add.pixelText(160, 96, lootString)
+      let lootText = this.add.pixelText(160, 103, lootString)
 
       // Handles wrapping cleanly across lines using bitmap font metrics
       lootText.setMaxWidth(248)
@@ -58,7 +71,7 @@ export var VictoryScene = new Phaser.Class({
       let text = this.add
         .colorText(
           160,
-          126 + i * 14,
+          130 + i * 13,
           `${hero.type} reached LV ${hero.level}!${hero.talent ? '  New talent point!' : ''}`,
           '#f8ff38'
         )

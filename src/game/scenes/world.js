@@ -5,6 +5,7 @@ import { Sfx } from '../audio/sfx.js'
 import { Progression } from '../progression.js'
 import { Loot } from '../loot.js'
 import { Run, AREA_KINDS } from '../run.js'
+import { SPIRITS } from '../boons'
 import { Legacy } from '../legacy.js'
 import { Town } from '../town'
 import { generateMap, TILE } from '../mapgen.js'
@@ -504,12 +505,14 @@ export var WorldScene = new Phaser.Class({
     }
 
     this.shrines.forEach((shrine) => {
+      const { spirit } = Run.area(this.registry)
       shrine.light = Fx.addLight(this, {
         x: shrine.x,
         y: shrine.y - 2,
         radius: 40,
         intensity: 0.3 + dark * 0.8,
-        color: [0.4, 0.85, 1],
+        // in the color of the spirit they belong to
+        color: spirit ? SPIRITS[spirit].color : [0.4, 0.85, 1],
         priority: 1,
       })
     })

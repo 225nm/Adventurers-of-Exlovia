@@ -71,10 +71,11 @@ const CALLOUTS = [
   ['resisted', 'RESIST', '#9fb3d9'],
 ]
 
-// Effect particles live as fast as the battle runs (see BattleScene.applySpeed)
+// Effect particles live as fast as the battle runs (see BattleScene.applySpeed), and keep flying while a
+// heavy hit holds the battle still
 const particles = (scene, ...args) => {
   const emitter = scene.add.particles(...args)
-  emitter.timeScale = scene.tweens.timeScale
+  emitter.timeScale = scene.battleSpeed || 1
   return emitter
 }
 const elementOf = (skill) => ELEMENTS[skill && skill.element] || DEFAULT_ELEMENT
@@ -83,13 +84,7 @@ export const BattleAnimations = {
   // Picks the animation for the action, skill is null for basic attacks
   play: function (scene, attacker, targets, skill, onImpact) {
     const type = (skill && skill.type) || 'physical'
-    // skills hit harder, so they shake the screen
-    const impact = (target) => {
-      if (skill) {
-        scene.cameras.main.shake(120, 0.006)
-      }
-      onImpact(target)
-    }
+    const impact = onImpact
 
     if (type === 'magic') {
       const element = elementOf(skill)
@@ -643,9 +638,30 @@ export const BattleAnimations = {
     this.later(scene, 650, () => emitter.destroy())
   },
 
-  // Target flashes white when hit. Never moves the unit, because the HP bar is drawn at its position
+  // Target flashes white when hit
   flash: function (scene, target) {
     Fx.hitFlash(scene, target)
+  },
+  // The one struck is knocked back a little, further the stronger the blow. Only its picture moves and
+  // not the unit, since its gauge, shadow and the next blow follow its position
+  recoil: function (scene, target, strength) {
+    if (!target.scene) return
+    if (target.recoiling) target.recoiling.stop()
+    const origin = target.width * 0.5
+    // heroes stand on the right and are flipped, which mirrors the shift
+    const away = target.x > 160 ? -1 : 1
+    const side = (target.flipX ? -1 : 1) * away
+    const shift = (2.5 + Math.min(1, strength * 2) * 6) / target.scaleX
+    target.displayOriginX = origin + shift * side
+    target.recoiling = scene.tweens.add({
+      targets: target,
+      displayOriginX: origin,
+      duration: 260,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        target.recoiling = null
+      },
+    })
   },
 
   // Defeated units flash, then burn away from the top in glowing blocks with sparks flying off
@@ -679,11 +695,13 @@ export const BattleAnimations = {
     })
   },
 
-  // Floating damage number that pops up above the target and fades, colored by damage type
-  damageNumber: function (scene, target, amount, color, big) {
+  // Floating damage number that pops up above the target and fades, colored by damage type. weight is the
+  // part of the target's max HP it took: heavier blows have larger numbers
+  damageNumber: function (scene, target, amount, color, big, weight = 0) {
     const css = '#' + color.toString(16).padStart(6, '0')
+    const size = 8 + Math.min(1, weight * 2) * 4 + (big ? 3 : 0)
     const text = scene.add
-      .colorText(target.x, target.y - 12, `${amount}`, css, big ? 12 : 8)
+      .colorText(target.x, target.y - 12, `${amount}`, css, size)
       .setDepth(100)
     Fx.toUi(scene, [text])
 

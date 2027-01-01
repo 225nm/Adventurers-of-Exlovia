@@ -26,7 +26,7 @@ Every adventure is a run. No two are alike: the areas, their foes, their treasur
 
 Every area is a newly made map: open meadows, clearings in a wood, a tangled thicket or a maze of trails, with its own light and weather. Three types of enemies live in each. Roaming enemies stay beaten, so an area has only so much XP and gold to give.
 
-The stairs lead to the camp. From there you choose between two or three paths, and see what kind of area each leads to and who lives there:
+The stairs lead to the camp. From there you choose between two or three paths, and see what kind of area each leads to, whose shrines it has (see [Shrines and boons](#shrines-and-boons)) and who lives there:
 
 | Area           | Enemies | Chests | Shrines | Events | Elites | Worth knowing                                                                        |
 | -------------- | ------- | ------ | ------- | ------ | ------ | ------------------------------------------------------------------------------------ |
@@ -81,52 +81,80 @@ Some choices lay a bane on the party: a curse that lasts for the rest of the run
 
 ### Elite foes
 
-Wilds and hunting grounds each have one elite: a roaming enemy with a red star over its head and a red glow around it. In battle its name starts with Elite and a red star stands beside its HP gauge. An elite has 2.4 times the HP, does 40% more damage, has one more guard and gives 1.5 times the XP and twice the gold. Beat it and it leaves a boon to choose, like a shrine's (X takes none). Elites are never in the way of the stairs, so you can leave them be when the party is worn out.
+Wilds and hunting grounds each have one elite: a roaming enemy with a red star over its head and a red glow around it. In battle its name starts with Elite and a red star stands beside its HP gauge. An elite has 2.4 times the HP, does 40% more damage, has one more guard and gives 1.5 times the XP and twice the gold. Beat it and it leaves a boon to choose, like a shrine's but of any spirit and more often rare or epic (X takes none). Elites are never in the way of the stairs, so you can leave them be when the party is worn out.
 
 ### Shrines and boons
 
-A shrine offers three boons, and you take one. The last five below come with a price. Boons help the whole party and last for the run. Walk into a shrine to use it. With X you can leave it for later, and it will offer the same three. The party's boons are listed in the world menu and at the camp.
+A shrine offers three boons, and you take one. Boons help the whole party and last for the run. Walk into a shrine to use it. With X you can leave it for later, and it will offer the same three. The party's boons are listed in the world menu and at the camp.
 
-| Boon            | What it does                                        |
-| --------------- | --------------------------------------------------- |
-| Ember Idol      | Everyone does 12% more damage                       |
-| Stone Heart     | Everyone takes 12% less damage                      |
-| Hunter's Horn   | 20% more damage to foes above half HP               |
-| Crow Feather    | 20% more damage to staggered or ailing foes         |
-| Prism           | 20% more damage when hitting a weakness             |
-| Cracked Shield  | Hitting a weakness wears down guard by 1 more       |
-| Blood Chalice   | Felling a foe restores 10% HP                       |
-| Storm Drum      | Burst gauges fill 30% faster                        |
-| Undying Ember   | Burst gauges stay 25% full after a Burst move       |
-| Silver Thorn    | A 30% chance to strike back at foes up close        |
-| Moon Veil       | A 10% chance to dodge any attack                    |
-| Clover Crown    | Critical hits are 12% more likely                   |
-| Broken Crown    | Critical hits do far more damage                    |
-| Spring Water    | Everyone regains 4% of their HP each turn           |
-| Star Shard      | Everyone regains 4% of their MP each turn           |
-| Quill of Thrift | Skills cost 15% less MP                             |
-| Serpent Tooth   | Attacks have a 25% chance to poison                 |
-| War Banner      | Everyone starts battles with Power                  |
-| Tower Banner    | Everyone starts battles with Protect                |
-| Second Chance   | Everyone survives one deadly blow a battle          |
-| Quick Wind      | A 12% chance to act twice in a row                  |
-| Frost Lily      | Every foe starts battles chilled                    |
-| Lucky Rabbit    | 40% more gold, critical hits 6% more likely         |
-| Healer's Bell   | Healing 30% stronger, regain 3% HP a turn           |
-| Bat Fang        | Heal 12% of the damage you deal                     |
-| Spell Ink       | 30% more damage with skills that hit all foes       |
-| Lion Heart      | 35% more damage while below half HP                 |
-| Twin Charm      | Items work 40% better, 25% chance to keep them      |
-| Reaper's Mark   | 25% more damage to foes below a third of HP         |
-| Kindling        | Attacks have a 20% chance to burn                   |
-| Winter's Bite   | 30% more damage to chilled foes                     |
-| Battle Rhythm   | Each attack that lands adds 2% damage, up to 10%    |
-| Comet Shard     | Burst gauges start battles half full                |
-| Glass Blade     | 25% more damage, but take 15% more                  |
-| Iron Vow        | Take 20% less damage, but do 10% less               |
-| Miser's Oath    | 80% more gold, but skills cost 15% more MP          |
-| Red Covenant    | Heal 15% of damage dealt, but healing is 30% weaker |
-| Thorned Crown   | 40% chance to strike back, but take 5% more damage  |
+**Spirits.** Every boon belongs to one of six spirits: Ember, Frost, Storm, Grove, Shade and Stone. The shrines of an area belong to one as well and glow in its color, and two of the boons they offer are that spirit's. The camp shows whose shrines lie ahead ("Wilds of Frost"), so you can walk toward the boons you are after.
+
+**Ranks.** A boon can be common, rare (its numbers are one and a half times as high) or epic (twice as high). At a shrine about one in four is rare and one in fourteen epic. An elite's are better: almost half are rare and one in five epic. Now and then a boon you already have is offered a rank higher. Boons marked "fixed" in the table only come in one rank.
+
+**Other boons for gold.** Press C at a shrine, or at what an elite leaves behind, to be offered other boons. It costs 20 gold and 10 more per area, and twice as much each time at the same shrine.
+
+**Pacts.** Once the party has a boon from each of two spirits, half of the offers hold the pact of two such spirits: a boon stronger than others that works in a way of its own.
+
+| Boon            | Spirit | What it does                                        | Ranks |
+| --------------- | ------ | --------------------------------------------------- | ----- |
+| Ember Idol      | Ember  | Everyone does 12% more damage                       | all   |
+| Undying Ember   | Ember  | Burst gauges stay 25% full after a Burst move       | all   |
+| War Banner      | Ember  | Everyone starts battles with Power                  | fixed |
+| Lion Heart      | Ember  | 35% more damage while below half HP                 | all   |
+| Kindling        | Ember  | Attacks have a 20% chance to burn                   | all   |
+| Battle Rhythm   | Ember  | Each attack that lands adds 2% damage, up to 10%    | all   |
+| Glass Blade     | Ember  | 25% more damage, but take 15% more                  | fixed |
+| Prism           | Frost  | 20% more damage when hitting a weakness             | all   |
+| Moon Veil       | Frost  | A 10% chance to dodge any attack                    | all   |
+| Star Shard      | Frost  | Everyone regains 4% of their MP each turn           | all   |
+| Quill of Thrift | Frost  | Skills cost 15% less MP                             | all   |
+| Frost Lily      | Frost  | Every foe starts battles chilled                    | fixed |
+| Winter's Bite   | Frost  | 30% more damage to chilled foes                     | all   |
+| Hunter's Horn   | Storm  | 20% more damage to foes above half HP               | all   |
+| Storm Drum      | Storm  | Burst gauges fill 30% faster                        | all   |
+| Clover Crown    | Storm  | Critical hits are 12% more likely                   | all   |
+| Quick Wind      | Storm  | A 12% chance to act twice in a row                  | all   |
+| Spell Ink       | Storm  | 30% more damage with skills that hit all foes       | all   |
+| Comet Shard     | Storm  | Burst gauges start battles at least 50% full        | all   |
+| Spring Water    | Grove  | Everyone regains 4% of their HP each turn           | all   |
+| Second Chance   | Grove  | Everyone survives one deadly blow a battle          | fixed |
+| Lucky Rabbit    | Grove  | 40% more gold, critical hits 6% more likely         | all   |
+| Healer's Bell   | Grove  | Healing 30% stronger, regain 3% HP a turn           | all   |
+| Twin Charm      | Grove  | Items work 40% better, 25% chance to keep them      | all   |
+| Thorned Crown   | Grove  | 40% chance to strike back, but take 5% more damage  | fixed |
+| Crow Feather    | Shade  | 20% more damage to staggered or ailing foes         | all   |
+| Blood Chalice   | Shade  | Felling a foe restores 10% HP                       | all   |
+| Broken Crown    | Shade  | Critical hits do 50% more damage                    | all   |
+| Serpent Tooth   | Shade  | Attacks have a 25% chance to poison                 | all   |
+| Bat Fang        | Shade  | Heal 12% of the damage you deal                     | all   |
+| Reaper's Mark   | Shade  | 25% more damage to foes below a third of HP         | all   |
+| Red Covenant    | Shade  | Heal 15% of damage dealt, but healing is 30% weaker | fixed |
+| Stone Heart     | Stone  | Everyone takes 12% less damage                      | all   |
+| Cracked Shield  | Stone  | Hitting a weakness wears down guard by 1 more       | fixed |
+| Silver Thorn    | Stone  | A 30% chance to strike back at foes up close        | all   |
+| Tower Banner    | Stone  | Everyone starts battles with Protect                | fixed |
+| Iron Vow        | Stone  | Take 20% less damage, but do 10% less               | fixed |
+| Miser's Oath    | Stone  | 80% more gold, but skills cost 15% more MP          | fixed |
+
+| Pact            | Spirits         | What it does                                     |
+| --------------- | --------------- | ------------------------------------------------ |
+| Thermal Shock   | Ember and Frost | Fire and frost meeting on a foe take 15% HP      |
+| Wildfire        | Ember and Storm | Burst moves set every foe ablaze                 |
+| Warm Hearth     | Ember and Grove | Half the healing beyond full HP becomes a shield |
+| Funeral Pyre    | Ember and Shade | A felled foe burns the rest for 15% of its HP    |
+| Forge Heart     | Ember and Stone | Staggered foes take 40% more damage              |
+| Thundersnow     | Frost and Storm | Each round lightning strikes and chills a foe    |
+| Meltwater       | Frost and Grove | Defending cures ailments and restores 10% HP     |
+| Frozen Fear     | Frost and Shade | Chilled foes lose 25% of their turns, bosses 10% |
+| Rime Armor      | Frost and Stone | Hitting a defending hero chills and weakens foes |
+| Summer Storm    | Storm and Grove | Burst moves heal everyone for 15% HP             |
+| Chain Lightning | Storm and Shade | Staggering a foe sends lightning at the rest     |
+| Lightning Rod   | Storm and Stone | Defending fills the Burst gauge by 20%           |
+| Circle of Life  | Grove and Shade | Each felled foe restores 6% HP and MP to all     |
+| Mossy Wall      | Grove and Stone | Everyone starts battles with a 20% HP shield     |
+| Barbed Mail     | Shade and Stone | Foes take back 30% of the damage they do         |
+
+Thermal Shock takes a quarter as much from bosses, and uses up the ailment that was there first. The shield of Mossy Wall lasts three turns.
 
 ### Keepsakes
 
@@ -291,6 +319,26 @@ Each round, everyone acts in order of speed. The strip at the left edge of the s
 
 Before you confirm a skill or a target, a yellow number shows how much damage it will do.
 
+The cursor starts on what each hero did last, and on the last enemy you picked.
+
+### What enemies are about to do
+
+Every enemy has decided its next turn in advance, and a small plate over its head shows it: what it strikes with, the damage it will do, any ailment it may cause, and the hero it is after (or ALL). The party window shows what that means for you: the HP each hero stands to lose blinks on their gauge, with the number beside it, and turns red if it would fell them.
+
+The numbers follow everything you do. Defend, shield or protect the hero and the number falls, cover them with the Knight or draw the enemy with Provoke and the plate shows its new target, and weaken the enemy and it hits softer. An enemy never does more than it showed, unless something changes before its turn: enemies have no critical hits. Attacks can still be dodged.
+
+| Plate               | What the enemy does                                                  |
+| ------------------- | -------------------------------------------------------------------- |
+| A number and a hero | Attacks that hero for that much                                      |
+| A number and ALL    | Attacks the whole party                                              |
+| A red plate         | The charged attack it prepared comes now, or a boss is about to rage |
+| A red !             | Prepares a charged attack, which comes the turn after                |
+| A green plate       | Heals or strengthens itself or its allies                            |
+| A horn              | Calls another enemy to the battle                                    |
+| A purse             | The attack also steals gold                                          |
+| Two arrows          | Runs away with the gold it stole                                     |
+| A gold star         | Loses its turn, because it is stunned or staggered                   |
+
 ### Weaknesses, guard and stagger
 
 Every attack has a kind: blade, arrow, fire, ice, lightning, light or dark. Under each enemy is a number, its **guard**, followed by its weaknesses. A weakness shows as "?" until you have tried that kind on that type of enemy, and after that the game remembers it.
@@ -299,11 +347,24 @@ Hitting a weakness does 50% more damage and lowers the guard by 1. Some skills l
 
 ### Critical hits
 
-Every attack has a 5% chance to do 50% more damage. Some skills and equipment raise the chance.
+Every attack of your heroes has a 5% chance to do 50% more damage. Some skills and equipment raise the chance. Enemies have no critical hits.
 
 ### Charged attacks
 
-Some enemies prepare their strongest attack a turn ahead, and a message warns you. Defend, or stun or stagger the enemy to cancel it.
+Some enemies prepare their strongest attack a turn ahead, and a message warns you. Defend, or stun, silence or stagger the enemy to cancel it, which also counts as a feat.
+
+### Feats
+
+Battles won well pay more gold. The feats you managed are shown on the victory screen, and their bonuses add up.
+
+| Feat              | How                                                                          | Gold |
+| ----------------- | ---------------------------------------------------------------------------- | ---- |
+| Flawless          | No enemy took HP from anyone, with attacks or ailments                       | +50% |
+| Last One Standing | Win with only one hero on their feet                                         | +40% |
+| Cut Short         | Cancel a charged attack by stunning, silencing or staggering the enemy       | +25% |
+| Guard Breaker     | Stagger every enemy in the battle                                            | +25% |
+| Swift             | Win in one round, two against an elite, or six against a boss                | +15% |
+| Overkill          | Fell an enemy with a blow that goes beyond its last HP by half of its max HP | +10% |
 
 ### Burst
 
@@ -1029,6 +1090,8 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 | Enemies and bosses            | `units/enemies/`                     |
 | Runs, areas, paths and bosses | `run.js`                             |
 | Maps of the areas             | `mapgen.js`                          |
+| What foes are about to do     | `intents.js`                         |
+| Feats                         | `feats.js`                           |
 | Boons and shrines             | `boons.js`, `scenes/boon.js`         |
 | Bestiary                      | `scenes/bestiary.js`                 |
 | Keepsakes                     | `legacy.js`                          |
@@ -1065,6 +1128,12 @@ Newest first.
 - The rest of the game's art is repainted as pixel art to match the heroes. The battlefield is painted anew for each time of day and weather (day, golden afternoon, dusk, night, the abyss and rain), and the camp, the ending and the end of a run take place on it too. The title has a new castle under the moon, and the map has new ground, trees, bushes, flowers, chests, stairs, shrines and lanterns
 - New, more detailed wolves, vipers, hawks, treants, golems and Black Knight, and with them the Storm Roc, the Forest Warden and the Fallen King, who now wears dark steel and a crown. Ash the hound is bigger, and stands where the other heroes don't hide it
 - The golems are redesigned as colossi cut from stone, with a crested helm, heavy slabs for shoulders and glowing runes in the carvings. The Crystal Golem has crystals growing out of its shoulder, and the Magma Golem is charcoal rock with lava in its cracks
+- Enemies show what they will do next: a plate over each one's head has its attack, the damage, and the hero it is after, and the party window shows the HP each hero stands to lose. Enemies no longer have critical hits, so they never do more than they showed, but they hit 7% harder
+- Boons belong to six spirits (Ember, Frost, Storm, Grove, Shade and Stone) and come in three ranks, common, rare and epic. The camp shows whose shrines lie on each path, boons you have can be offered a rank higher, and gold buys other offers
+- Fifteen pacts: boons that two spirits give together once the party has a boon from each
+- Feats: battles won well (Flawless, Swift, Cut Short, Guard Breaker, Overkill, Last One Standing) give more gold
+- Battles feel heavier: those struck are knocked back, strong hits shake the screen and have larger numbers, and critical hits, staggers, Burst moves and kills hold the battle still for a moment. The blow that wins the battle plays in slow motion
+- The cursor in battle remembers each hero's last action and the last target, and the end of a run tells what felled the party
 - Everything in town costs about 10% less (6210 renown in all instead of 6900), so the whole town is built after about twenty runs
 
 ### 2026-12-31

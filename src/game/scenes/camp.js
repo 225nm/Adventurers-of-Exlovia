@@ -10,6 +10,7 @@ import { Gold, FORGE_MAX } from '../gold'
 import { Equipment } from '../equipment'
 import { Talents } from '../talents'
 import { Run, AREA_KINDS } from '../run'
+import { SPIRITS } from '../boons'
 import { enemiesIndex } from '../units/enemies/enemiesIndex'
 import { itemIndex } from '../items/itemIndex'
 import { heroesIndex, heroKey } from '../units/heroes/heroesIndex'
@@ -612,13 +613,15 @@ ATK ${hero.damage}   MAG ${hero.magic}   SPD ${hero.speed}`,
   openPaths: function () {
     const { paths } = Run.of(this.registry)
     const named = (key) => enemiesIndex[key].stats.name
+    // the spirit its shrines belong to
+    const of = ({ spirit }) => (spirit ? ` of ${SPIRITS[spirit].name}` : '')
     this.openList('WHERE TO NEXT?', () =>
       paths.map((path) => {
         const { label, info } = AREA_KINDS[path.kind]
         const weather = path.rain ? `${path.light}, rain` : path.light
         return {
           label: path.name,
-          detail: label,
+          detail: label + of(path),
           info: path.boss
             ? `The ${named(path.boss)} ${info}`
             : `${info}\n${path.natives.map(named).join(', ')}  (${weather})`,

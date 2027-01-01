@@ -35,6 +35,8 @@ import { Trials } from '../trials'
 import { Icons } from '../icons'
 import { itemIndex } from '../items/itemIndex'
 import { TOTEMS, TOTEM_ROUNDS, TOTEM_SPOTS, MAX_TOTEMS } from '../totems'
+import { Intents } from '../intents'
+import { Feats } from '../feats'
 
 // Where 1-3 units stand on each side: [x, y of their feet], kept above the menu windows at y 170.
 // Units further down the screen are closer and drawn in front, every other one steps forward
@@ -58,6 +60,12 @@ const HIT_GAP = 340
 const TOTEM_TIME = 900
 // how long the pet's bite takes, after its master's action
 const BITE_TIME = 650
+// hit-stop: how long heavy hits hold the battle still for, in ms, and how slowly it moves meanwhile
+const STOP = { crit: 70, stagger: 110, burst: 90, fell: 90, last: 420 }
+const STOP_SPEED = 0.06
+// what the game over screen calls the ailments that can fell a hero
+const FALLS = { poison: 'poison', burn: 'the flames', curse: 'a curse' }
+const LAST_SPEED = 0.22
 const BOSS_SLOT = [82, 154]
 const HERO_SLOTS = {
   1: [[258, 136]],
@@ -136,8 +144,51 @@ export var BattleScene = new Phaser.Class({
   // runs that much faster (the effects' particles too, see BattleAnimations)
   applySpeed: function (scene = this) {
     const speed = Settings.get().battleSpeed || 1
+    scene.battleSpeed = speed
     scene.time.timeScale = speed
     scene.tweens.timeScale = speed
+  },
+  // Heavy hits hold the battle still for a moment, and the blow that ends it plays out slowly. It is
+  // ended here and not by a timer, which would be held still as well
+  update: function (time, delta) {
+    if (!this.holding) return
+    this.holding.left -= delta
+    const speed = this.battleSpeed || 1
+    const scale = this.holding.left > 0 ? speed * this.holding.speed : speed
+    this.time.timeScale = this.tweens.timeScale = scale
+    if (this.holding.left <= 0) this.holding = null
+  },
+  hitStop: function (ms, speed = STOP_SPEED) {
+    const left = ms / (this.battleSpeed || 1)
+    if (this.holding && this.holding.left > left) return
+    this.holding = { left, speed }
+  },
+  // How a hit feels: the one struck is knocked back, and the heavier the blow the more the screen shakes
+  // and the longer it holds
+  feelHit: function (attacker, target, dealt, hit, skill) {
+    if (hit.dodged) return
+    const weight = Math.min(1, dealt / target.maxHp)
+    const felled = !target.living
+    const last =
+      felled &&
+      this.enemies.includes(target) &&
+      this.enemies.every((enemy) => !enemy.living)
+    const strong = weight + (hit.crit ? 0.15 : 0) + (skill ? 0.1 : 0)
+    BattleAnimations.recoil(this, target, strong)
+    if (strong > 0.15) {
+      const shake = Math.min(0.011, 0.002 + strong * 0.012)
+      this.cameras.main.shake(100 + strong * 160, shake, true)
+    }
+    if (last) this.hitStop(STOP.last, LAST_SPEED)
+    else {
+      const stop = Math.max(
+        hit.staggered ? STOP.stagger : 0,
+        felled ? STOP.fell : 0,
+        hit.crit ? STOP.crit : 0,
+        skill && skill.burst ? STOP.burst : 0
+      )
+      if (stop) this.hitStop(stop)
+    }
   },
   // Start the battle, initialize heroes and enemies based on saved data, and set up the turn order
   startBattle: function () {
@@ -150,6 +201,7 @@ export var BattleScene = new Phaser.Class({
     this.totems = []
     this.index = -1
     this.time.removeAllEvents()
+    this.holding = null
     this.applySpeed()
     this.scene.stop('UIScene')
     this.events.off('PlayerSelect')
@@ -208,6 +260,8 @@ export var BattleScene = new Phaser.Class({
       if (hero.checkSkills) {
         hero.checkSkills()
       }
+      // what foes do to the party is shown before it happens, nothing about it is kept from the player
+      hero.tested = Object.keys(KINDS)
       this.heroes.push(hero)
       this.add.existing(hero)
       hero.updateStatusBar()
@@ -424,6 +478,8 @@ export var BattleScene = new Phaser.Class({
       hero.regen += Math.ceil((hero.perks.hpTurn || 0) * hero.maxHp)
       hero.burst = Math.max(hero.burst, hero.perks.burstStart || 0)
       hero.saves = [{ left: hero.perks.lastStand || 0 }, angel]
+      let { shieldStart } = hero.perks
+      if (shieldStart) hero.shield(Math.round(hero.maxHp * shieldStart))
       ;(hero.perks.start || [])
         .concat(partyStart)
         .forEach((name) => hero.addStatus(name))
@@ -558,7 +614,7 @@ export var BattleScene = new Phaser.Class({
         if (!hit.dodged) {
           BattleAnimations.damageNumber(this, foe, dealt, 0xfff070, hit.crit)
         }
-        if (!foe.living) BattleAnimations.death(this, foe)
+        if (!foe.living) this.fell(foe)
         foe.updateBadges()
       })
     }
@@ -635,14 +691,16 @@ export var BattleScene = new Phaser.Class({
       }
       return
     }
+    this.units.forEach((unit) => (unit.acting = false))
     // next unit in speed order, a new round starts when everyone has acted
     let unit
     do {
       if (this.turnQueue.length === 0) {
         this.turnQueue = this.turnOrder()
         this.round++
-        // the Shaman's totems pulse as every round begins
-        if (this.pulseTotems()) {
+        // the Shaman's totems pulse as every round begins, and a pact's lightning comes down
+        const pulsed = this.pulseTotems()
+        if (this.thundersnow() || pulsed) {
           this.time.delayedCall(TOTEM_TIME, () => this.nextTurn())
           return
         }
@@ -651,8 +709,10 @@ export var BattleScene = new Phaser.Class({
     } while (!unit.living)
     // currently active unit
     this.index = this.units.indexOf(unit)
+    unit.acting = true
     // poison, stuns and the like come first
     let turn = unit.startTurn()
+    if (this.freezesInFear(unit)) turn.skip = 'fear'
     let shown = this.showTurnStart(unit, turn)
     if (!unit.living || turn.skip) {
       this.endTurn(1100)
@@ -667,15 +727,21 @@ export var BattleScene = new Phaser.Class({
   showTurnStart: function (unit, { drain, heal, mp, skip, drained = [] }) {
     if (skip) {
       let name = unit.statuses.stagger !== undefined ? 'stagger' : 'stun'
-      this.events.emit('Message', `${unit.type} ${STATUSES[name].verb}!`)
+      let verb = skip === 'fear' ? 'freezes in fear' : STATUSES[name].verb
+      this.events.emit('Message', `${unit.type} ${verb}!`)
     }
     let healed = heal || mp ? unit.heal(heal, mp) : 0
     if (healed) BattleAnimations.damageNumber(this, unit, healed, 0x8dff7a)
     if (drain) {
+      const ailment = Object.keys(unit.statuses).find(
+        (name) => STATUSES[name].drain
+      )
       unit.loseHp(drain)
+      unit.hurt = true
+      this.noteFall(unit, FALLS[ailment] || 'their wounds')
       BattleAnimations.damageNumber(this, unit, drain, 0xd08cff)
       Sfx.hit()
-      if (!unit.living) BattleAnimations.death(this, unit)
+      if (!unit.living) this.fell(unit)
       else BattleAnimations.flash(this, unit)
       this.showSurvival(unit)
       // the Warlock drinks part of what its poisons and curses take
@@ -696,12 +762,15 @@ export var BattleScene = new Phaser.Class({
       this.enemyTurn(unit)
     }
   },
+  // The foe does what its plate said it would (see intents.js)
   enemyTurn: function (enemy) {
-    if (enemy.rage && enemy.hp <= enemy.maxHp / 2) {
+    if (Intents.rages(enemy)) {
       this.enrage(enemy)
       return
     }
-    let skill = this.chooseEnemySkill(enemy)
+    let { skill } = Intents.of(this, enemy)
+    let { hero, covered } = Intents.target(this, enemy)
+    enemy.intent = null
     // strong attacks are prepared a turn ahead, so the party can brace or break the enemy's guard
     if (skill && skill.charge && enemy.charging !== skill) {
       enemy.charging = skill
@@ -733,21 +802,9 @@ export var BattleScene = new Phaser.Class({
     } else if (skill && skill.target === 'all') {
       targets = heroes
     } else {
-      let provoking = heroes.filter((h) => h.statuses.provoke !== undefined)
-      targets = [
-        Phaser.Utils.Array.GetRandom(provoking.length ? provoking : heroes),
-      ]
+      targets = [hero]
       // a knight steps in front of the hero they cover
-      let guard = targets[0].coveredBy
-      if (
-        targets[0].statuses.cover !== undefined &&
-        guard &&
-        guard.living &&
-        guard !== targets[0]
-      ) {
-        targets = [guard]
-        BattleAnimations.callout(this, guard, { covered: true })
-      }
+      if (covered) BattleAnimations.callout(this, hero, { covered: true })
     }
     this.performAction(enemy, targets, skill)
     this.endTurn(2000)
@@ -765,13 +822,10 @@ export var BattleScene = new Phaser.Class({
     this.cameras.main.shake(500, 0.006)
     this.endTurn(1700)
   },
-  // The skill an enemy uses this turn, null for a basic attack
+  // The skill an enemy plans for its next turn, null for a basic attack
   chooseEnemySkill: function (enemy) {
-    if (enemy.statuses.silence !== undefined) return null
-    if (enemy.charging) {
-      // bosses act twice a round, what they prepare comes in the next one at the earliest
-      return this.round > enemy.chargeRound ? enemy.charging : null
-    }
+    if (Intents.silenced(enemy)) return null
+    if (enemy.charging) return Intents.dueCharge(this, enemy)
     const cunning = Trials.mods(Run.of(this.registry)).foeSkill || 0
     if (Math.random() > (enemy.boss ? 0.6 : 0.35) + cunning) return null
     let usable = enemy.skills.filter(
@@ -883,8 +937,11 @@ export var BattleScene = new Phaser.Class({
         attacker.maxMp - attacker.mp
       )
       // and the Warrior gets their wind back while bracing
+      let { defendHeal, defendCure, defendBurst } = attacker.perks
+      if (defendCure) attacker.cureStatuses()
+      if (defendBurst) this.gainBurst(attacker, defendBurst)
       let hp = attacker.heal(
-        Math.ceil(attacker.maxHp * (attacker.perks.defendHeal || 0)),
+        Math.ceil(attacker.maxHp * ((defendHeal || 0) + (defendCure || 0))),
         mp
       )
       if (hp) BattleAnimations.damageNumber(this, attacker, hp, 0x8dff7a)
@@ -910,13 +967,11 @@ export var BattleScene = new Phaser.Class({
         this.heroes.forEach((hero) => hero.addStatus(name))
       )
       this.events.emit('Message', `${attacker.type} unleashes ${skill.name}!`)
-      BattleAnimations.burstIntro(this, attacker, skill, () =>
-        this.performAction(
-          attacker,
-          this.targetsOf(attacker, skill, target),
-          skill
-        )
-      )
+      BattleAnimations.burstIntro(this, attacker, skill, () => {
+        let targets = this.targetsOf(attacker, skill, target)
+        this.burstPacts(attacker)
+        this.performAction(attacker, targets, skill)
+      })
       this.endTurn(2200 + (attacker.hitsOf(skill) - 1) * HIT_GAP)
       return
     }
@@ -965,7 +1020,7 @@ export var BattleScene = new Phaser.Class({
     pet.sync()
     this.performAction(pet, [foe || Phaser.Utils.Array.GetRandom(foes)], null)
   },
-  // Yellow numbers above the targets showing the damage the attacker's skill (null = basic attack) would deal
+  // Yellow numbers on the targets showing the damage the attacker's skill (null = basic attack) would deal
   showDamagePreview: function (attacker, skill, targets) {
     this.clearDamagePreview()
     if (skill && skill.type === 'support') return
@@ -975,9 +1030,10 @@ export var BattleScene = new Phaser.Class({
         this.add
           .colorText(
             target.x,
-            target.y - target.displayHeight / 2 - 6,
+            target.y,
             `${attacker.previewDamage(target, skill)}`,
-            '#f8ff38'
+            '#f8ff38',
+            11
           )
           .setDepth(100)
       )
@@ -1065,13 +1121,29 @@ export var BattleScene = new Phaser.Class({
       let dealt = attacker.attack(target, skill)
       let hit = attacker.lastHit || {}
       if (!hit.dodged) {
-        BattleAnimations.damageNumber(this, target, dealt, color, hit.crit)
+        let weight = dealt / target.maxHp
+        BattleAnimations.damageNumber(
+          this,
+          target,
+          dealt,
+          color,
+          hit.crit,
+          weight
+        )
       }
       BattleAnimations.callout(this, target, hit)
+      this.feelHit(attacker, target, dealt, hit, skill)
+      if (this.heroes.includes(target) && dealt && !hit.dodged) {
+        target.hurt = true
+        this.noteFall(
+          target,
+          `the ${attacker.type}'s ${skill ? skill.name : 'attack'}`
+        )
+      }
       this.showSurvival(target)
       this.leech(attacker, skill, dealt)
       if (!target.living) {
-        BattleAnimations.death(this, target)
+        this.fell(target)
         let note = this.spreadAilments(attacker, ailments)
         if (note) notes.push(note)
       } else if (!hit.dodged) {
@@ -1089,6 +1161,7 @@ export var BattleScene = new Phaser.Class({
       }
       let burned = this.retaliate(attacker, target, skill, hit)
       if (burned) notes.push(burned)
+      this.hitPacts(attacker, target, dealt, hit, skill)
       if (skill && skill.atone) this.atone(attacker, dealt * skill.atone)
       target.updateBadges()
       this.fillBurst(attacker, target, dealt, hit, skill, targets.length)
@@ -1106,6 +1179,12 @@ export var BattleScene = new Phaser.Class({
         this.reportAction(attacker, targets, skill, results, notes)
       }
     })
+  },
+  // Remembers what felled a hero, for the game over screen
+  noteFall: function (unit, cause) {
+    if (!unit.living && this.heroes.includes(unit)) {
+      this.registry.set('fellTo', cause)
+    }
   },
   // Skills and talents that heal the attacker for part of the damage dealt
   leech: function (attacker, skill, dealt) {
@@ -1234,10 +1313,153 @@ export var BattleScene = new Phaser.Class({
     }
     let chance = inflict && inflict.chance + (attacker.perks.inflict || 0)
     if (!inflict || Math.random() > chance) return null
-    if (!target.addStatus(inflict.status, this.statusBoost(attacker))) {
+    if (!this.afflict(target, inflict.status, this.statusBoost(attacker))) {
       return null
     }
     return `${target.type} ${STATUSES[inflict.status].verb}!`
+  },
+  // ---- pacts (see boons.js): every hero has their perks, and most work for the party as a whole ----
+  pact: function (perk) {
+    return (this.heroes[0] && this.heroes[0].perks[perk]) || 0
+  },
+  // A unit has fallen. A foe's fall burns the others with Funeral Pyre, and restores the party with
+  // Circle of Life
+  fell: function (unit) {
+    BattleAnimations.death(this, unit)
+    if (!this.enemies.includes(unit)) return
+    let harvest = this.pact('harvest')
+    if (harvest) {
+      this.heroes
+        .filter((hero) => hero.living)
+        .forEach((hero) => {
+          let healed = hero.heal(
+            Math.ceil(hero.maxHp * harvest),
+            Math.ceil(hero.maxMp * harvest)
+          )
+          if (healed) {
+            BattleAnimations.damageNumber(this, hero, healed, 0x8dff7a)
+          }
+        })
+    }
+    let pyre = this.pact('pyre')
+    if (pyre) {
+      this.enemies
+        .filter((foe) => foe.living)
+        .forEach((foe) => this.scorch(foe, unit.maxHp * pyre, 300))
+    }
+  },
+  // Takes HP from a foe after a moment, whatever its defenses
+  scorch: function (foe, amount, delay = 250, color = 0xff9a4a) {
+    BattleAnimations.later(this, delay, () => {
+      if (!foe.living || !foe.scene) return
+      let lost = Math.max(1, Math.round(amount))
+      foe.loseHp(lost)
+      BattleAnimations.damageNumber(this, foe, lost, color)
+      BattleAnimations.burst(this, foe, color)
+      if (foe.living) BattleAnimations.flash(this, foe)
+      else this.fell(foe)
+      foe.updateBadges()
+    })
+  },
+  // Gives a unit an ailment. With Thermal Shock, fire and frost meeting on a foe burst. Returns whether
+  // it took hold
+  afflict: function (unit, status, boost) {
+    if (!unit.addStatus(status, boost)) return false
+    let shock = this.pact('shock')
+    let other = { burn: 'chill', chill: 'burn' }[status]
+    if (
+      shock &&
+      other &&
+      unit.statuses[other] !== undefined &&
+      this.enemies.includes(unit)
+    ) {
+      delete unit.statuses[other]
+      this.scorch(unit, unit.maxHp * shock * (unit.boss ? 0.25 : 1))
+    }
+    unit.updateBadges()
+    return true
+  },
+  // A bolt of lightning from this hero, as strong as the better of their attack and magic
+  bolt: function (hero, foe, power, after = () => {}) {
+    let magic = hero.magic + hero.magicBonus >= hero.damage + hero.attackBonus
+    let skill = {
+      name: 'Lightning',
+      type: magic ? 'magic' : 'physical',
+      element: 'lightning',
+      power,
+    }
+    BattleAnimations.zap(this, foe, () => {
+      if (!foe.living) return
+      let dealt = hero.attack(foe, skill)
+      let hit = hero.lastHit || {}
+      BattleAnimations.damageNumber(this, foe, dealt, 0xfff070, hit.crit)
+      BattleAnimations.callout(this, foe, hit)
+      if (!foe.living) this.fell(foe)
+      else after(foe)
+      foe.updateBadges()
+    })
+  },
+  // Thundersnow: lightning from the strongest hero as every round begins. Returns whether it came
+  thundersnow: function () {
+    let power = this.pact('thundersnow')
+    let foes = this.enemies.filter((enemy) => enemy.living)
+    if (!power || !foes.length) return false
+    let might = (hero) =>
+      Math.max(hero.magic + hero.magicBonus, hero.damage + hero.attackBonus)
+    let hero = this.heroes
+      .filter((h) => h.living)
+      .sort((a, b) => might(b) - might(a))[0]
+    this.bolt(hero, Phaser.Utils.Array.GetRandom(foes), power, (foe) =>
+      this.afflict(foe, 'chill')
+    )
+    return true
+  },
+  // Frozen Fear: a chilled foe may lose its turn, a boss more rarely
+  freezesInFear: function (unit) {
+    if (!unit.living || unit.statuses.chill === undefined) return false
+    if (!this.enemies.includes(unit)) return false
+    return Math.random() < this.pact('dread') * (unit.boss ? 0.4 : 1)
+  },
+  // Wildfire and Summer Storm: what every Burst move brings
+  burstPacts: function (hero) {
+    let heal = this.pact('burstHeal')
+    if (heal) {
+      this.heroes
+        .filter((ally) => ally.living)
+        .forEach((ally) => {
+          let healed = ally.heal(Math.ceil(ally.maxHp * heal))
+          if (healed) {
+            BattleAnimations.damageNumber(this, ally, healed, 0x8dff7a)
+          }
+        })
+    }
+    if (this.pact('burstBurn')) {
+      this.enemies
+        .filter((foe) => foe.living)
+        .forEach((foe) => this.afflict(foe, 'burn', this.statusBoost(hero)))
+    }
+  },
+  // What the pacts do when a blow lands: Barbed Mail, Rime Armor and Chain Lightning
+  hitPacts: function (attacker, target, dealt, hit, skill) {
+    if (hit.dodged) return
+    if (this.enemies.includes(attacker) && this.heroes.includes(target)) {
+      let reflect = this.pact('reflect')
+      if (reflect && dealt)
+        this.scorch(attacker, dealt * reflect, 420, 0xd8b0ff)
+      if (this.pact('rime') && target.statuses.defend !== undefined) {
+        this.afflict(attacker, 'chill')
+        this.afflict(attacker, 'weaken')
+      }
+    }
+    let chain = this.pact('chain')
+    if (chain && hit.staggered) {
+      let hero = attacker.master || attacker
+      BattleAnimations.later(this, 200, () =>
+        this.enemies
+          .filter((foe) => foe.living && foe !== target)
+          .forEach((foe) => this.bolt(hero, foe, chain))
+      )
+    }
   },
   // Healing, boosts and revivals: the light reaches each target, then they take effect
   performSupport: function (user, targets, skill) {
@@ -1431,7 +1653,10 @@ export var BattleScene = new Phaser.Class({
     Town.earn(this.registry, RENOWN.battle)
 
     let gold = Gold.reward(beaten, this.heroes)
-    gold = Math.round(gold * (1 + (Trials.mods(run).gold || 0)))
+    // and more for a battle won well
+    const feats = Feats.earned(this)
+    gold *= (1 + (Trials.mods(run).gold || 0)) * (1 + Feats.gold(feats))
+    gold = Math.round(gold)
     this.registry.set('gold', (this.registry.get('gold') || 0) + gold)
     // counted for the bounties on the town's notice board
     Legacy.record((legacy) => {
@@ -1445,6 +1670,8 @@ export var BattleScene = new Phaser.Class({
       gold,
       ending,
       loot: totalLoot,
+      feats: feats.map(({ name }) => name),
+      featGold: Feats.gold(feats),
       levelUps: this.saveHeroData() || [],
     }
     Music.play('victory')
@@ -1843,7 +2070,9 @@ var PartyStatus = new Phaser.Class({
       .setDisplaySize(PARTY_W - 8, HERO_ROW - 2)
       .setVisible(false)
     this.gauges = scene.add.graphics()
-    this.add([this.turnBand, this.gauges])
+    // the HP the foes' next turns will take, pulsing over the gauges
+    this.threat = scene.add.graphics()
+    this.add([this.turnBand, this.gauges, this.threat])
     this.rows = []
   },
   remap: function (heroes) {
@@ -1863,19 +2092,27 @@ var PartyStatus = new Phaser.Class({
       let mpLabel = this.scene.add
         .gameText(MP_RIGHT - MP_W, y - 0.5, 'pressstartb', 'MP', 5.5)
         .setOrigin(0, 0.5)
-      let texts = [hp, mp, hpLabel, mpLabel]
+      // how much the foes' next turns take stands in place of the HP label
+      let loss = this.scene.add
+        .gameText(HP_RIGHT - HP_W, y - 0.5, 'pressstartr', '', 7)
+        .setOrigin(0, 0.5)
+      let texts = [hp, mp, hpLabel, mpLabel, loss]
       this.add(texts)
-      return { hero, hp, mp, y, texts }
+      return { hero, hp, mp, hpLabel, loss, y, texts }
     })
     this.refresh(true)
   },
   // Called every frame, only redraws when a number has changed
-  refresh: function (force, turn = -1) {
+  refresh: function (force, turn = -1, battle = null) {
+    this.threat.alpha = 0.55 + 0.45 * Math.sin(this.scene.time.now / 170)
+    let losses = this.rows.map(({ hero }) =>
+      battle ? Intents.incoming(battle, hero) : 0
+    )
     let state =
       this.rows
         .map(
-          ({ hero }) =>
-            `${hero.hp}/${hero.mp}/${hero.burst}/${Icons.ofUnit(hero)}`
+          ({ hero }, i) =>
+            `${hero.hp}/${hero.mp}/${hero.burst}/${losses[i]}/${Icons.ofUnit(hero)}`
         )
         .join() + turn
     if (!force && state === this.state)
@@ -1894,8 +2131,25 @@ var PartyStatus = new Phaser.Class({
     if (active) this.turnBand.y = active.y + 2
     this.state = state
     this.gauges.clear()
-    this.rows.forEach((row) => {
+    this.threat.clear()
+    this.rows.forEach((row, i) => {
       let hero = row.hero
+      let loss = Math.min(losses[i], hero.hp)
+      let deadly = loss >= hero.hp
+      row.hpLabel.setVisible(!loss)
+      row.loss.setText(loss ? `-${losses[i]}` : '')
+      row.loss.setFont(deadly ? 'pressstartr' : 'pressstarty')
+      if (loss) {
+        let part = HP_W / hero.maxHp
+        this.threat
+          .fillStyle(deadly ? 0xff2020 : 0xfff0d0, 1)
+          .fillRect(
+            HP_RIGHT - HP_W + (hero.hp - loss) * part,
+            row.y + 6,
+            loss * part,
+            2.5
+          )
+      }
       row.hp.setText(`${hero.hp}/${hero.maxHp}`)
       row.hp.setFont(
         hero.hp <= 0
@@ -1967,6 +2221,22 @@ const ORDER_W = 25
 const ORDER_H = 17
 // where the head is across a monster's sprite, for its picture here
 const HEADS = { 'dragon-orange': 0.8, 'dragon-blue': 0.8, 'boss-dragon': 0.8 }
+// The head and shoulders of a unit's small map sprite, w by h with its top left corner at x, y
+const portrait = function (scene, unit, hero, x, y, w, h) {
+  let key = unit.texture.key
+  let image = scene.add
+    .image(0, 0, hero ? key.replace('battler', 'map') : `${key}-mini`)
+    .setOrigin(0, 0)
+  let left = Phaser.Math.Clamp(
+    image.width * (HEADS[key] || (hero ? 0.5 : 0.62)) - w / 2,
+    Math.min(0, (image.width - w) / 2),
+    Math.max(0, image.width - w)
+  )
+  let top = Math.min(0, image.height - h)
+  return image
+    .setCrop(Math.max(0, left), 0, w, h)
+    .setPosition(x - left, y - top)
+}
 var TurnOrder = new Phaser.Class({
   Extends: Phaser.GameObjects.Container,
 
@@ -1994,23 +2264,128 @@ var TurnOrder = new Phaser.Class({
     plate
       .lineStyle(i ? 0.4 : 0.9, i ? 0xc9a65a : 0xffe27a, i ? 0.7 : 1)
       .strokeRoundedRect(ORDER_X, y, ORDER_W, ORDER_H, 2)
-    // the head and shoulders of the small map sprite
-    let key = unit.texture.key
-    let image = this.scene.add
-      .image(0, 0, hero ? key.replace('battler', 'map') : `${key}-mini`)
-      .setOrigin(0, 0)
-    let w = ORDER_W - 2
-    let h = ORDER_H - 2
-    let left = Phaser.Math.Clamp(
-      image.width * (HEADS[key] || (hero ? 0.5 : 0.62)) - w / 2,
-      Math.min(0, (image.width - w) / 2),
-      Math.max(0, image.width - w)
+    let image = portrait(
+      this.scene,
+      unit,
+      hero,
+      ORDER_X + 1,
+      y + 1,
+      ORDER_W - 2,
+      ORDER_H - 2
     )
-    let top = Math.min(0, image.height - h)
-    image
-      .setCrop(Math.max(0, left), 0, w, h)
-      .setPosition(ORDER_X + 1 - left, y + 1 - top)
     this.add([plate, image])
+  },
+})
+
+// What each foe does next, on a small plate over its head: what it strikes with, for how much damage,
+// and the hero it is after (see intents.js). Kept below the message window
+const PLATE_H = 11
+const PLATE_TOP = 43
+// plate and rim colors by tone
+const TONES = {
+  attack: [0x3a1626, 0xd88a6a],
+  danger: [0x7a1018, 0xffc060],
+  ready: [0x4a2c0c, 0xffb84a],
+  support: [0x143a24, 0x8dd88a],
+  lost: [0x2c3350, 0xffe27a],
+}
+var IntentPlates = new Phaser.Class({
+  Extends: Phaser.GameObjects.Container,
+
+  initialize: function IntentPlates(scene) {
+    Phaser.GameObjects.Container.call(this, scene, 0, 0)
+    this.plates = new Map()
+    this.fade = 1
+  },
+  // Called every frame: a plate is only made again when what it shows has changed. They step back while
+  // an action plays out, and are there in full when the player chooses
+  refresh: function (battle, time, choosing) {
+    this.fade = Phaser.Math.Linear(this.fade, choosing ? 1 : 0.3, 0.12)
+    let shown = battle.round
+      ? battle.enemies.filter((foe) => foe.living && !foe.acting && foe.scene)
+      : []
+    for (let [foe, { plate }] of this.plates) {
+      if (shown.includes(foe)) continue
+      plate.destroy()
+      this.plates.delete(foe)
+    }
+    shown.forEach((foe) => {
+      let intent = Intents.show(battle, foe)
+      let heroes = (intent.heroes || []).map((h) => battle.heroes.indexOf(h))
+      let state = [intent.icons, intent.amount, heroes, intent.tone].join('/')
+      let known = this.plates.get(foe)
+      if (!known || known.state !== state) {
+        if (known) known.plate.destroy()
+        let plate = this.makePlate(intent)
+        this.plates.set(foe, { plate, state })
+        // new plans pop in
+        this.scene.tweens.add({
+          targets: plate,
+          scale: { from: known ? 1.15 : 0.5, to: 1 },
+          duration: 180,
+          ease: 'Back.easeOut',
+        })
+      }
+      let { plate } = this.plates.get(foe)
+      let top = foe.groundY - foe.displayHeight - (foe.hovering ? 9 : 0)
+      plate.setPosition(foe.x, Math.max(PLATE_TOP, top - PLATE_H / 2 - 1))
+      plate.setAlpha(
+        foe.alpha *
+          this.fade *
+          (intent.tone === 'danger' ? 0.8 + 0.2 * Math.sin(time / 130) : 1)
+      )
+    })
+  },
+  makePlate: function ({ icons, amount, heroes = [], all, tone }) {
+    let [fill, rim] = TONES[tone]
+    let [parts, extras] = [icons.slice(0, 1), icons.slice(1)].map((names) =>
+      names.map((name) => [
+        this.scene.add.image(0, 0, `icon-${name}`).setScale(1.2),
+        Icons.SIZE * 1.2,
+      ])
+    )
+    if (amount) {
+      let text = this.scene.add
+        .gameText(
+          0,
+          0,
+          tone === 'danger' ? 'pressstarty' : 'pressstart',
+          String(amount),
+          8
+        )
+        .setOrigin(0.5)
+      parts.push([text, text.width - 1])
+    }
+    // what else it brings comes after the damage
+    parts.push(...extras)
+    if (all) {
+      let text = this.scene.add
+        .gameText(0, 0, 'pressstarty', 'ALL', 6)
+        .setOrigin(0.5)
+      parts.push([text, text.width - 1])
+    } else if (heroes[0]) {
+      parts.push([null, 10])
+    }
+    let gap = 1.2
+    let width = parts.reduce((sum, [, w]) => sum + w + gap, 3.4 - gap)
+    let back = this.scene.add.graphics()
+    let box = [-width / 2, -PLATE_H / 2, width, PLATE_H, 2.4]
+    back.fillStyle(fill, 0.86).fillRoundedRect(...box)
+    back.lineStyle(0.5, rim, 0.95).strokeRoundedRect(...box)
+    // points down at the foe
+    back
+      .fillStyle(rim, 0.95)
+      .fillTriangle(-2, PLATE_H / 2, 2, PLATE_H / 2, 0, PLATE_H / 2 + 2)
+    let x = -width / 2 + 1.7
+    let things = parts.map(([thing, w]) => {
+      let at = x
+      x += w + gap
+      if (thing) return thing.setX(at + w / 2)
+      return portrait(this.scene, heroes[0], true, at, -4.5, w, 9)
+    })
+    let plate = this.scene.add.container(0, 0, [back, ...things])
+    this.add(plate)
+    return plate
   },
 })
 
@@ -2039,6 +2414,9 @@ export var UIScene = new Phaser.Class({
     // the hero whose turn it is, while the player picks their action
     this.turnHero = -1
     this.turnOrder = new TurnOrder(this)
+    this.intents = new IntentPlates(this)
+    // the last target and each hero's last command and skill are where the cursor starts
+    this.memory = { heroes: (this.memory || {}).heroes || {}, target: 0 }
     // the command list opens when a hero's turn comes
     this.actionsMenu.visible = false
     this.skillsMenu.visible = false
@@ -2046,6 +2424,7 @@ export var UIScene = new Phaser.Class({
     this.currentMenu = this.actionsMenu
 
     this.menus.add([
+      this.intents,
       this.enemiesMenu,
       this.heroesMenu,
       this.partyStatus,
@@ -2116,7 +2495,8 @@ export var UIScene = new Phaser.Class({
     let battle = this.battleScene
     let turn = this.turnHero
     let hero = battle.heroes[turn]
-    this.partyStatus.refresh(false, turn)
+    this.partyStatus.refresh(false, turn, battle)
+    this.intents.refresh(battle, time, turn >= 0)
     this.turnOrder.refresh(battle)
     // the windows are glass: hide the lists under an open command or skill window
     this.enemiesMenu.visible =
@@ -2143,8 +2523,18 @@ export var UIScene = new Phaser.Class({
   actor: function () {
     return this.battleScene.heroes[this.turnHero]
   },
+  // What this hero did last: { command, skill }
+  remembered: function () {
+    let heroes = this.memory.heroes
+    return (heroes[this.actor().type] = heroes[this.actor().type] || {})
+  },
   // Closes the menus and sends the choice to the battle
   act: function (action, target) {
+    // an attack or a skill, after an item or a turn spent defending the hero goes back to it
+    if (action === 'attack') this.remembered().command = 0
+    else if (action !== 'defend' && !itemIndex[action]) {
+      Object.assign(this.remembered(), { command: 1, skill: action })
+    }
     this.clearPreview()
     this.currentMenu = null
     this.selectedAction = null
@@ -2158,6 +2548,7 @@ export var UIScene = new Phaser.Class({
     this.battleScene.receivePlayerSelection(action, target)
   },
   onEnemy: function (index) {
+    this.memory.target = index
     this.act(this.selectedAction || 'attack', index)
   },
   onAlly: function (index) {
@@ -2167,7 +2558,7 @@ export var UIScene = new Phaser.Class({
   onPlayerSelect: function (id) {
     this.turnHero = id
     this.heroesMenu.select(id)
-    this.actionsMenu.select(0)
+    this.actionsMenu.select(this.remembered().command || 0)
     this.actionsMenu.burstStar.visible = this.actor().burst >= 100
     this.actionsMenu.visible = true
     this.skillsMenu.visible = false
@@ -2180,7 +2571,7 @@ export var UIScene = new Phaser.Class({
     this.actionsMenu.visible = false
     this.enemiesMenu.previousMenu = this.actionsMenu
     this.currentMenu = this.enemiesMenu
-    this.enemiesMenu.select(0)
+    this.enemiesMenu.select(this.memory.target)
     this.showTargetPreview()
   },
   onSelectedSkills: function () {
@@ -2196,7 +2587,11 @@ export var UIScene = new Phaser.Class({
     if (burst && hero.burst >= 100) {
       entries.unshift({ name: burst.name, detail: 'BURST', gold: true })
     }
-    this.openList(entries)
+    let last = this.remembered().skill
+    let known = entries.findIndex(
+      ({ name, disabled }) => name === last && !disabled
+    )
+    this.openList(entries, Math.max(0, known))
   },
   // Items that can be used in battle
   onSelectedItems: function () {
@@ -2211,13 +2606,13 @@ export var UIScene = new Phaser.Class({
     }
     this.openList(items.map(({ name, qty }) => ({ name, detail: `x${qty}` })))
   },
-  openList: function (entries) {
+  openList: function (entries, index = 0) {
     this.skillsMenu.remapList(entries)
     this.actionsMenu.visible = false
     this.skillsMenu.visible = true
     this.skillsMenu.previousMenu = this.actionsMenu
     this.currentMenu = this.skillsMenu
-    this.skillsMenu.select(0)
+    this.skillsMenu.select(index)
     this.showListInfo()
   },
   // Shows the highlighted skill's or item's description in the message box at the top
@@ -2244,7 +2639,7 @@ export var UIScene = new Phaser.Class({
     battle.setTargetBlink(target)
     let name = skill ? skill.name : 'Attack'
     this.message.showInfo(
-      `${target.type}  HP ${target.hp}/${target.maxHp}\n${name}: ${attacker.previewDamage(target, skill)} damage`
+      `${target.type}  HP ${target.hp}/${target.maxHp}   Next: ${Intents.name(battle, target)}\n${name}: ${attacker.previewDamage(target, skill)} damage`
     )
   },
   // While picking an ally: who it is and what the skill or item does
@@ -2297,7 +2692,7 @@ export var UIScene = new Phaser.Class({
     } else {
       this.enemiesMenu.previousMenu = this.skillsMenu
       this.currentMenu = this.enemiesMenu
-      this.enemiesMenu.select(0)
+      this.enemiesMenu.select(this.memory.target)
       this.showTargetPreview()
     }
   },

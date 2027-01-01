@@ -45,6 +45,7 @@ export var Unit = new Phaser.Class({
     this.magicDefense = 0
     // chance of critical hits on top of the usual one, in percent
     this.crit = 0
+    this.critChance = CRIT_CHANCE
     // what basic attacks strike with (see KINDS in combat.js), the weapon can add an element and
     // inflict a status
     this.weaponKind = null
@@ -79,6 +80,11 @@ export var Unit = new Phaser.Class({
     this.shieldHp = 0
     // a strong attack being prepared for the next turn
     this.charging = null
+    // what the battle's feats ask about (see feats.js)
+    this.hurt = false
+    this.broken = false
+    this.cutShort = false
+    this.overkill = 0
     // ranged units shoot instead of running up to the target
     this.ranged = false
     this.living = true
@@ -228,7 +234,11 @@ export var Unit = new Phaser.Class({
     this.statuses[name] = (STATUSES[name].turns + extra) * (this.boss ? 2 : 1)
     this.statusPower[name] = power
     this.statusFrom[name] = from
-    if (['stagger', 'stun', 'silence'].includes(name)) this.charging = null
+    if (['stagger', 'stun', 'silence'].includes(name)) {
+      if (this.charging) this.cutShort = true
+      this.charging = null
+    }
+    if (name === 'stagger') this.broken = true
     return true
   },
   // A barrier that takes this much damage, unless the unit already has a stronger one
@@ -344,7 +354,8 @@ export var Unit = new Phaser.Class({
     let type = (skill && skill.type) || 'physical'
     let kinds = attackKinds(this, skill)
     let weak = kinds.some((kind) => target.weak.includes(kind))
-    let chance = CRIT_CHANCE + (this.crit + ((skill && skill.crit) || 0)) / 100
+    let chance =
+      this.critChance + (this.crit + ((skill && skill.crit) || 0)) / 100
     // bombs and other items don't hit critically
     let crit = !(skill && skill.fixed) && Math.random() < chance
     kinds.forEach((kind) => {
@@ -409,6 +420,7 @@ export var Unit = new Phaser.Class({
       perk('wide', skill && skill.target === 'all') +
       perk('execute', target.hp < target.maxHp / 3) +
       perk('frostbite', !!target.statuses.chill) +
+      perk('anvil', target.statuses.stagger !== undefined) +
       perk('momentum') * Math.min(MOMENTUM_MAX, this.momentum || 0)
     )
   },
@@ -490,6 +502,7 @@ export var Unit = new Phaser.Class({
       this.hp = Math.ceil(this.maxHp * 0.25)
       this.survived = true
     } else if (this.hp <= 0) {
+      this.overkill = -this.hp / this.maxHp
       this.hp = 0
       this.menuItem.unitKilled()
       this.living = false
@@ -569,6 +582,9 @@ export var Enemy = new Phaser.Class({
     this.wards = stats.wards || []
     this.guard = this.maxGuard = stats.guard || 2
     this.boss = !!stats.boss
+    // what it is about to do is shown before it does it (see intents.js), so it never hits harder by luck
+    this.critChance = 0
+    this.intent = null
     // bosses: shown as the battle starts, and when they grow stronger at half their HP
     this.intro = stats.intro
     this.rage = stats.rage

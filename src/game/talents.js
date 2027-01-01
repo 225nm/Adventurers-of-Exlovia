@@ -34,6 +34,8 @@
 //   bloodCost: change in the HP blood skills cost     combo: more blows for skills that strike several times
 //   totemPower, totemRounds, totemMax: the Shaman's totems are stronger, stand longer, and more can stand
 //   totemStart: totems planted at the start of a battle
+//   only from pacts (see boons.js): shock, burstBurn, pyre, anvil, thundersnow, defendCure, dread, rime,
+//   burstHeal, chain, defendBurst, harvest, shieldStart, reflect
 //   hotPower: stronger heals over time   hotCure: heals over time cure ailments   bloomPower: blooms open
 //   stronger   evergreen: the party starts every battle with a Renew of this times the hero's magic
 export const talentPaths = {

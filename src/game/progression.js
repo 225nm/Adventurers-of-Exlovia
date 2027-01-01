@@ -16,6 +16,9 @@ const BOSS_GOLD = 12
 const HEAVY_HP = 150
 const HEAVY_WEIGHT = 1.5
 
+// the damage of all foes, the knob to turn when the whole game is too easy or too hard
+const FORCE = 1.07
+
 // how much stronger elite foes are, and how much more they give
 export const ELITE = { hp: 2.4, damage: 1.4, guard: 1, xp: 1.5, gold: 2 }
 
@@ -33,7 +36,8 @@ export const Progression = {
     const depth = floor - 1
     return {
       hp: 1 + 1.05 * depth + 0.23 * depth * depth,
-      damage: 1 + 0.58 * depth + 0.06 * depth * depth,
+      // foes show what they will do (intents.js), so they can hit hard
+      damage: FORCE * (1 + 0.58 * depth + 0.06 * depth * depth),
       speed: 1 + 0.05 * depth,
       xp: 1 + 0.25 * depth,
       defense: Math.floor(depth / 2),

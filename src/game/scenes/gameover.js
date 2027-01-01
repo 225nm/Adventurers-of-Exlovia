@@ -30,6 +30,8 @@ export let GameOverScene = new Phaser.Class({
     const wins = this.registry.get('wins') || 0
     const bosses = run.beaten.length
     const earned = this.registry.get('earned') || []
+    const fellTo = this.registry.get('fellTo')
+    this.registry.set('fellTo', null)
     this.registry.set('earned', [])
     const text = [
       this.add.pixelText(160, 52, 'THE RUN IS OVER', 16),
@@ -37,6 +39,7 @@ export let GameOverScene = new Phaser.Class({
         160,
         84,
         `Your party fell in ${run.area.name}` +
+          (fellTo ? ` to ${fellTo}` : '') +
           (run.trial ? ` on trial ${run.trial}` : '')
       ),
       this.add

@@ -5,16 +5,22 @@ import { Ui } from '../ui'
 import { HD } from '../hd'
 import { Run } from '../run'
 import { Legacy } from '../legacy'
+import { SPIRITS, RANKS } from '../boons'
 
 const ADD = Phaser.BlendModes.ADD
-const CARD_H = 92
-const CARD_Y = 74
+const CARD_H = 112
+const CARD_Y = 62
 // four cards (the guild's Shrine Keepers) are narrower, to fit the screen
 const cardW = (count) => (count > 3 ? 96 : 112)
 const cardX = (i, count) =>
   160 + (i - (count - 1) / 2) * (cardW(count) + (count > 3 ? 6 : 10))
 
-// Opened over the map at a shrine ({ shrine, returnTo }): pick one of three boons for the run. A beaten
+// A line of text in a color of its own
+const tinted = (scene, x, y, text, color, size = 8) =>
+  scene.add.colorText(x, y, text, color, size)
+
+// Opened over the map at a shrine ({ shrine, returnTo }): pick one of three boons for the run, or pay for
+// others. Each card shows the spirit it is from and how rare it is (see boons.js). A beaten
 // elite foe offers them too ({ shrine: 100 + its number, elite: true }), only right after the battle.
 // Without a shrine it lists the boons the party has
 export let BoonScene = new Phaser.Class({
@@ -33,50 +39,87 @@ export let BoonScene = new Phaser.Class({
     this.add
       .rectangle(-HD.OFFSET_X, 0, HD.VIEW_W, 240, 0x05041a, 0.6)
       .setOrigin(0, 0)
-    this.offer =
-      this.shrine === undefined ? null : Run.offer(this.registry, this.shrine)
-    if (this.offer) this.createOffer()
-    else this.createList()
+    this.offer = null
+    if (this.shrine === undefined) this.createList()
+    else this.createOffer()
     this.input.keyboard.off('keydown', this.handleInput, this)
     this.input.keyboard.on('keydown', this.handleInput, this)
   },
 
   createOffer: function () {
+    if (this.table) this.table.destroy()
+    this.offer = Run.offer(this.registry, this.shrine)
     this.index = 0
+    const spirit = SPIRITS[Run.area(this.registry).spirit]
     const title = this.elite
       ? 'THE ELITE LEAVES A BOON BEHIND'
-      : 'THE SHRINE OFFERS A BOON'
-    this.add.pixelText(160, 44, title, 14)
+      : spirit
+        ? `THE SHRINE OF ${spirit.name.toUpperCase()}`
+        : 'THE SHRINE OFFERS A BOON'
     this.glow = this.add
       .image(0, CARD_Y + CARD_H / 2, 'fx-glow')
-      .setScale(4.4, 3.6)
-      .setTint(0x60c8ff)
+      .setScale(4.4, 4.2)
       .setBlendMode(ADD)
       .setAlpha(0.4)
-    const width = cardW(this.offer.length)
-    this.cards = this.offer.map((boon, i) => {
-      const x = cardX(i, this.offer.length)
-      const at = [x - width / 2, CARD_Y, width, CARD_H]
-      const frames = {
-        silver: Ui.window(this, ...at),
-        gold: Ui.window(this, ...at, { frame: 'gold' }),
-      }
-      const name = this.add.pixelText(x, CARD_Y + 20, boon.name)
+    this.table = this.add.container(0, 0, [
+      this.add.pixelText(160, 40, title, 14),
+      this.glow,
+    ])
+    this.cards = this.offer.map((entry, i) => this.createCard(entry, i))
+    const price = Run.rerollPrice(this.registry, this.shrine)
+    const gold = this.registry.get('gold') || 0
+    this.table.add([
       this.add
-        .pixelText(x, CARD_Y + 54, boon.description)
-        .setMaxWidth(width - 16)
-        .setCenterAlign()
-      return { frames, name, x }
-    })
-    this.add
-      .pixelText(160, 186, 'It stays with the party for this run')
-      .setFont('pressstartb')
-    this.add.pixelText(
-      160,
-      204,
-      `< > CHOOSE   Z: TAKE IT   X: ${this.elite ? 'NONE' : 'LATER'}`
-    )
+        .pixelText(160, 188, 'It stays with the party for this run')
+        .setFont('pressstartb'),
+      this.add.pixelText(
+        160,
+        206,
+        `< > CHOOSE   Z: TAKE IT   X: ${this.elite ? 'NONE' : 'LATER'}`
+      ),
+      this.add
+        .pixelText(
+          160,
+          222,
+          `C: OTHER BOONS FOR ${price} G   (YOU HAVE ${gold} G)`
+        )
+        .setFont(gold < price ? 'pressstartg' : 'pressstarty'),
+    ])
     this.updateCards()
+  },
+  // A card: the spirits' marks, the name, how rare it is and what it does
+  createCard: function ({ boon, rank, better }, i) {
+    const count = this.offer.length
+    const width = cardW(count)
+    const x = cardX(i, count)
+    const at = [x - width / 2, CARD_Y, width, CARD_H]
+    const frames = {
+      silver: Ui.window(this, ...at),
+      gold: Ui.window(this, ...at, { frame: 'gold' }),
+    }
+    const spirits = (boon.spirits || [boon.spirit]).map((key) => SPIRITS[key])
+    const marks = spirits.map(({ icon }, n) =>
+      this.add
+        .image(
+          x + (n - (spirits.length - 1) / 2) * 17,
+          CARD_Y + 18,
+          `icon-${icon}`
+        )
+        .setScale(2.4)
+    )
+    const name = this.add.pixelText(x, CARD_Y + 37, boon.name)
+    const from = spirits.map((spirit) => spirit.name).join(' & ')
+    const { name: rarity, font } = RANKS[rank]
+    const line = boon.spirits
+      ? [`Pact of ${from}`, '#ffe27a']
+      : [better ? `${from}, now ${rarity}` : `${from}, ${rarity}`, font]
+    const kind = tinted(this, x, CARD_Y + 50, ...line, 6.5)
+    const info = this.add
+      .pixelText(x, CARD_Y + 82, boon.description, 6.5)
+      .setMaxWidth(width - 16)
+      .setCenterAlign()
+    this.table.add([frames.silver, frames.gold, ...marks, name, kind, info])
+    return { frames, name, x, color: spirits[0].color }
   },
   updateCards: function () {
     this.cards.forEach(({ frames, name }, i) => {
@@ -84,7 +127,8 @@ export let BoonScene = new Phaser.Class({
       frames.silver.setVisible(i !== this.index)
       name.setFont(i === this.index ? 'pressstarty' : 'pressstart')
     })
-    if (this.cards.length) this.glow.x = this.cards[this.index].x
+    const card = this.cards[this.index]
+    if (card) this.glow.setTint(card.color).x = card.x
   },
 
   // The party's boons in two columns, and its banes after them in red
@@ -110,10 +154,22 @@ export let BoonScene = new Phaser.Class({
       this.add.pixelText(160, top + 36, 'None yet, look for shrines')
     }
     boons.forEach((boon, i) => {
-      const x = -26 + (i % 2) * 194
+      const x = -18 + (i % 2) * 192
       const y = top + 34 + Math.floor(i / 2) * spacing
       const font = boon.bane ? 'pressstartr' : 'pressstarty'
-      this.add.gameText(x, y, font, boon.name).setOrigin(0, 0.5)
+      const name = this.add.gameText(x, y, font, boon.name).setOrigin(0, 0.5)
+      // the marks of its spirits, and its rank
+      const spirits = boon.spirits || [boon.spirit]
+      spirits
+        .filter(Boolean)
+        .forEach((key, n) =>
+          this.add.image(x - 6 - n * 7, y, `icon-${SPIRITS[key].icon}`)
+        )
+      const rank = boon.bane ? 0 : Run.rankOf(this.registry, boon.name)
+      if (rank) {
+        const { name: rarity, font: color } = RANKS[rank]
+        tinted(this, x + name.width, y, rarity, color, 6).setOrigin(0, 0.5)
+      }
       this.add
         .gameText(x, y + 10, 'pressstart', boon.description, 6)
         .setOrigin(0, 0.5)
@@ -133,15 +189,28 @@ export let BoonScene = new Phaser.Class({
       Sfx.cursor()
       this.index = (this.index + step + this.offer.length) % this.offer.length
       this.updateCards()
+    } else if (event.code === 'KeyC') {
+      this.reroll()
     } else if (confirm && this.offer.length) {
       const run = Run.of(this.registry)
-      run.boons.push(this.offer[this.index].name)
+      Run.takeBoon(this.registry, this.offer[this.index])
       if (!this.elite) run.done.shrines.push(this.shrine)
       Legacy.count('boons')
       saveSystem.saveGame(this.registry)
       Sfx.boost()
       this.close()
     }
+  },
+  // Other boons for gold, twice as much each time
+  reroll: function () {
+    if (!Run.reroll(this.registry, this.shrine)) {
+      Sfx.error()
+      return
+    }
+    saveSystem.saveGame(this.registry)
+    Sfx.itemGet()
+    this.createOffer()
+    this.cameras.main.flash(160, 255, 244, 208)
   },
   close: function () {
     this.input.keyboard.off('keydown', this.handleInput, this)
