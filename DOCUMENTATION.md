@@ -1061,6 +1061,7 @@ Newest first.
 - Smaller class changes: the Druid's Moonfire, Rejuvenate, Lifebloom and Wild Growth are stronger, the Mage hits weaknesses 25% harder instead of 15% and has a stronger Fireball, the Paladin's party takes 12% less damage instead of 10%, the Death Knight heals for 15% of its damage instead of 12%, and the Warlock's Plague poisons less often (65% instead of 75%)
 - Heroes really walk on the map now, instead of hopping in their battle stance: all twelve have a walk cycle of eight frames, with striding legs and trailing capes, hair and robes, and stand at ease when they stop
 - The Guild Hall is repainted as pixel art to match the heroes: laid stone, slates and timber framing, a tall gable with the guild's star, a round tower and lamplight in the windows
+- The whole town is repainted as pixel art in the Guild Hall's style: the market with its striped awning and goods, the Armory with its burning forge, the Training Yard's thatched shed, straw man and target, the notice board, the signpost and the plots. Hearthvale has a backdrop of its own, with a cobbled square, cottages, woods, snowy mountains and the old castle
 - Everything in town costs about 10% less (6210 renown in all instead of 6900), so the whole town is built after about twenty runs
 
 ### 2026-12-31

@@ -15,19 +15,10 @@ import {
   shrine,
   wayside,
 } from './mapArt'
-import {
-  trainingYard,
-  armory,
-  market,
-  buildingPlot,
-  signpost,
-  noticeBoard,
-  townSquare,
-} from './town'
 
 // Every painting, by the texture keys it is loaded as. Each painting is rasterized once per key, at
 // `size` times its layout size (sharp at that size, instead of scaling one picture down). The
-// heroes and monsters are pixel sprites instead (see art/pixel)
+// heroes, the monsters and the town are pixel art instead (see art/pixel)
 const PAINTINGS = [
   // the map's trees, decorations, chests, stairs and shrines
   { paint: treeRound, keys: { 'tree-round': 1.35 } },
@@ -42,14 +33,6 @@ const PAINTINGS = [
   { paint: stairs, keys: { stairs: 1 } },
   { paint: shrine, keys: { shrine: 1 } },
   { paint: wayside, keys: { wayside: 1 } },
-  // the town's buildings, the plot of one not built yet, its signpost and square
-  { paint: trainingYard, keys: { 'town-training': 1 } },
-  { paint: armory, keys: { 'town-armory': 1 } },
-  { paint: market, keys: { 'town-market': 1 } },
-  { paint: buildingPlot, keys: { 'town-plot': 1 } },
-  { paint: signpost, keys: { 'town-signpost': 1 } },
-  { paint: noticeBoard, keys: { 'town-board': 1 } },
-  { paint: townSquare, keys: { 'town-square': 1 } },
   // backdrops, as wide as the screen
   { paint: battlefield, keys: { 'battle-bg': 1 } },
   { paint: nightCastle, keys: { 'title-bg': 1 } },

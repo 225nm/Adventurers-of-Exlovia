@@ -5,10 +5,9 @@ import { Sfx } from '../audio/sfx'
 import { Ui } from '../ui'
 import { HD } from '../hd'
 import { Fx } from '../fx'
-import { Scenery } from '../fx/scenery'
 import { Legacy } from '../legacy'
 import { Town, BUILDINGS } from '../town'
-import { BATTLE_PIXEL } from '../art/pixel'
+import { BATTLE_PIXEL, PixelSprites } from '../art/pixel'
 import { Bounties } from '../bounties'
 import { Trials, TRIALS } from '../trials'
 
@@ -16,10 +15,10 @@ const ADD = Phaser.BlendModes.ADD
 const TOWN_NAME = 'HEARTHVALE'
 // Where everything stands, left to right: the feet of each building in layout units, and the road out
 const SPOTS = [
-  { key: 'market', x: -6, y: 172, texture: 'town-market' },
-  { key: 'training', x: 54, y: 138, texture: 'town-training' },
+  { key: 'market', x: -7, y: 178, texture: 'town-market' },
+  { key: 'training', x: 62, y: 134, texture: 'town-training' },
   { key: 'guild', x: 160, y: 118, texture: 'town-guild' },
-  { key: 'board', x: 224, y: 184, texture: 'town-board' },
+  { key: 'board', x: 228, y: 184, texture: 'town-board' },
   { key: 'armory', x: 266, y: 138, texture: 'town-armory' },
   { key: 'road', x: 342, y: 176, texture: 'town-signpost' },
 ]
@@ -69,21 +68,20 @@ export let TownScene = new Phaser.Class({
   // The meadow in golden afternoon light, the square, the buildings and the heroes of the guild
   createTown: function () {
     const mood = Fx.mood('afternoon')
-    this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
+    PixelSprites.town(this)
+    this.add.image(-HD.OFFSET_X, 0, 'town-land').setOrigin(0, 0).setDepth(-10)
     Fx.look(this, { ...mood.look, tiltShift: 0.3 })
-    Scenery.battleSky(this, mood, 50, -9)
     const ground = { x: 0, y: 66, width: HD.VIEW_W, height: 140 }
     Fx.cloudShadows(this, mood.clouds * 0.7, 300, ground)
     Fx.sunRays(this, mood.rays, mood.rayColor, 301, 3)
     Fx.pollen(this, 302, ground)
 
-    this.add.image(160, 162, 'town-square').setDepth(1)
     this.buildings = SPOTS.map((spot) => {
       const image = this.add
         .image(spot.x, spot.y, this.textureOf(spot))
         .setOrigin(0.5, 1)
         .setDepth(spot.y)
-      return { spot, image }
+      return { spot, image, shadow: this.addShadow(spot, image) }
     })
     // a warm light in the hall's windows, the forge's glow and the smoke of its chimney
     Fx.addLight(this, {
@@ -115,6 +113,15 @@ export let TownScene = new Phaser.Class({
     this.heroes = []
     this.placeHeroes()
   },
+  // The shadow a building throws on the grass. A plot lies flat and has none
+  addShadow: function (spot, image) {
+    if (image.texture.key === 'town-plot') return null
+    return this.add
+      .image(spot.x + 4, spot.y - 2, 'fx-shadow')
+      .setDisplaySize(image.displayWidth * 1.12, 15)
+      .setAlpha(0.8)
+      .setDepth(1)
+  },
   textureOf: function (spot) {
     if (
       ['road', 'board'].includes(spot.key) ||
@@ -129,15 +136,15 @@ export let TownScene = new Phaser.Class({
     if (this.forge || !Town.built('armory', this.legacy)) return
     this.forge = [
       Fx.addLight(this, {
-        x: 285,
-        y: 126,
+        x: 289,
+        y: 123,
         radius: 60,
         intensity: 1.1,
         color: [1, 0.55, 0.2],
         flicker: true,
       }),
       this.add
-        .particles(293, 62, 'fx-glow', {
+        .particles(289, 58, 'fx-glow', {
           x: { min: -2, max: 2 },
           speedY: { min: -12, max: -6 },
           speedX: { min: 2, max: 6 },
@@ -166,7 +173,7 @@ export let TownScene = new Phaser.Class({
     const spots =
       classes.length > 5
         ? [
-            ...line(front, 128, HERO_Y + 10, false, 28),
+            ...line(front, 126, HERO_Y + 10, false, 28),
             ...line(classes.length - front, 142, HERO_Y - 12, false, 28),
           ]
         : line(classes.length, 160, HERO_Y, true)
@@ -334,7 +341,8 @@ export let TownScene = new Phaser.Class({
   },
 
   // A new building rises from its plot in a cloud of dust and golden sparks
-  raise: function ({ spot, image }) {
+  raise: function (building) {
+    const { spot, image } = building
     Sfx.levelUp()
     this.busy = true
     const dust = this.add
@@ -354,6 +362,7 @@ export let TownScene = new Phaser.Class({
       this.legacy = Legacy.load()
       image.setTexture(this.textureOf(spot)).setAlpha(0)
       image.y = spot.y + 14
+      building.shadow = this.addShadow(spot, image)
       this.tweens.add({
         targets: image,
         alpha: 1,

@@ -1,17 +1,8 @@
 import { RAMPS } from './tones'
-import { BuildingPainting, WALLS, Shape } from './building'
+import { BuildingPainting, WALLS, Shape, star, text } from './building'
 
 const { box, arch, curve } = Shape
 const GROUND = 222
-
-// a five pointed star around a place
-const star = (x, y, r) =>
-  Array.from({ length: 10 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5
-    const reach = i % 2 ? r * 0.45 : r
-    return [x + Math.cos(a) * reach, y + Math.sin(a) * reach]
-  })
-const text = (shape) => shape.map((point) => point.join()).join(' ')
 
 // The guild hall: stone below and timber framing above, a tall gable over the doors with the guild's
 // star, a round tower at its corner, and lamplight in every window
@@ -77,21 +68,6 @@ export const guildHallSprite = () => {
         y2 - 1 + ((i * 2) % 4),
       ]),
       [RAMPS.red, RAMPS.cream, RAMPS.plum]
-    )
-  }
-  const lantern = (x, y) => {
-    p.beam([x - 4, y - 6], [x + 1, y - 6], 1.6, { colors: WALLS.iron })
-    p.fill(WALLS.iron, box(x - 3, y - 4, x + 4, y - 2), 0.5)
-    p.fill(
-      WALLS.glow,
-      box(x - 2, y - 2, x + 3, y + 5),
-      (px, py) => 0.92 - Math.abs(px - x) * 0.12 - Math.abs(py - y - 1) * 0.08
-    )
-    p.fill(WALLS.iron, box(x - 3, y + 5, x + 4, y + 7), 0.36)
-    // its light on the wall around it
-    p.cast(
-      box(x - 14, y - 14, x + 15, y + 17),
-      (px, py) => Math.max(0, 1 - Math.hypot(px - x, py - y) / 14) * 0.16
     )
   }
 
@@ -404,8 +380,8 @@ export const guildHallSprite = () => {
     ],
   })
 
-  lantern(left - 10, 182)
-  lantern(right + 8, 182)
+  p.lantern(left - 10, 182)
+  p.lantern(right + 8, 182)
 
   // ---- ivy, and what stands about ----
   p.leaves(
@@ -441,36 +417,8 @@ export const guildHallSprite = () => {
     { light: 0.38 }
   )
   // a barrel and a crate by the tower
-  const barrel = (x, y) => {
-    p.cast(box(x - 8, y - 6, x + 12, y + 1), -0.2)
-    p.boards(
-      curve([
-        [x - 6, y],
-        [x - 8, y - 9],
-        [x - 6, y - 18],
-        [x + 6, y - 18],
-        [x + 8, y - 9],
-        [x + 6, y],
-      ]),
-      { light: 0.52, wide: 4 }
-    )
-    p.cast(box(x + 3, y - 18, x + 9, y + 1), -0.14)
-    ;[y - 15, y - 5].forEach((band) =>
-      p.fill(WALLS.iron, box(x - 8, band, x + 8, band + 2), (px) =>
-        px < x - 2 ? 0.66 : 0.42
-      )
-    )
-    p.limb(WALLS.timber, `${x - 4},${y - 18} ${x + 4},${y - 18}`, [1.8, 1.8], {
-      light: 0.62,
-    })
-  }
-  barrel(184, 226)
-  p.boards(box(64, 208, 82, 226), { light: 0.5, wide: 6 })
-  p.beam([65, 225], [81, 209], 3, { light: 0.56 })
-  p.beam([63, 209], [83, 209], 3, { light: 0.62 })
-  p.beam([63, 225], [83, 225], 3, { light: 0.44 })
-  p.beam([65, 208], [65, 226], 3, { light: 0.6 })
-  p.beam([81, 208], [81, 226], 3, { light: 0.4 })
+  p.barrel(184, 226)
+  p.crate(63, 208, 83, 226)
 
   // grass at the foot of the walls
   p.grass(26, 66, 225, 6)

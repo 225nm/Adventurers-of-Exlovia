@@ -15,6 +15,13 @@ import { campfireSprite } from './campfire'
 import { shamanSprite, totemSprite } from './shaman'
 import { druidSprite } from './druid'
 import { guildHallSprite } from './guildHall'
+import { marketSprite, armorySprite, trainingYardSprite } from './townBuildings'
+import {
+  noticeBoardSprite,
+  signpostSprite,
+  buildingPlotSprite,
+} from './townProps'
+import { hearthvale } from './hearthvale'
 import { TOTEMS } from '../../totems'
 import {
   wolfSprite,
@@ -54,8 +61,21 @@ const MAP_PIXEL = 1
 const BOSS_PIXEL = 4
 const BOSS_MAP_PIXEL = 2
 const TITLE_PIXEL = 6
-// the town's buildings, the same as the heroes standing before them
+// the town and the land around it, the same as the heroes standing on its square
 const TOWN_PIXEL = 2
+
+// the town: its backdrop, its buildings, the plot of one not built yet, the notice board and the
+// signpost on the road out
+const TOWN = {
+  'town-land': hearthvale,
+  'town-guild': guildHallSprite,
+  'town-market': marketSprite,
+  'town-armory': armorySprite,
+  'town-training': trainingYardSprite,
+  'town-plot': buildingPlotSprite,
+  'town-board': noticeBoardSprite,
+  'town-signpost': signpostSprite,
+}
 
 // the heroes' paintings. They take a step of the walk cycle (see TonePainting), or none for the battle
 // stance
@@ -97,7 +117,6 @@ const SPRITES = [
     },
   },
   { make: campfireSprite, keys: { campfire: BATTLE_PIXEL } },
-  { make: guildHallSprite, keys: { 'town-guild': TOWN_PIXEL } },
   // the beastmaster's hound, in battle and beside its master on the party cards
   { make: houndSprite, keys: { 'pet-hound': BATTLE_PIXEL } },
   // the shaman's totems, one for each kind
@@ -158,6 +177,17 @@ const finish = (texture) => {
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
   hdTexture(texture, HD.ZOOM)
 }
+// draws a sprite into a texture, at so many screen pixels for each of its own
+const drawTexture = (scene, key, sprite, size) => {
+  if (scene.textures.exists(key)) scene.textures.remove(key)
+  const texture = scene.textures.createCanvas(
+    key,
+    sprite.w * size,
+    sprite.h * size
+  )
+  sprite.draw(texture.getContext(), size)
+  finish(texture)
+}
 
 export const PixelSprites = {
   keys: function () {
@@ -168,16 +198,18 @@ export const PixelSprites = {
   create: function (scene) {
     SPRITES.forEach(({ make, keys }) => {
       const sprite = make()
-      Object.entries(keys).forEach(([key, size]) => {
-        if (scene.textures.exists(key)) scene.textures.remove(key)
-        const texture = scene.textures.createCanvas(
-          key,
-          sprite.w * size,
-          sprite.h * size
-        )
-        sprite.draw(texture.getContext(), size)
-        finish(texture)
-      })
+      Object.entries(keys).forEach(([key, size]) =>
+        drawTexture(scene, key, sprite, size)
+      )
+    })
+  },
+
+  // The town's textures, drawn the first time the party comes there
+  town: function (scene) {
+    Object.entries(TOWN).forEach(([key, make]) => {
+      if (!scene.textures.exists(key)) {
+        drawTexture(scene, key, make(), TOWN_PIXEL)
+      }
     })
   },
 
