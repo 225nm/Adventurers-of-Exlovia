@@ -16,6 +16,26 @@ const potion = (p, x, y, colors) => {
     [x - 2, y - 5],
   ])
 }
+// a slim bottle with a label and a cork
+const bottle = (p, x, y, colors) => {
+  p.fill(RAMPS.leather, box(x - 1, y - 14, x + 1, y - 12), 0.66)
+  p.fill(colors, box(x - 1, y - 12, x + 1, y - 8), 0.5)
+  p.fill(
+    colors,
+    box(x - 3, y - 9, x + 3, y),
+    (px) => 0.66 - (px - x + 3) * 0.07
+  )
+  p.fill(RAMPS.cream, box(x - 3, y - 6, x + 3, y - 2), 0.74, 0.1)
+  p.spot(RAMPS.white, 0.95, [[x - 2, y - 8]])
+}
+// a clay jar, its lid of cloth tied down
+const jar = (p, x, y, colors) => {
+  p.ball(RAMPS.leather, x, y - 4, 4.4, { light: 0.6 })
+  p.fill(colors, box(x - 4, y - 11, x + 4, y - 8), (px) =>
+    px < x ? 0.72 : 0.54
+  )
+  p.fill(RAMPS.cream, box(x - 3, y - 8, x + 3, y - 7), 0.7)
+}
 // fruit heaped in rows, each [x, y] the middle of one
 const heap = (p, colors, x1, x2, y, rows = 2) => {
   for (let row = rows - 1; row >= 0; row--) {
@@ -90,19 +110,24 @@ export const marketSprite = () => {
 
   // ---- the shelves at the back, in the shade ----
   p.boards(box(28, 58, 184, 136), { light: 0.3, wide: 8 })
-  ;[101].forEach((y, row) => {
-    p.cast(box(32, y + 3, 180, y + 7), -0.14)
-    p.beam([32, y + 1], [180, y + 1], 3, { light: 0.5 })
-    for (let x = 41, i = 0; x < 176; x += 10, i++) {
-      const pick = Math.floor(hash(x, row) * 4)
-      const colors = [RAMPS.ice, RAMPS.scarlet, RAMPS.green, RAMPS.cream][pick]
-      if (hash(i, row, 3) < 0.1) continue
-      if (pick === 3) {
-        p.ball(colors, x, y - 4, 4, { light: 0.4 })
-        p.fill(colors, box(x - 3, y - 9, x + 3, y - 7), 0.56)
-      } else potion(p, x, y, colors)
-    }
-  })
+  const shelf = 101
+  p.cast(box(32, shelf + 3, 180, shelf + 7), -0.14)
+  p.beam([32, shelf + 1], [180, shelf + 1], 3, { light: 0.5 })
+  ;[
+    [41, potion, RAMPS.scarlet],
+    [51, potion, RAMPS.scarlet],
+    [61, bottle, RAMPS.slime],
+    [70, bottle, RAMPS.violet],
+    [82, jar, RAMPS.red],
+    [94, jar, RAMPS.azure],
+    [105, potion, RAMPS.ice],
+    [115, bottle, RAMPS.brass],
+    [124, bottle, RAMPS.scarlet],
+    [135, potion, RAMPS.plum],
+    [145, potion, RAMPS.slime],
+    [157, jar, RAMPS.cream],
+    [168, bottle, RAMPS.ice],
+  ].forEach(([x, draw, colors]) => draw(p, x, shelf, colors))
   p.cast(box(28, 58, 184, 136), (x, y) => -0.2 + Math.max(0, y - 84) * 0.004)
 
   // ---- the roof ----
