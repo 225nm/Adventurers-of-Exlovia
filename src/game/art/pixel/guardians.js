@@ -5,180 +5,268 @@ import { grain, line } from './beasts'
 // The guardians of old places: golems of stone and knights in black plate. They face right, and colors
 // replaces ramps for recolored kin and bosses, like the beasts in beasts.js
 
-// A golem: boulders held together by the light of its runes, one great fist ahead of it
+// A golem: a colossus cut from stone by a forgotten mason, with the light of its runes in the carvings.
+// It stands on guard, one fist raised. shards grow out of its shoulders and arms, veins are cracks with
+// light in them
 export const golemSprite = (colors) => {
-  const p = new TonePainting(132, 118, 6)
-  const { stone, rune, moss, rough } = {
+  const p = new TonePainting(140, 132, 22)
+  const { stone, rune, moss, rough, shards, veins } = {
     stone: RAMPS.grey,
     rune: RAMPS.ice,
     moss: RAMPS.green,
     rough: 1,
+    shards: null,
+    veins: false,
     ...colors,
   }
-  // a boulder with flat faces: facets are lines where two faces meet, light on one side of them
-  const boulder = (shape, light, facets = [], round = 6) =>
+  // A cut block: its outline, and the flat planes that fill it, each with its own light
+  const block = (outline, planes) => {
+    p.form(stone, outline, {
+      smooth: false,
+      light: planes[0][1],
+      amt: 0,
+      shadow: 0.36,
+    })
+    planes.forEach(([shape, light]) =>
+      p.form(stone, shape, {
+        smooth: false,
+        light,
+        round: 1.7,
+        amt: 0.2,
+        shadow: 0,
+      })
+    )
+  }
+  const crack = (path, t = 0.06) => p.line(stone, t, path)
+  // light in a carved groove
+  const carve = (path, t = 0.72) => {
+    p.tone(-0.22, 2, path)
+    p.line(rune, t, path)
+  }
+  const shard = (shape, ridge, light = 0.6) => {
+    p.form(shards, shape, { smooth: false, light, round: 3, amt: 0.34 })
+    p.line(shards, 0.95, ridge)
+  }
+
+  // ---- the far arm, its fist raised ----
+  block('90,40 104,38 108,52 98,58 90,52', [
+    ['90,40 104,38 108,52 98,58 90,52', 0.26],
+  ])
+  block('93,50 104,46 118,42 124,52 116,62 102,66 93,60', [
+    ['93,50 104,46 118,42 120,50 106,54 95,56', 0.48],
+    ['95,56 106,54 120,50 124,52 116,62 102,66 93,60', 0.28],
+  ])
+  block('108,30 118,24 128,28 132,38 128,49 116,53 108,46', [
+    ['108,30 118,24 128,28 119,34', 0.6],
+    ['108,30 119,34 119,52 116,53 108,46', 0.46],
+    ['119,34 128,28 132,38 128,49 119,52', 0.28],
+  ])
+  crack('121,38 130,35')
+  crack('121,43 130,41')
+  crack('121,48 128,46')
+  block('82,20 96,13 109,20 112,34 102,43 86,38', [
+    ['82,20 96,13 109,20 97,25', 0.62],
+    ['82,20 97,25 99,41 86,38', 0.44],
+    ['97,25 109,20 112,34 102,43 99,41', 0.28],
+  ])
+  // ---- the far leg, a step ahead ----
+  block('68,62 86,62 95,73 92,84 77,84', [
+    ['68,62 86,62 87,83 77,84', 0.34],
+    ['86,62 95,73 92,84 87,83', 0.22],
+  ])
+  block('77,82 89,76 99,82 103,101 78,101', [
+    ['77,82 89,87 90,101 78,101', 0.46],
+    ['77,82 89,76 99,82 89,87', 0.64],
+    ['89,87 99,82 103,101 90,101', 0.26],
+  ])
+  block('75,101 92,97 110,101 112,110 75,110', [
+    ['75,101 92,97 110,101 95,104', 0.6],
+    ['75,101 95,104 95,110 75,110', 0.4],
+    ['95,104 110,101 112,110 95,110', 0.25],
+  ])
+  // ---- the waist ----
+  block('48,48 82,48 79,62 51,62', [
+    ['48,48 65,48 65,62 51,62', 0.34],
+    ['65,48 82,48 79,62 65,62', 0.2],
+  ])
+  crack('50,55 65,57 81,54', 0.02)
+  // ---- the near leg ----
+  block('42,64 62,64 64,80 42,84', [['42,64 62,64 64,80 42,84', 0.32]])
+  block('37,86 50,80 64,86 69,101 36,101', [
+    ['37,86 53,89 54,101 36,101', 0.5],
+    ['53,89 64,86 69,101 54,101', 0.3],
+  ])
+  block('36,78 49,71 64,77 63,87 52,94 38,88', [
+    ['36,78 49,71 64,77 52,81', 0.8],
+    ['36,78 52,81 52,94 38,88', 0.54],
+    ['52,81 64,77 63,87 52,94', 0.32],
+  ])
+  block('32,101 54,96 73,101 75,110 32,110', [
+    ['32,101 54,96 73,101 56,104', 0.72],
+    ['32,101 56,104 56,110 32,110', 0.48],
+    ['56,104 73,101 75,110 56,110', 0.28],
+  ])
+  // ---- slabs hanging from the hips ----
+  block('75,58 87,58 94,68 88,76 76,76', [
+    ['75,58 87,58 86,76 76,76', 0.38],
+    ['87,58 94,68 88,76 86,76', 0.24],
+  ])
+  block('36,68 43,58 59,58 59,76 48,81 37,77', [
+    ['43,58 59,58 59,64 41,62', 0.72],
+    ['41,62 59,64 59,76 48,81 37,77 36,68', 0.5],
+  ])
+  block('57,57 77,57 77,80 70,84 57,82', [
+    ['57,57 77,57 77,62 57,62', 0.7],
+    ['57,62 70,62 70,84 57,82', 0.52],
+    ['70,62 77,62 77,80 70,84', 0.3],
+  ])
+  carve('63,66 67,71 63,76 59,71 63,66', 0.68)
+  // ---- the chest ----
+  block('36,26 52,14 80,14 96,24 92,42 80,53 50,53 38,42', [
+    ['36,26 52,14 80,14 96,24 68,31', 0.74],
+    ['36,26 68,31 67,53 50,53 38,42', 0.5],
+    ['68,31 96,24 92,42 80,53 67,53', 0.32],
+  ])
+  crack('38,43 50,46 67,47', 0.16)
+  crack('68,47 84,45 92,40', 0.06)
+  carve('61,40 55,39 55,34')
+  carve('75,39 82,37 82,33', 0.66)
+  carve('68,48 68,54', 0.62)
+  p.form(stone, '68,30 76,39 68,49 60,39', {
+    smooth: false,
+    light: 0.06,
+    amt: 0,
+    shadow: 0.1,
+  })
+  p.form(rune, '68,33 73,39 68,46 63,39', {
+    smooth: false,
+    light: 0.7,
+    round: 2.4,
+    amt: 0.3,
+    shadow: 0,
+  })
+  p.dot(rune, 0.99, '67,38 67,39 68,39 68,40')
+  // ---- the head: a carved helm, sunk between the shoulders ----
+  block('58,15 72,8 90,10 95,21 76,28 60,24', [
+    ['58,15 72,8 90,10 95,21 76,28 60,24', 0.16],
+  ])
+  block('65,0 78,-8 93,-5 98,4 96,18 88,27 78,26 67,17', [
+    ['65,0 78,-8 93,-5 98,2 84,6 73,3', 0.78],
+    ['65,0 73,3 75,24 67,17', 0.5],
+    ['73,3 84,6 84,27 75,24', 0.4],
+    ['84,6 98,2 96,18 88,27 84,27', 0.28],
+  ])
+  // the eyes lie deep under the brow
+  p.form(stone, '74,8 84,11 84,17 75,15', {
+    smooth: false,
+    light: 0.01,
+    amt: 0,
+    shadow: 0,
+  })
+  p.form(stone, '87,11 98,6 97,13 87,17', {
+    smooth: false,
+    light: 0.01,
+    amt: 0,
+    shadow: 0,
+  })
+  p.line(rune, 0.8, '76,12 82,14')
+  p.line(rune, 0.8, '89,14 95,11')
+  p.dot(rune, 0.99, '78,13 79,13 80,13 91,13 92,12')
+  // the jaw, a slab of its own, and the guard over the nose
+  block('73,17 84,20 97,15 95,22 88,29 78,28 74,24', [
+    ['73,17 84,20 85,29 78,28 74,24', 0.56],
+    ['84,20 97,15 95,22 88,29 85,29', 0.34],
+  ])
+  crack('79,22 79,26', 0.1)
+  crack('90,20 90,25', 0.04)
+  block('83,9 88,9 88,20 84,21', [['83,9 88,9 88,20 84,21', 0.62]])
+  // the brow over it all, and the crest from it back over the head
+  block('66,-2 85,5 101,-4 100,3 85,12 68,5', [
+    ['66,-2 85,5 85,12 68,5', 0.66],
+    ['85,5 101,-4 100,3 85,12', 0.46],
+  ])
+  block('85,7 89,-6 75,-14 47,-21 57,-11 64,-3 73,3', [
+    ['89,-6 75,-14 47,-21 71,-9 85,7', 0.82],
+    ['47,-21 71,-9 85,7 73,3 64,-3 57,-11', 0.5],
+  ])
+  crack('63,-10 68,-2', 0.14)
+  crack('71,-8 76,2', 0.14)
+  // ---- the near arm ----
+  block('16,42 38,42 37,58 18,60', [
+    ['16,42 29,42 29,59 18,60', 0.34],
+    ['29,42 38,42 37,58 29,59', 0.18],
+  ])
+  block('5,62 17,53 37,55 44,66 39,86 11,87', [
+    ['5,62 17,53 37,55 44,66 23,68', 0.76],
+    ['5,62 23,68 23,87 11,87', 0.52],
+    ['23,68 44,66 39,86 23,87', 0.32],
+  ])
+  carve('33,71 37,75 33,79 29,75 33,71', 0.68)
+  crack('10,68 14,74 12,79')
+  // the fist: the back of the hand, and the fingers folded in front
+  block('4,90 18,82 38,82 47,89 46,101 38,107 12,109 4,101', [
+    ['4,90 18,82 38,82 47,89 23,93', 0.76],
+    ['4,90 23,93 24,109 12,109 4,101', 0.54],
+    ['23,93 47,89 46,101 38,107 24,109', 0.3],
+  ])
+  ;[
+    ['23,93 31,92 31,108 24,109', 0.44],
+    ['31,92 39,90 39,106 31,108', 0.38],
+    ['39,90 47,89 46,101 39,106', 0.3],
+  ].forEach(([shape, light]) =>
     p.form(stone, shape, {
       smooth: false,
       light,
-      round,
-      amt: 0.42,
-      shadow: 0.34,
-      folds: facets.flatMap(([path, change = 0.18]) => [
-        [change, 2.2, path],
-        [
-          -change * 1.1,
-          1.4,
-          path
-            .split(' ')
-            .map((point) => {
-              const [x, y] = point.split(',').map(Number)
-              return `${x + 2},${y + 1.6}`
-            })
-            .join(' '),
-        ],
-      ]),
+      round: 2.4,
+      amt: 0.34,
+      shadow: 0.1,
     })
-  // light shining out of a crack
-  const glow = (path, t = 0.72) => {
-    p.tone(-0.3, 1.8, path)
-    p.line(rune, t, path)
+  )
+  crack('9,95 12,101 10,106')
+  // ---- the near shoulder: two slabs, one over the other ----
+  block('10,40 50,38 46,50 30,54 13,51', [
+    ['10,40 31,40 30,54 13,51', 0.44],
+    ['31,40 50,38 46,50 30,54', 0.26],
+  ])
+  if (shards) {
+    shard('12,20 1,0 25,13', '5,6 17,16', 0.52)
+    shard('22,14 22,-15 38,10', '23,-9 29,11', 0.66)
   }
-  const crack = (path) => p.line(stone, 0.04, path)
-
-  // ---- the far side ----
-  boulder('84,30 96,28 104,36 102,48 90,50 82,42', 0.34)
-  boulder('92,46 104,46 108,56 104,64 94,62', 0.28)
-  boulder('90,62 104,58 116,64 120,76 114,88 100,90 90,82 88,70', 0.36, [
-    ['104,60 102,74 110,87', 0.12],
+  block('3,35 12,13 38,4 56,20 52,40 12,45', [
+    ['3,35 12,13 38,4 56,20 31,26', 0.8],
+    ['3,35 31,26 29,43 12,45', 0.54],
+    ['31,26 56,20 52,40 29,43', 0.34],
   ])
-  glow('96,68 100,72 98,78', 0.5)
-  boulder('66,76 82,74 86,88 80,96 68,94', 0.3)
-  boulder('66,92 84,90 92,100 94,111 64,111', 0.36, [
-    ['82,92 84,102 92,104', 0.12],
-  ])
-  // ---- the body: a broad chest over a narrow waist ----
-  boulder('46,68 76,66 80,78 70,86 52,86 44,78', 0.34, [
-    ['60,68 62,78 58,85', 0.1],
-  ])
-  boulder(
-    '32,34 44,20 64,14 84,20 94,34 90,52 78,66 60,72 44,66 34,52',
-    0.48,
-    [
-      ['46,22 52,36 42,54', 0.16],
-      ['84,24 78,36 84,54', 0.14],
-      ['52,36 66,32 78,36', 0.14],
-      ['50,62 62,58 76,62', 0.12],
-    ],
-    10
-  )
-  // the heart: a rune of light in a dark hollow
-  p.form(stone, '66,32 76,36 80,46 74,56 64,58 56,52 54,42 58,35', {
-    light: 0.02,
-    round: 3,
-    amt: 0.3,
-    shadow: 0.1,
-  })
-  p.form(rune, '67,35 74,39 76,46 71,53 64,55 59,50 57,43 60,38', {
-    light: 0.46,
-    round: 5,
-    amt: -0.1,
-    shadow: 0.3,
-  })
-  p.form(rune, '66,38 71,45 66,53 61,45', {
-    smooth: false,
-    light: 0.94,
-    round: 2,
-    amt: 0.1,
-    shadow: -0.1,
-  })
-  glow('56,40 50,36 47,30')
-  glow('78,48 84,50 87,46', 0.6)
-  glow('62,58 60,64 64,69', 0.6)
-  // ---- the near leg ----
-  boulder('40,78 58,76 62,88 56,98 40,98 36,88', 0.44, [
-    ['48,78 50,88 46,97', 0.12],
-  ])
-  boulder('34,94 58,92 66,102 68,111 30,111 30,102', 0.52, [
-    ['54,94 56,103 66,105', 0.14],
-  ])
-  crack('40,104 44,106 43,110')
-  crack('52,105 53,110')
-  // ---- the head, sunk between the shoulders ----
-  boulder('68,16 72,6 84,2 96,6 100,16 96,26 84,29 72,26', 0.56, [
-    ['74,8 82,11 92,8', 0.16],
-  ])
-  p.form(stone, '78,15 100,13 100,19 80,20', {
-    smooth: false,
-    light: 0.02,
-    round: 1,
-    amt: 0.1,
-    shadow: 0.2,
-  })
-  p.form(stone, '74,13 82,9 94,8 102,12 101,15 90,14 80,17', {
-    smooth: false,
-    light: 0.64,
-    round: 2,
-    amt: 0.3,
-    shadow: 0.2,
-  })
-  p.line(rune, 0.78, '82,18 87,17')
-  p.line(rune, 0.78, '93,16 97,16')
-  p.dot(rune, 0.99, '84,17 85,17 86,17 94,16 95,16')
-  crack('84,24 90,23 95,24')
-  // ---- the near shoulder and arm ----
-  boulder('24,48 42,46 46,58 42,70 28,70 20,60', 0.42)
-  boulder(
-    '14,42 16,28 28,16 42,16 52,26 52,40 42,50 24,52',
-    0.56,
-    [
-      ['30,18 34,30 24,48', 0.18],
-      ['34,30 44,30 51,36', 0.14],
-    ],
-    8
-  )
-  // stones jutting from it
-  boulder('20,28 18,14 30,20', 0.58, [], 3)
-  boulder('32,18 36,4 44,18', 0.62, [], 3)
-  glow('28,30 34,36 30,42 36,46')
-  p.dot(rune, 0.99, '34,36 30,42')
-  // the forearm, and the fist with its fingers
-  boulder(
-    '10,70 20,60 40,60 50,70 50,86 38,94 18,92 8,82',
-    0.54,
-    [
-      ['22,62 24,76 16,90', 0.18],
-      ['24,76 38,74 49,78', 0.14],
-    ],
-    8
-  )
-  glow('30,64 36,68 33,73 40,80', 0.7)
-  boulder('14,90 28,84 46,86 54,94 52,106 42,112 22,112 12,104', 0.6, [
-    ['28,86 30,96 26,110', 0.1],
-  ])
-  ;['24,98 25,111', '33,97 34,111', '43,96 43,111'].forEach(crack)
-  p.tone(0.16, 1.4, '18,94 30,90 46,91')
+  carve('36,37 36,29 49,26 49,34 42,35 42,32', 0.68)
+  crack('16,12 20,19 15,24 18,30')
+  crack('18,31 13,37')
+  if (veins) {
+    carve('22,10 26,18 20,26 23,35 19,43', 0.66)
+    carve('20,26 11,31', 0.6)
+    carve('10,64 16,70 12,77 18,85', 0.6)
+    carve('43,72 47,79 44,85 48,94 44,104', 0.6)
+    carve('84,80 82,88 86,94 84,100', 0.5)
+    carve('42,50 48,46 47,42', 0.56)
+    carve('112,34 115,41 112,48', 0.56)
+  }
   // the grain of the stone
   grain(
     p,
     stone,
-    (x, y) =>
-      ((noise(x / 4, y / 3) - 0.5) * 0.16 +
-        (noise(x / 1.5, y / 1.5) - 0.5) * 0.12) *
-      rough
+    (x, y) => 0.01 + (noise(x / 2.4, y / 1.6) - 0.5) * 0.08 * rough
   )
-  // moss on everything that faces the sky
+  // a little moss where the rain stays, on the planes that face the sky
   p.px.forEach((q, i) => {
-    if (!q || q.ramp !== stone) return
+    if (!moss || !q || q.ramp !== stone || q.t < 0.5) return
     const [x, y] = [i % p.w, Math.floor(i / p.w)]
     let open = 0
-    while (open < 7 && y - open - 1 >= 0 && p.px[i - (open + 1) * p.w]) open++
-    const patch = noise(x / 6 + 3, 2) * 0.7 + noise(x / 2, y / 2) * 0.5
-    if (open < 7 && patch * 7 - 2.2 > open) {
+    while (open < 6 && p.px[i - (open + 1) * p.w]) open++
+    if (noise(x / 5 + 3, 2) * 9 + noise(x / 1.5, y) * 2 - 5.6 > open) {
       q.ramp = moss
-      q.t = clamp(q.t + 0.02, 0.2, 0.8)
+      q.t = clamp(q.t - 0.06, 0.2, 0.7)
     }
   })
-  return p.sprite(58)
+  return p.sprite(66)
 }
 
 // A black knight: heavy plate under a torn cape, a horned helm with a light in its visor, and a
@@ -455,11 +543,17 @@ export const crystalGolemSprite = () =>
   golemSprite({
     stone: RAMPS.crystal,
     rune: RAMPS.plum,
-    moss: RAMPS.ice,
-    rough: 0.5,
+    moss: null,
+    rough: 0.3,
+    shards: RAMPS.ice,
   })
 export const magmaGolemSprite = () =>
-  golemSprite({ stone: RAMPS.brown, rune: RAMPS.fire, moss: RAMPS.scarlet })
+  golemSprite({
+    stone: RAMPS.basalt,
+    rune: RAMPS.fire,
+    moss: null,
+    veins: true,
+  })
 export const bossKingSprite = () =>
   knightSprite({
     plate: RAMPS.grey,

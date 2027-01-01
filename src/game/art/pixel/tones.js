@@ -17,6 +17,7 @@ export const RAMPS = {
   white: '33344e 5c5f80 8a8eac b4b8ce d6d9e6 eef0f6 ffffff',
   grey: '14161e 262a36 3c4250 565e6c 757e8a 989fa8 c0c6ca',
   brown: '1a1114 33211f 51352b 74503c 987052 bc9672 dcc09c',
+  basalt: '120e14 231b24 382c34 50424a 6e5c60 927e7a baa598',
   leather: '1c1210 3c2418 613c22 8a5a32 b07c48 d0a268 ecca94',
   wood: '241210 4a2616 74401e 9c5e2c c48440 e2aa60 f6d498',
   brass: '34200f 62401a 946524 c79036 e8bc56 f9e08a fff8d0',
