@@ -19,9 +19,8 @@ export let EndingScene = new Phaser.Class({
   create: function () {
     // a golden light over the field
     const mood = Fx.mood('afternoon')
-    this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
     Fx.look(this, { ...mood.look, tiltShift: 0, bloom: 0.8 })
-    Scenery.battleSky(this, mood, 50, -9)
+    Scenery.battlefield(this, mood)
     Fx.sunRays(this, mood.rays, mood.rayColor, 31, 4)
 
     const party = this.registry.get('partyData') || []

@@ -11,14 +11,14 @@ export const seededRandom = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
 
-// decorations scattered over the grass (paintings, see art/paintings/mapArt.js) and how often each
-// one is picked
+// decorations scattered over the grass (see art/pixel/mapProps.js) and how often each one is picked
 export const DECORATION_KINDS = [
   ['deco-tuft', 9],
-  ['deco-flowers', 6],
+  ['deco-flowers', 7],
   ['deco-bush', 4],
   ['deco-rock', 3],
   ['deco-mushrooms', 2],
+  ['deco-stump', 1],
 ]
 
 export const createWorld = (scene) => {

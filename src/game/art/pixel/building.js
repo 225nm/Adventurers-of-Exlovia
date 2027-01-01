@@ -1,5 +1,5 @@
 import { TonePainting, RAMPS, clamp, inside, curve } from './tones'
-import { seeded } from '../paintings/scene'
+import { seededRandom } from '../world'
 
 // Pixel art of buildings, in the same tones and light as the heroes (see tones.js): walls laid stone by
 // stone, roofs slate by slate, beams with their grain. Shapes are lists of points [x, y]
@@ -67,7 +67,7 @@ export const noise = (x, y) => {
 export class BuildingPainting extends TonePainting {
   constructor(w, h, seed = 7) {
     super(w, h)
-    this.random = seeded(seed)
+    this.random = seededRandom(seed)
   }
 
   // fills a shape with a tone for each pixel

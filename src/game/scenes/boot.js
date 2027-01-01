@@ -7,7 +7,6 @@ import { Ui } from '../ui'
 import { Icons } from '../icons'
 import { Fx } from '../fx'
 import { hdCanvas } from '../hd'
-import { Paintings } from '../art/paintings'
 import { PixelSprites } from '../art/pixel'
 
 // Boot scene to load assets and initialize game state
@@ -17,19 +16,12 @@ export var BootScene = new Phaser.Class({
   initialize: function BootScene() {
     Phaser.Scene.call(this, { key: 'BootScene' })
   },
-  // Loads the battle and title sprites, the rest of the art is generated in create (see src/game/art)
-  preload: function () {
-    // all the pictures: heroes, monsters, backdrops and map scenery, painted in code and rasterized
-    // at screen resolution (see art/paintings)
-    Paintings.load(this)
-  },
   // Create method to initialize the inventory and start the title scene
   create: function () {
     if (!this.registry.get('inventory')) {
       this.registry.set('inventory', [])
     }
     this.game.inventory = new Inventory(this.registry)
-    Paintings.register(this)
     // heroes and monsters drawn as pixel sprites
     PixelSprites.create(this)
 

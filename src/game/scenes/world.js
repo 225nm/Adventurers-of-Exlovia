@@ -80,11 +80,16 @@ export var WorldScene = new Phaser.Class({
           map.widthInPixels,
           map.heightInPixels,
           this.area.seed,
-          woods
+          woods,
+          // trodden earth where travelers stop
+          [layout.stairs, ...layout.shrines, ...layout.events].map(
+            ({ x, y }) => [x, y]
+          )
         )
       )
       .setOrigin(0, 0)
       .setDepth(-1)
+    PixelSprites.map(this)
     this.plantTrees(obstacles)
     this.scatterDecorations(obstacles)
 
@@ -270,15 +275,24 @@ export var WorldScene = new Phaser.Class({
     Object.values(this.cursors).forEach((key) => key.reset())
   },
 
+  // Stands a static image with its foot at y, and only that foot, w wide and h high, in the way
+  standOn: function (image, y, w, h) {
+    image.y = y - image.height / 2
+    image.refreshBody()
+    image.body
+      .setSize(w, h, false)
+      .setOffset((image.width - w) / 2, image.height - h - 1)
+  },
+
   // Standing stones that offer a boon, once each
   placeShrines: function (places) {
     this.shrines = places.map(({ x, y }, id) => {
       const shrine = this.physics.add
-        .staticImage(x, y - 6, 'shrine')
+        .staticImage(x, y, 'shrine')
         .setDepth(y + 6)
       shrine.id = id
       // only the foot is in the way
-      shrine.body.setSize(16, 9).setOffset(2, 18)
+      this.standOn(shrine, y + 8, 16, 9)
       this.physics.add.collider(this.player, shrine, () =>
         this.openShrine(shrine)
       )
@@ -315,12 +329,12 @@ export var WorldScene = new Phaser.Class({
   placeEvents: function (places) {
     this.lanterns = places.map(({ x, y }, id) => {
       const lantern = this.physics.add
-        .staticImage(x, y - 7, 'wayside')
+        .staticImage(x, y, 'wayside')
         .setDepth(y + 6)
       lantern.id = id
       lantern.event = Events.at(Run.of(this.registry), this.area, id)
       // only the post and the bundle at its foot are in the way
-      lantern.body.setSize(12, 6).setOffset(2, 23)
+      this.standOn(lantern, y + 8, 12, 6)
       this.physics.add.collider(this.player, lantern, () =>
         this.openEvent(lantern)
       )
@@ -915,9 +929,9 @@ export var WorldScene = new Phaser.Class({
     else if (this.cursors.right.isDown) this.player.flipX = false
     this.walk(velocity.x || velocity.y ? delta : 0)
   },
-  // Hides the tree tiles (they still block the way) and stands a tree sprite on each one, nudged,
-  // sized and mirrored at random so a wood doesn't look like a grid. The tree paintings are made a
-  // little bigger than a tile, so the crowns of a wood close into one canopy
+  // Hides the tree tiles (they still block the way) and stands a tree sprite on each one, nudged and
+  // mirrored at random and in one of its painted sizes, so a wood doesn't look like a grid. The
+  // trees are bigger than a tile, so the crowns of a wood close into one canopy
   plantTrees: function (layer) {
     const kinds = {
       2: 'tree-pine',
@@ -935,14 +949,13 @@ export var WorldScene = new Phaser.Class({
       const tree = Fx.sway(
         this,
         this.add
-          .image(x, y, key)
+          .image(x, y, PixelSprites.variant(key, random()))
           .setOrigin(0.5, 1)
           .setDepth(y)
-          .setScale(0.74 + random() * 0.26)
           .setFlipX(random() < 0.5)
       )
       // the sun is to the upper left, so shadows fall to the lower right
-      this.stampShadow(x + 4, y, tree.displayWidth * 1.3)
+      this.stampShadow(x + 4, y, tree.width * 1.15)
     })
   },
 
@@ -971,13 +984,18 @@ export var WorldScene = new Phaser.Class({
       }
       let roll = random() * total
       const [key] = DECORATION_KINDS.find(([, weight]) => (roll -= weight) < 0)
-      const deco = this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y)
+      const deco = this.add
+        .image(x, y, PixelSprites.variant(key, random()))
+        .setOrigin(0.5, 1)
+        .setDepth(y)
+        .setFlipX(random() < 0.5)
       // plants move in the wind, rocks and mushrooms stay still
       if (['deco-tuft', 'deco-flowers', 'deco-bush'].includes(key)) {
         Fx.sway(this, deco)
       }
       // flat things (tufts, flowers) don't cast a visible shadow
-      if (deco.height >= 8) this.stampShadow(x + 1, y - 1, deco.width * 1.1)
+      if (!['deco-tuft', 'deco-flowers'].includes(key))
+        this.stampShadow(x + 1, y - 1, deco.width * 1.1)
     }
   },
 

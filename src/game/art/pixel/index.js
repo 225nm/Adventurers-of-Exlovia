@@ -22,21 +22,26 @@ import {
   buildingPlotSprite,
 } from './townProps'
 import { hearthvale } from './hearthvale'
+import { battlefield } from './battlefield'
+import { nightCastle } from './nightCastle'
+import { MAP_PROPS } from './mapProps'
 import { TOTEMS } from '../../totems'
 import {
   wolfSprite,
   viperSprite,
   hawkSprite,
   treantSprite,
+  shadowWolfSprite,
+  bossRocSprite,
+  bossWardenSprite,
+} from './beasts'
+import {
   golemSprite,
   crystalGolemSprite,
   magmaGolemSprite,
-  shadowWolfSprite,
   knightSprite,
-  bossRocSprite,
-  bossWardenSprite,
   bossKingSprite,
-} from './beasts'
+} from './guardians'
 import {
   slimeSprite,
   batSprite,
@@ -97,8 +102,7 @@ const HEROES = {
 const WALK_FRAMES = 8
 
 // The pixel sprites, by the texture keys they are made as and how many screen pixels each sprite
-// pixel takes there. Whole numbers keep every pixel the same size on the 1920x1080 screen. Keys
-// made here replace the paintings of the same name (see paintings/index.js)
+// pixel takes there. Whole numbers keep every pixel the same size on the 1920x1080 screen.
 const SPRITES = [
   {
     make: warriorSprite,
@@ -172,13 +176,14 @@ const SPRITES = [
 ]
 
 // shows a drawn texture pixel by pixel, at its layout size
-const finish = (texture) => {
+const finish = (texture, res = HD.ZOOM) => {
   texture.refresh()
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
-  hdTexture(texture, HD.ZOOM)
+  hdTexture(texture, res)
 }
-// draws a sprite into a texture, at so many screen pixels for each of its own
-const drawTexture = (scene, key, sprite, size) => {
+// draws a sprite into a texture, at so many screen pixels for each of its own. res is how many of the
+// texture's pixels a layout unit holds
+const drawTexture = (scene, key, sprite, size, res) => {
   if (scene.textures.exists(key)) scene.textures.remove(key)
   const texture = scene.textures.createCanvas(
     key,
@@ -186,7 +191,7 @@ const drawTexture = (scene, key, sprite, size) => {
     sprite.h * size
   )
   sprite.draw(texture.getContext(), size)
-  finish(texture)
+  finish(texture, res)
 }
 
 export const PixelSprites = {
@@ -202,6 +207,42 @@ export const PixelSprites = {
         drawTexture(scene, key, sprite, size)
       )
     })
+  },
+
+  // Any other sprite, at so many screen pixels for each of its own
+  draw: drawTexture,
+
+  // What stands on the map, drawn the first time the party sets out
+  map: function (scene) {
+    Object.entries(MAP_PROPS).forEach(([key, make]) => {
+      if (!scene.textures.exists(key)) {
+        drawTexture(scene, key, make(), MAP_PIXEL)
+      }
+    })
+  },
+  // one of the variants of a tree or decoration, roll is from 0 to 1
+  variant: function (key, roll) {
+    const count = Object.keys(MAP_PROPS).filter((name) =>
+      name.startsWith(`${key}-`)
+    ).length
+    return `${key}-${Math.floor(roll * count)}`
+  },
+
+  // The battlefield in one of its lights (see battlefield.js), drawn the first time it is fought on,
+  // and the title's castle by night. Kept small and enlarged by the camera, to save memory
+  battlefield: function (scene, light) {
+    const key = `battlefield-${light}`
+    if (!scene.textures.exists(key)) {
+      drawTexture(scene, key, battlefield(light), 1, HD.ZOOM / BATTLE_PIXEL)
+    }
+    return key
+  },
+  nightCastle: function (scene) {
+    const key = 'night-castle'
+    if (!scene.textures.exists(key)) {
+      drawTexture(scene, key, nightCastle(), 1, HD.ZOOM / BATTLE_PIXEL)
+    }
+    return key
   },
 
   // The town's textures, drawn the first time the party comes there

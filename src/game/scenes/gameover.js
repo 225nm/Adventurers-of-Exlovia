@@ -3,6 +3,7 @@ import { heroKey } from '../units/heroes/heroesIndex'
 import { Music } from '../audio/music'
 import { Sfx } from '../audio/sfx'
 import { Fx } from '../fx'
+import { Scenery } from '../fx/scenery'
 import { BATTLE_PIXEL } from '../art/pixel'
 import { Run } from '../run'
 import { Legacy } from '../legacy'
@@ -103,6 +104,8 @@ export let GameOverScene = new Phaser.Class({
       shadowTint: [0, 0, 0.04],
       highlightTint: [0, 0.01, 0.03],
     })
+    // the battlefield at night, sunk into darkness
+    Scenery.battlefield(this, Fx.mood('night'))[0].setAlpha(0.34)
     const ADD = Phaser.BlendModes.ADD
     this.add
       .image(160, 156, 'fx-glow')

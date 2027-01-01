@@ -91,8 +91,6 @@ export var BattleScene = new Phaser.Class({
   create: function () {
     // change the background to green
     this.cameras.main.setBackgroundColor('#1a2a1a')
-    // field backdrop above the menus, created once and kept between battles
-    this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
     // lighting, bloom and grading, set to the floor's mood at the start of each battle
     Fx.look(this)
     // gauges, icons and damage numbers are drawn over it
@@ -109,9 +107,9 @@ export var BattleScene = new Phaser.Class({
   createAtmosphere: function () {
     ;(this.atmosphere || []).forEach((thing) => thing.destroy())
     this.atmosphere = []
-    if (!this.fxLook) return
     const { light, rain } = Run.area(this.registry)
     const mood = Fx.mood(light, rain)
+    if (!this.fxLook) return (this.atmosphere = Scenery.battlefield(this, mood))
     const ambient = mood.look.ambient ?? 1
     this.fxLook.settings = {
       ...this.fxLook.settings,
@@ -130,8 +128,8 @@ export var BattleScene = new Phaser.Class({
     }
     // no thunder in battle, the fight has its own sounds
     if (mood.rain) add(Fx.rain(this, 33, ground))
-    // the backdrop is painted in daylight, its sky is repainted for the floor's time and weather
-    add(Scenery.battleSky(this, mood, 50, -9))
+    // the field itself, painted for each time of day and for rain
+    add(Scenery.battlefield(this, mood))
     this.atmosphere = this.atmosphere.filter(Boolean)
   },
   // The battle speed from the options: every animation, pause and timer of the battle and its menus
@@ -404,7 +402,12 @@ export var BattleScene = new Phaser.Class({
   // The Beastmaster's hound stands a little in front of its master, toward the foes (see pet.js)
   addPet: function (master) {
     const pet = new Pet(this, master)
-    placeUnit(pet, [master.x - 25, master.groundY + 6])
+    // in front of its master, or behind them where another hero would hide it
+    const hidden = this.heroes.some(
+      (hero) =>
+        hero.groundY > master.groundY && Math.abs(hero.x - (master.x - 33)) < 30
+    )
+    placeUnit(pet, [master.x + (hidden ? 36 : -33), master.groundY + 7])
     master.pet = pet
     this.pets.push(pet)
     this.add.existing(pet)

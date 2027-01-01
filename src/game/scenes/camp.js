@@ -142,9 +142,8 @@ export let CampScene = new Phaser.Class({
   // The battlefield by night, lit by the campfire
   createNight: function () {
     const mood = Fx.mood('night')
-    this.add.image(-HD.OFFSET_X, 0, 'battle-bg').setOrigin(0, 0).setDepth(-10)
     Fx.look(this, { ...mood.look, ambient: 0.5, tiltShift: 0 })
-    Scenery.battleSky(this, mood, 50, -9)
+    Scenery.battlefield(this, mood)
     Fx.fireflies(this, 8, 32, mood.fireflyColor, {
       x: 0,
       y: 70,

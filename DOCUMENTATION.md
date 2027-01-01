@@ -510,7 +510,7 @@ Fast and barehanded. The Monk's fists have no kind of their own, but the palms a
 
 ### Beastmaster
 
-Fights beside Ash, a grey wolfhound who stands in front of the Beastmaster in battle. After each of the Beastmaster's attacks and attack skills, Ash bites the same foe a little harder than the Beastmaster's own attack, and the skills that name "your hound" are done by Ash instead. Ash's bites fill the Beastmaster's Burst gauge. Foes can't attack Ash, and Ash keeps them off the Beastmaster, who takes 8% less damage. While the Beastmaster is down, Ash lies down too. Frenzy sends Ash at a random foe for each of its three bites. The Beastmaster's spear strikes as a blade.
+Fights beside Ash, a grey wolfhound who stands beside the Beastmaster in battle. After each of the Beastmaster's attacks and attack skills, Ash bites the same foe a little harder than the Beastmaster's own attack, and the skills that name "your hound" are done by Ash instead. Ash's bites fill the Beastmaster's Burst gauge. Foes can't attack Ash, and Ash keeps them off the Beastmaster, who takes 8% less damage. While the Beastmaster is down, Ash lies down too. Frenzy sends Ash at a random foe for each of its three bites. The Beastmaster's spear strikes as a blade.
 
 | Skill            | Level | MP  | Target      | What it does                       |
 | ---------------- | ----- | --- | ----------- | ---------------------------------- |
@@ -1043,7 +1043,7 @@ Everything is in `src/game/`. [CLAUDE.md](CLAUDE.md) describes the architecture 
 | Camp and ending               | `scenes/camp.js`, `scenes/ending.js` |
 | Loot                          | `loot.js`                            |
 | Map                           | `scenes/world.js`                    |
-| Pictures                      | `art/`                               |
+| Pictures                      | `art/`, `art/pixel/`                 |
 | Light, weather and effects    | `fx/`                                |
 | Music and sound               | `audio/`                             |
 | Saving                        | `save.js`                            |
@@ -1062,6 +1062,8 @@ Newest first.
 - Heroes really walk on the map now, instead of hopping in their battle stance: all twelve have a walk cycle of eight frames, with striding legs and trailing capes, hair and robes, and stand at ease when they stop
 - The Guild Hall is repainted as pixel art to match the heroes: laid stone, slates and timber framing, a tall gable with the guild's star, a round tower and lamplight in the windows
 - The whole town is repainted as pixel art in the Guild Hall's style: the market with its striped awning and its shelf of potions, bottles and jars, the Armory with its burning forge, the Training Yard's thatched shed, straw man and target, the notice board, the signpost and the plots. Hearthvale has a backdrop of its own, with a cobbled square, cottages, woods, snowy mountains and the old castle
+- The rest of the game's art is repainted as pixel art to match the heroes. The battlefield is painted anew for each time of day and weather (day, golden afternoon, dusk, night, the abyss and rain), and the camp, the ending and the end of a run take place on it too. The title has a new castle under the moon, and the map has new ground, trees, bushes, flowers, chests, stairs, shrines and lanterns
+- New, more detailed wolves, vipers, hawks, treants, golems and Black Knight, and with them the Storm Roc, the Forest Warden and the Fallen King, who now wears dark steel and a crown. Ash the hound is bigger, and stands where the other heroes don't hide it
 - Everything in town costs about 10% less (6210 renown in all instead of 6900), so the whole town is built after about twenty runs
 
 ### 2026-12-31

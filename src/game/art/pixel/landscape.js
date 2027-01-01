@@ -141,6 +141,28 @@ export class Landscape {
     }
   }
 
+  // Darkens the edge of what stands on an empty picture toward a color, less where the light falls
+  outline(color) {
+    const { w, h, image } = this
+    const was = image.slice()
+    const deep = channels(color)
+    const gone = (x, y) => x < 0 || y < 0 || x >= w || y >= h || !was[y * w + x]
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const c = was[y * w + x]
+        if (!c) continue
+        const shaded = gone(x + 1, y) || gone(x, y + 1)
+        if (!shaded && !gone(x - 1, y) && !gone(x, y - 1)) continue
+        const k = shaded ? 0.7 : 0.45
+        image[y * w + x] = pack(
+          deep.map((d, i) =>
+            Math.round(((c >> (i * 8)) & 255) * (1 - k) + d * k)
+          )
+        )
+      }
+    }
+  }
+
   // stands a finished sprite with the middle of its feet at x, y
   stand(sprite, x, y, colorOf = (color) => color) {
     const known = {}
