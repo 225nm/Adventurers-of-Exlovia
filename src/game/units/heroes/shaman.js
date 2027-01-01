@@ -52,15 +52,15 @@ export let Shaman = new Phaser.Class({
   },
 })
 // stats gained per level, also used to recruit heroes at higher levels and upgrade old saves
-Shaman.growth = { hp: 8, mp: 7, damage: 2, magic: 3, speed: 1 }
+Shaman.growth = { hp: 8, mp: 8, damage: 2, magic: 3, speed: 1 }
 // shown on the party selection screen
 Shaman.description = 'Totems & storms'
 Shaman.baseStats = {
   type: 'Shaman',
   hp: 94,
   maxHp: 94,
-  mp: 50,
-  maxMp: 50,
+  mp: 56,
+  maxMp: 56,
   xp: 0,
   level: 1,
   damage: 10,

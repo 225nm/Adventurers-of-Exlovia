@@ -178,63 +178,63 @@ Every run earns **renown**, which the town keeps even when the party falls:
 
 The camp shows what each area earned, and the game over screen what the whole run did. A run that falls in the second part earns about 100, a run that slays the Elder Dragon about 350.
 
-Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties that fight every foe, a bare town (only the Warrior, Mage and Ranger) wins about one run in five, and half of the runs that fall end at the first boss. A fully built town wins a bit under half. Playing run after run and spending the renown, the first win usually comes within the first six runs and the whole town is built after about twenty. That is the rhythm of roguelikes like Hades and Slay the Spire, where most players who get past the first boss win at least once. Everything together costs 6900 renown.
+Renown builds the town's buildings and buys their upgrades. An upgrade with several ranks does what it says once for each rank. Everything you buy lasts for every run after. In automated test runs with random parties that fight every foe, a bare town (only the Warrior, Mage and Ranger) wins about one run in five, and about two in five of the runs that fall end at the first boss. A fully built town wins a bit under half, and the tenth trial about one run in ten. Playing run after run and spending the renown, the first win usually comes around the fourth run (nearly always by the tenth) and the whole town is built after about twenty. That is the rhythm of roguelikes like Hades and Slay the Spire, where most players who get past the first boss win at least once. Everything together costs 6210 renown.
 
 | Building      | Cost to build         | What it offers                       |
 | ------------- | --------------------- | ------------------------------------ |
 | Guild Hall    | Stands from the start | Heroes join the guild here           |
-| Training Yard | 120                   | Drills that make every hero stronger |
-| Armory        | 120                   | Gear for heroes to set out with      |
-| Market        | 80                    | Supplies and gold to set out with    |
+| Training Yard | 110                   | Drills that make every hero stronger |
+| Armory        | 110                   | Gear for heroes to set out with      |
+| Market        | 70                    | Supplies and gold to set out with    |
 
 ### Guild Hall
 
 | Upgrade            | Price of each rank | What each rank does                    |
 | ------------------ | ------------------ | -------------------------------------- |
-| Priest             | 120                | The Priest joins the guild             |
-| Warlock            | 120                | The Warlock joins the guild            |
-| Knight             | 120                | The Knight joins the guild             |
-| Paladin            | 160                | The Paladin joins the guild            |
-| Monk               | 160                | The Monk joins the guild               |
-| Beastmaster        | 200                | The Beastmaster joins the guild        |
-| Death Knight       | 200                | The Death Knight joins the guild       |
-| Shaman             | 160                | The Shaman joins the guild             |
-| Druid              | 160                | The Druid joins the guild              |
-| Veterans           | 400                | New parties set out a level higher     |
-| Seasoned Travelers | 200                | Heroes met at camp are a level higher  |
-| Pathfinders        | 240                | One more path to choose at every camp  |
-| Shrine Keepers     | 260                | Shrines and elites offer a fourth boon |
+| Priest             | 110                | The Priest joins the guild             |
+| Warlock            | 110                | The Warlock joins the guild            |
+| Knight             | 110                | The Knight joins the guild             |
+| Paladin            | 145                | The Paladin joins the guild            |
+| Monk               | 145                | The Monk joins the guild               |
+| Beastmaster        | 180                | The Beastmaster joins the guild        |
+| Death Knight       | 180                | The Death Knight joins the guild       |
+| Shaman             | 145                | The Shaman joins the guild             |
+| Druid              | 145                | The Druid joins the guild              |
+| Veterans           | 360                | New parties set out a level higher     |
+| Seasoned Travelers | 180                | Heroes met at camp are a level higher  |
+| Pathfinders        | 215                | One more path to choose at every camp  |
+| Shrine Keepers     | 235                | Shrines and elites offer a fourth boon |
 
 ### Training Yard
 
 | Upgrade        | Price of each rank | What each rank does                       |
 | -------------- | ------------------ | ----------------------------------------- |
-| Hearty Meals   | 100, 200           | Every hero has 6 more max HP              |
-| Sword Drills   | 140, 280           | Everyone does 2% more damage              |
-| Shield Drills  | 140, 280           | Everyone takes 2% less damage             |
-| Battle Focus   | 180                | Burst gauges start battles 10% full       |
-| Study Hall     | 200                | 5% more XP from battles                   |
-| Fireside Tales | 160                | Campfire choices are half as strong again |
+| Hearty Meals   | 90, 180            | Every hero has 6 more max HP              |
+| Sword Drills   | 125, 250           | Everyone does 2% more damage              |
+| Shield Drills  | 125, 250           | Everyone takes 2% less damage             |
+| Battle Focus   | 160                | Burst gauges start battles 10% full       |
+| Study Hall     | 180                | 5% more XP from battles                   |
+| Fireside Tales | 145                | Campfire choices are half as strong again |
 
 ### Armory
 
 | Upgrade        | Price of each rank | What each rank does                      |
 | -------------- | ------------------ | ---------------------------------------- |
-| Starter Arms   | 100                | Heroes set out with a fitting weapon     |
-| Starter Armor  | 100                | Heroes set out with fitting armor        |
-| Tempered Steel | 200                | Weapons start forged once                |
-| Fitted Plates  | 180                | Armor starts forged once                 |
-| Trophy Hunters | 180                | Beaten elites also leave a piece of gear |
+| Starter Arms   | 90                 | Heroes set out with a fitting weapon     |
+| Starter Armor  | 90                 | Heroes set out with fitting armor        |
+| Tempered Steel | 180                | Weapons start forged once                |
+| Fitted Plates  | 160                | Armor starts forged once                 |
+| Trophy Hunters | 160                | Beaten elites also leave a piece of gear |
 
 ### Market
 
 | Upgrade        | Price of each rank | What each rank does             |
 | -------------- | ------------------ | ------------------------------- |
-| Provisions     | 50, 100, 150       | Set out with 2 more Potions     |
-| Mana Stores    | 80, 160            | Set out with another Elixir     |
-| Full Purse     | 80, 160, 240       | Set out with 50 more gold       |
-| Phoenix Plumes | 140                | Set out with a Phoenix Plume    |
-| Guild Prices   | 160, 320           | The camp's trader asks 10% less |
+| Provisions     | 45, 90, 135        | Set out with 2 more Potions     |
+| Mana Stores    | 70, 145            | Set out with another Elixir     |
+| Full Purse     | 70, 145, 215       | Set out with 50 more gold       |
+| Phoenix Plumes | 125                | Set out with a Phoenix Plume    |
+| Guild Prices   | 145, 290           | The camp's trader asks 10% less |
 
 The Armory's weapons and armor depend on the hero: the Warrior gets an Iron Sword and Chain Mail, the Ranger a Hunting Bow and Leather Armor, the Mage, Warlock and Priest an Oak Staff and a Mage Robe, the Knight, Paladin and Death Knight an Iron Sword and Chain Mail, the Monk Hand Wraps and Leather Armor, and the Beastmaster an Iron Sword and Leather Armor. The Market's supplies come on top of your keepsake.
 
@@ -327,7 +327,7 @@ Statuses last for a number of the affected unit's own turns. Bosses act twice a 
 | Regen     | 3     | Regains 10% of max HP each turn                                            |
 | Renew     | 3     | Regains HP each turn, as much as the Druid cast it with                    |
 | Bloom     | 3     | Like Renew, and heals three times as much again when it ends               |
-| Stoneskin | 1     | Takes 15% less damage (from the Shaman's Stone Totem)                      |
+| Stoneskin | 1     | Takes 25% less damage (from the Shaman's Stone Totem)                      |
 | Cover     | 3     | The Knight takes the single-target attacks meant for this hero             |
 | Provoke   | 2     | Enemies' single-target attacks go for this hero, who takes 20% less damage |
 | Curse     | 4     | Loses 6% of max HP each turn                                               |
@@ -360,7 +360,7 @@ Strong and tough, with a sword (blade attacks). The Warrior heals by bracing: De
 
 ### Mage
 
-Spells of every element, healing and protection. The staff's basic attack is weak. The Mage knows the elements: hits on a weakness do 15% more damage, and Spectrum strikes with whatever element the foe is weak to.
+Spells of every element, healing and protection. The staff's basic attack is weak. The Mage knows the elements: hits on a weakness do 25% more damage, and Spectrum strikes with whatever element the foe is weak to.
 
 | Skill        | Level | MP  | Target      | What it does                     |
 | ------------ | ----- | --- | ----------- | -------------------------------- |
@@ -456,7 +456,7 @@ The party's shield: the most HP, heavy armor and a sword (blade attacks). The Kn
 
 ### Paladin
 
-A holy warrior with a warhammer (blade attacks) whose strikes carry light. While the Paladin is in the party, every hero takes 10% less damage. Lay on Hands heals a third of an ally's max HP, Holy Shield's barrier grows with the Paladin's HP as well as their magic, and Hammer and Verdict stun and break guards. Holy Charge leaves the Paladin protected.
+A holy warrior with a warhammer (blade attacks) whose strikes carry light. While the Paladin is in the party, every hero takes 12% less damage. Lay on Hands heals a third of an ally's max HP, Holy Shield's barrier grows with the Paladin's HP as well as their magic, and Hammer and Verdict stun and break guards. Holy Charge leaves the Paladin protected.
 
 | Skill            | Level | MP  | Target      | What it does                        |
 | ---------------- | ----- | --- | ----------- | ----------------------------------- |
@@ -474,7 +474,7 @@ A holy warrior with a warhammer (blade attacks) whose strikes carry light. While
 
 ### Death Knight
 
-Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Knight's max HP instead of MP. Paying never takes the last of it, and the cost shows in red in the skill list. Every hit heals the Death Knight for 12% of the damage it does, and Death Strike and Soul Reaper drink much more. Frost Strike, Plague and Howling Cold slow and poison foes. Blood Rite trades 15% of the Death Knight's max HP for 40 Burst.
+Pays in blood: Blood Boil, Dark Pact and Obliterate cost a share of the Death Knight's max HP instead of MP. Paying never takes the last of it, and the cost shows in red in the skill list. Every hit heals the Death Knight for 15% of the damage it does, and Death Strike and Soul Reaper drink much more. Frost Strike, Plague and Howling Cold slow and poison foes. Blood Rite trades 15% of the Death Knight's max HP for 40 Burst.
 
 | Skill            | Level | MP     | Target   | What it does                    |
 | ---------------- | ----- | ------ | -------- | ------------------------------- |
@@ -532,21 +532,21 @@ Plants totems that work on their own, and calls down lightning and frost. A tote
 
 | Totem        | Each pulse                                                         |
 | ------------ | ------------------------------------------------------------------ |
-| Spring Totem | Heals every hero for 0.55 times the Shaman's magic                 |
-| Storm Totem  | Strikes a random foe with lightning (0.9 times the Shaman's magic) |
-| Mana Totem   | Every hero regains 6% of their max MP                              |
-| Stone Totem  | Every hero takes 15% less damage until the next pulse (Stoneskin)  |
+| Spring Totem | Heals every hero for 0.9 times the Shaman's magic                  |
+| Storm Totem  | Strikes a random foe with lightning (1.4 times the Shaman's magic) |
+| Mana Totem   | Every hero regains 8% of their max MP                              |
+| Stone Totem  | Every hero takes 25% less damage until the next pulse (Stoneskin)  |
 
 | Skill            | Level | MP  | Target      | What it does                             |
 | ---------------- | ----- | --- | ----------- | ---------------------------------------- |
 | Thunderbolt      | 1     | 4   | One foe     | Strike a foe with lightning              |
 | Spring Totem     | 1     | 9   | Self        | A totem that heals the party             |
-| Frost Shock      | 2     | 5   | One foe     | Frost that may slow a foe                |
+| Healing Wave     | 2     | 7   | One ally    | Close the wounds of one ally             |
 | Storm Totem      | 3     | 8   | Self        | A totem that strikes foes                |
-| Healing Wave     | 4     | 7   | One ally    | Close the wounds of one ally             |
-| Mana Totem       | 5     | 4   | Self        | A totem that restores MP                 |
+| Frost Shock      | 4     | 5   | One foe     | Frost that may slow a foe                |
+| Stone Totem      | 5     | 10  | Self        | A totem that hardens the party           |
 | Chain Bolt       | 6     | 14  | All foes    | Lightning leaps to every foe             |
-| Stone Totem      | 7     | 10  | Self        | A totem that hardens the party           |
+| Mana Totem       | 7     | 4   | Self        | A totem that restores MP                 |
 | Spirit Call      | 8     | 18  | Fallen ally | Call a fallen ally back                  |
 | Totemic Call     | 9     | 10  | Self        | Your totems pulse and stand anew         |
 | Thunderstorm     | 10    | 22  | All foes    | A storm on every foe, may stun           |
@@ -978,12 +978,12 @@ A boss acts twice a round. At half its HP it rages: it shakes off its ailments, 
 
 | Boss          | HP first  | HP second   | HP third    | Weak to                | Resists        | Guard | Skills                                                              | Always drops             |
 | ------------- | --------- | ----------- | ----------- | ---------------------- | -------------- | ----- | ------------------------------------------------------------------- | ------------------------ |
-| Ogre Chief    | 2770-4286 | 9540-15598  | -           | Arrow, Fire, Lightning | Dark           | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion  |
-| Crimson Sage  | 3136-4852 | 10800-17658 | -           | Light, Blade, Ice      | Dark, Fire     | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir   |
-| Storm Roc     | 2665-4124 | 9180-15009  | -           | Arrow, Ice             | Lightning      | 5     | Talon Rake, Thunderstorm, Tailwind, Skyfall (charged) (rage)        | Storm Feather, Hi-Potion |
-| Forest Warden | 3554-5498 | 12240-20012 | -           | Fire, Blade            | Ice, Lightning | 6     | Root Snare, Spore Cloud, Regrowth, Wrath of Wood (charged) (rage)   | Heartwood, Hi-Elixir     |
-| Fallen King   | 2143-3315 | 7380-12066  | -           | Light, Lightning       | Dark, Blade    | 6     | Royal Cleave, Dark Edict, Iron Will, Doom Blade (charged) (rage)    | Fallen Crown, Hi-Potion  |
-| Elder Dragon  | -         | -           | 19935-33374 | Ice, Arrow, Dark       | Fire, Light    | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia   |
+| Ogre Chief    | 3015-4665 | 10080-16481 | -           | Arrow, Fire, Lightning | Dark           | 5     | Cleave, Skull Smash (charged), War Cry, Earthsplit (charged) (rage) | Chief's Belt, Hi-Potion  |
+| Crimson Sage  | 2764-4276 | 9240-15107  | -           | Light, Blade, Ice      | Dark, Fire     | 6     | Fire Lance, Frost Ring, Hex, Barrier, Crimson Star (charged) (rage) | Crimson Eye, Hi-Elixir   |
+| Storm Roc     | 2563-3965 | 8568-14009  | -           | Arrow, Ice             | Lightning      | 5     | Talon Rake, Thunderstorm, Tailwind, Skyfall (charged) (rage)        | Storm Feather, Hi-Potion |
+| Forest Warden | 3015-4665 | 10080-16481 | -           | Fire, Blade            | Ice, Lightning | 6     | Root Snare, Spore Cloud, Regrowth, Wrath of Wood (charged) (rage)   | Heartwood, Hi-Elixir     |
+| Fallen King   | 2060-3188 | 6888-11262  | -           | Light, Lightning       | Dark, Blade    | 6     | Royal Cleave, Dark Edict, Iron Will, Doom Blade (charged) (rage)    | Fallen Crown, Hi-Potion  |
+| Elder Dragon  | -         | -           | 19248-32223 | Ice, Arrow, Dark       | Fire, Light    | 7     | Tail Sweep, Rend, Golden Breath (charged), Ancient Rite (rage)      | Dragon Heart, Ambrosia   |
 
 ## Gold and the camp
 
@@ -1056,6 +1056,10 @@ Newest first.
 
 - Two new healers, so the Priest is no longer the only one: the Shaman, whose totems heal, strike foes, restore MP or harden the party on their own every round, and the Druid, who heals over time with Renew and Bloom. Each has twelve skills, a Burst move and three talent paths, and joins through the Guild Hall (160 renown each)
 - The town square fits twelve heroes
+- A balance pass, measured over thousands of automatic runs. The bosses of the first two parts of a run have a little less HP and hit a little softer, and the Crimson Sage and Forest Warden have less HP while the Ogre Chief has more, so the first bosses are about equally hard. A bare town now wins about one run in five and a full town a bit under half
+- The Shaman caught up with the other healers: its Spring Totem heals much more (0.9 times its magic instead of 0.55), the Storm Totem strikes harder (1.4 instead of 0.9), the Mana Totem restores 8% MP instead of 6% and Stoneskin takes off 25% instead of 15%. Healing Wave is learned at level 2 and heals more, Stone Totem at level 5 (Frost Shock moved to 4, Mana Totem to 7), Thunderbolt and Chain Bolt hit harder, and the Shaman has more MP
+- Smaller class changes: the Druid's Moonfire, Rejuvenate, Lifebloom and Wild Growth are stronger, the Mage hits weaknesses 25% harder instead of 15% and has a stronger Fireball, the Paladin's party takes 12% less damage instead of 10%, the Death Knight heals for 15% of its damage instead of 12%, and the Warlock's Plague poisons less often (65% instead of 75%)
+- Everything in town costs about 10% less (6210 renown in all instead of 6900), so the whole town is built after about twenty runs
 
 ### 2026-12-31
 

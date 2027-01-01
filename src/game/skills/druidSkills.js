@@ -6,7 +6,7 @@ export const druidSkills = [
   {
     name: 'Moonfire',
     description: 'Moonlight that may burn a foe',
-    power: 1.9,
+    power: 2.1,
     mpCost: 4,
     levelReq: 1,
     type: 'magic',
@@ -16,7 +16,7 @@ export const druidSkills = [
   {
     name: 'Rejuvenate',
     description: 'Heal an ally over three turns',
-    hot: { status: 'renew', power: 1.5 },
+    hot: { status: 'renew', power: 1.8 },
     mpCost: 5,
     levelReq: 1,
     target: 'ally',
@@ -44,7 +44,7 @@ export const druidSkills = [
   {
     name: 'Lifebloom',
     description: 'Heals over time, then blooms',
-    hot: { status: 'bloom', power: 0.7 },
+    hot: { status: 'bloom', power: 0.85 },
     mpCost: 8,
     levelReq: 4,
     target: 'ally',
@@ -53,7 +53,7 @@ export const druidSkills = [
   {
     name: 'Wild Growth',
     description: 'Renew the whole party',
-    hot: { status: 'renew', power: 0.9 },
+    hot: { status: 'renew', power: 1 },
     mpCost: 14,
     levelReq: 5,
     target: 'party',

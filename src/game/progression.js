@@ -23,9 +23,9 @@ export const Progression = {
   // How strong bosses are in each part of the run, on top of the growth of all foes: [HP, damage]. Either of
   // the first two can come first
   bossParts: [
-    [1.3, 1.2],
-    [1.5, 1.27],
-    [1.45, 1.27],
+    [1.25, 1.17],
+    [1.4, 1.2],
+    [1.4, 1.22],
   ],
 
   // Multipliers for an enemy's floor 1 stats, every floor makes enemies tougher

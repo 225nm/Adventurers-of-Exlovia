@@ -12,20 +12,20 @@ export const TOTEMS = {
     name: 'Spring Totem',
     gem: RAMPS.slime,
     glow: 0x7dff9a,
-    heal: 0.55,
+    heal: 0.9,
   },
   storm: {
     name: 'Storm Totem',
     gem: RAMPS.brass,
     glow: 0xfff070,
-    power: 0.9,
+    power: 1.4,
     element: 'lightning',
   },
   mana: {
     name: 'Mana Totem',
     gem: RAMPS.azure,
     glow: 0x70b0ff,
-    mana: 0.06,
+    mana: 0.08,
   },
   stone: {
     name: 'Stone Totem',

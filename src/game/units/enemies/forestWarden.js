@@ -18,7 +18,7 @@ forestWarden.sprite = {
 forestWarden.stats = {
   name: 'Forest Warden',
   boss: true,
-  hp: 680,
+  hp: 600,
   damage: 14,
   magic: 12,
   speed: 6,

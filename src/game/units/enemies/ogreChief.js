@@ -19,7 +19,7 @@ ogreChief.sprite = {
 ogreChief.stats = {
   name: 'Ogre Chief',
   boss: true,
-  hp: 530,
+  hp: 600,
   damage: 14,
   speed: 8,
   magic: 9,

@@ -56,7 +56,7 @@ Paladin.growth = { hp: 11, mp: 6, damage: 5, magic: 2, speed: 1 }
 // shown on the party selection screen
 Paladin.description = 'Holy warrior'
 // always: an aura that steadies the whole party
-Paladin.traits = { partyTaken: -0.1 }
+Paladin.traits = { partyTaken: -0.12 }
 Paladin.baseStats = {
   type: 'Paladin',
   hp: 106,

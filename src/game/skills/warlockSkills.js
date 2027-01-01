@@ -52,7 +52,7 @@ export const warlockSkills = [
     target: 'all',
     type: 'magic',
     element: 'dark',
-    inflict: { status: 'poison', chance: 0.75 },
+    inflict: { status: 'poison', chance: 0.65 },
   },
   {
     name: 'Hush',

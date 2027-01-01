@@ -70,7 +70,7 @@ export const STATUSES = {
   renew: { name: 'Renew', verb: 'is renewed', turns: 3, hot: true },
   bloom: { name: 'Bloom', verb: 'blooms', turns: 3, hot: true, burst: 3 },
   // from the Shaman's Stone Totem, given again each round while it stands
-  stoneskin: { name: 'Stoneskin', verb: 'hardens', turns: 1, taken: 0.85 },
+  stoneskin: { name: 'Stoneskin', verb: 'hardens', turns: 1, taken: 0.75 },
   curse: {
     name: 'Curse',
     verb: 'is cursed',

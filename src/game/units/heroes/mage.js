@@ -55,7 +55,7 @@ Mage.growth = { hp: 9, mp: 9, damage: 2, magic: 3, speed: 1 }
 // shown on the party selection screen
 Mage.description = 'Spellcaster'
 // The Mage knows the elements: hits on a weakness do this much more damage
-Mage.traits = { weak: 0.15 }
+Mage.traits = { weak: 0.25 }
 Mage.sprite = { texture: 'hero-mage', frame: 'down0' }
 Mage.baseStats = {
   type: 'Mage',
