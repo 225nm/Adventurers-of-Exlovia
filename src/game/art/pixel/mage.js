@@ -1,92 +1,100 @@
 import { TonePainting, RAMPS } from './tones'
 
 // The mage: a tall purple hat, long blond hair, a blue robe in the wind and a crystal staff
-export const mageSprite = () => {
-  const p = new TonePainting(98, 84, 10)
+export const mageSprite = (step) => {
+  const p = new TonePainting(98, 84, 10, step)
   // long hair, blown back
-  const tail = [
-    '40,20 33,32 24,40 12,46',
-    '41,21 34,35 26,44 17,51',
-    '41,22 36,36 30,46 24,53',
-    '40,18 31,28 22,34 8,37',
-    '40,18 32,30 23,37 9,42',
-    '40,17 32,25 24,30 13,31',
-    '41,19 34,31 26,39 17,45',
-    '41,18 34,27 27,33 18,36',
-  ]
-  tail.forEach((l, i) =>
-    p.lock(RAMPS.blondHair, l, 3.2, {
-      light: i < 3 ? 0.34 : 0.48 + (i % 2) * 0.06,
-      shine: i < 3 ? 0.12 : 0.3,
-      at: 0.45,
-      shadow: 0.16,
-    })
-  )
-  // far leg
-  p.limb(RAMPS.white, '44,48 51,55', [3.4, 3], { light: 0.36 })
-  p.limb(RAMPS.brown, '51,55 53,61 53,67', [3.2, 2.9, 2.4], { light: 0.38 })
-  p.form(RAMPS.brown, '51,65 56,65 57,68 61,69 62,71 50,71', {
-    smooth: false,
-    light: 0.42,
-    round: 2,
-    amt: 0.2,
+  p.sway('41,19', '1,3', () => {
+    const tail = [
+      '40,20 33,32 24,40 12,46',
+      '41,21 34,35 26,44 17,51',
+      '41,22 36,36 30,46 24,53',
+      '40,18 31,28 22,34 8,37',
+      '40,18 32,30 23,37 9,42',
+      '40,17 32,25 24,30 13,31',
+      '41,19 34,31 26,39 17,45',
+      '41,18 34,27 27,33 18,36',
+    ]
+    tail.forEach((l, i) =>
+      p.lock(RAMPS.blondHair, l, 3.2, {
+        light: i < 3 ? 0.34 : 0.48 + (i % 2) * 0.06,
+        shine: i < 3 ? 0.12 : 0.3,
+        at: 0.45,
+        shadow: 0.16,
+      })
+    )
   })
-  p.form(RAMPS.brown, '48,54 55,53 55,56 48,57', {
-    smooth: false,
-    light: 0.56,
-    round: 1,
+  // far leg
+  p.leg('far', '44,46 51,55 53,67', () => {
+    p.limb(RAMPS.white, '44,48 51,55', [3.4, 3], { light: 0.36 })
+    p.limb(RAMPS.brown, '51,55 53,61 53,67', [3.2, 2.9, 2.4], { light: 0.38 })
+    p.form(RAMPS.brown, '51,65 56,65 57,68 61,69 62,71 50,71', {
+      smooth: false,
+      light: 0.42,
+      round: 2,
+      amt: 0.2,
+    })
+    p.form(RAMPS.brown, '48,54 55,53 55,56 48,57', {
+      smooth: false,
+      light: 0.56,
+      round: 1,
+    })
   })
   // near leg
-  p.limb(RAMPS.white, '38,48 32,56', [3.6, 3], { light: 0.5 })
-  p.limb(RAMPS.brown, '32,56 29,62 27,67', [3.3, 3, 2.4], { light: 0.48 })
-  p.form(RAMPS.brown, '24,65 29,65 31,68 35,69 36,71 23,71', {
-    smooth: false,
-    light: 0.5,
-    round: 2,
-    amt: 0.22,
-  })
-  p.form(RAMPS.brown, '28,54 36,56 35,59 27,57', {
-    smooth: false,
-    light: 0.64,
-    round: 1,
+  p.leg('near', '40,46 32,56 27,67', () => {
+    p.limb(RAMPS.white, '38,48 32,56', [3.6, 3], { light: 0.5 })
+    p.limb(RAMPS.brown, '32,56 29,62 27,67', [3.3, 3, 2.4], { light: 0.48 })
+    p.form(RAMPS.brown, '24,65 29,65 31,68 35,69 36,71 23,71', {
+      smooth: false,
+      light: 0.5,
+      round: 2,
+      amt: 0.22,
+    })
+    p.form(RAMPS.brown, '28,54 36,56 35,59 27,57', {
+      smooth: false,
+      light: 0.64,
+      round: 1,
+    })
   })
   // underskirt
-  p.form(RAMPS.white, '39,42 48,42 55,53 50,55 45,53 40,56 34,53', {
-    smooth: false,
-    light: 0.6,
-    round: 2,
-    amt: 0.2,
-    folds: [
-      [-0.25, 1.5, '42,45 39,55'],
-      [-0.2, 1.4, '47,45 51,54'],
-    ],
-  })
-  // robe blowing back
-  p.form(RAMPS.blue, '46,41 50,41 57,47 63,51 60,54 55,54 50,49', {
-    smooth: false,
-    light: 0.44,
-    round: 2,
-    amt: 0.2,
-    folds: [[0.2, 1.4, '49,43 59,51']],
-  })
-  p.line(RAMPS.brass, 0.55, '50,49 55,53 60,53 62,51')
-  p.form(
-    RAMPS.blue,
-    '37,41 45,42 43,49 38,56 32,60 27,57 21,60 18,56 12,56 21,51 29,46',
-    {
+  p.sway('43,41', '1,2', () => {
+    p.form(RAMPS.white, '39,42 48,42 55,53 50,55 45,53 40,56 34,53', {
       smooth: false,
-      light: 0.48,
+      light: 0.6,
       round: 2,
       amt: 0.2,
       folds: [
-        [0.24, 1.6, '37,44 28,50 17,55'],
-        [-0.22, 1.7, '39,44 32,52 26,57'],
-        [0.2, 1.5, '41,45 36,53 32,58'],
-        [-0.2, 1.4, '30,50 20,57'],
+        [-0.25, 1.5, '42,45 39,55'],
+        [-0.2, 1.4, '47,45 51,54'],
       ],
-    }
-  )
-  p.line(RAMPS.brass, 0.6, '13,55 18,55 21,59 27,56 32,59 38,55 42,49 44,43')
+    })
+    // robe blowing back
+    p.form(RAMPS.blue, '46,41 50,41 57,47 63,51 60,54 55,54 50,49', {
+      smooth: false,
+      light: 0.44,
+      round: 2,
+      amt: 0.2,
+      folds: [[0.2, 1.4, '49,43 59,51']],
+    })
+    p.line(RAMPS.brass, 0.55, '50,49 55,53 60,53 62,51')
+    p.form(
+      RAMPS.blue,
+      '37,41 45,42 43,49 38,56 32,60 27,57 21,60 18,56 12,56 21,51 29,46',
+      {
+        smooth: false,
+        light: 0.48,
+        round: 2,
+        amt: 0.2,
+        folds: [
+          [0.24, 1.6, '37,44 28,50 17,55'],
+          [-0.22, 1.7, '39,44 32,52 26,57'],
+          [0.2, 1.5, '41,45 36,53 32,58'],
+          [-0.2, 1.4, '30,50 20,57'],
+        ],
+      }
+    )
+    p.line(RAMPS.brass, 0.6, '13,55 18,55 21,59 27,56 32,59 38,55 42,49 44,43')
+  })
   // far arm
   p.limb(RAMPS.blue, '48,32 53,37 58,37', [2.8, 2.8, 2.6], { light: 0.34 })
   // bodice

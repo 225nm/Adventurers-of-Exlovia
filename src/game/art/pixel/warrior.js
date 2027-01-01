@@ -1,8 +1,8 @@
 import { TonePainting, RAMPS } from './tones'
 
 // The warrior: wild red hair and scarf, steel armor over a blue coat, sword held ready
-export const warriorSprite = () => {
-  const p = new TonePainting(98, 74)
+export const warriorSprite = (step) => {
+  const p = new TonePainting(98, 74, 0, step)
   const boot = (x, light) => {
     p.form(
       RAMPS.steel,
@@ -12,70 +12,78 @@ export const warriorSprite = () => {
     p.tone(-0.22, 0.9, `${x + 5},66 ${x + 6},70`)
   }
   // scarf tails
-  p.form(
-    RAMPS.red,
-    '40,29 32,27 24,29 16,26 6,29 11,31 8,35 17,34 25,36 33,34 40,34',
-    {
+  p.sway('40,31', '1,3', () => {
+    p.form(
+      RAMPS.red,
+      '40,29 32,27 24,29 16,26 6,29 11,31 8,35 17,34 25,36 33,34 40,34',
+      {
+        light: 0.46,
+        round: 2,
+        amt: 0.2,
+        smooth: false,
+        folds: [
+          [0.22, 1.5, '36,30 25,31 12,29'],
+          [-0.2, 1.4, '38,33 26,34 14,33'],
+        ],
+      }
+    )
+    p.form(
+      RAMPS.red,
+      '39,32 32,35 26,40 19,42 12,47 18,47 17,50 26,47 33,43 40,37',
+      {
+        light: 0.34,
+        round: 2,
+        amt: 0.2,
+        smooth: false,
+        folds: [[0.16, 1.4, '36,35 27,42 17,46']],
+      }
+    )
+  })
+  // far leg
+  p.leg('far', '43,46 52,53 54,66', () => {
+    p.limb(RAMPS.brown, '43,46 52,53', [4.6, 3.6], { light: 0.34 })
+    p.limb(RAMPS.steel, '52,53 54,59 54,66', [3.4, 3.2, 2.5], { light: 0.4 })
+    boot(51, 0.44)
+    p.form(RAMPS.steel, '49,53 53,51 57,54 56,58 52,59 49,57', {
+      light: 0.5,
+      round: 3,
+    })
+  })
+  // near leg
+  p.leg('near', '38,46 29,55 24,66', () => {
+    p.limb(RAMPS.brown, '38,46 29,55', [4.8, 3.8], { light: 0.42 })
+    p.limb(RAMPS.steel, '29,55 26,61 24,66', [3.6, 3.4, 2.5], { light: 0.54 })
+    boot(21, 0.56)
+    p.form(RAMPS.steel, '25,55 29,53 33,56 32,60 28,61 25,59', {
+      light: 0.6,
+      round: 3,
+    })
+    p.dot(RAMPS.brass, 0.7, '28,60 29,60')
+  })
+  // coat
+  p.sway('43,42', '2,0', () => {
+    p.form(RAMPS.blue, '44,42 49,42 54,46 59,51 54,54 47,50', {
+      light: 0.4,
+      round: 2,
+      amt: 0.2,
+      smooth: false,
+      folds: [[0.2, 1.5, '48,43 56,50']],
+    })
+    p.form(RAMPS.blue, '35,42 48,42 47,49 43,55 38,51 32,55 23,54 28,48', {
       light: 0.46,
       round: 2,
       amt: 0.2,
       smooth: false,
       folds: [
-        [0.22, 1.5, '36,30 25,31 12,29'],
-        [-0.2, 1.4, '38,33 26,34 14,33'],
+        [0.22, 1.5, '36,44 31,49 26,53'],
+        [-0.2, 1.6, '39,43 35,49 31,54'],
+        [0.16, 1.3, '43,45 42,53'],
+        [-0.2, 1.3, '46,44 45,51'],
       ],
-    }
-  )
-  p.form(
-    RAMPS.red,
-    '39,32 32,35 26,40 19,42 12,47 18,47 17,50 26,47 33,43 40,37',
-    {
-      light: 0.34,
-      round: 2,
-      amt: 0.2,
-      smooth: false,
-      folds: [[0.16, 1.4, '36,35 27,42 17,46']],
-    }
-  )
-  // far leg
-  p.limb(RAMPS.brown, '43,46 52,53', [4.6, 3.6], { light: 0.34 })
-  p.limb(RAMPS.steel, '52,53 54,59 54,66', [3.4, 3.2, 2.5], { light: 0.4 })
-  boot(51, 0.44)
-  p.form(RAMPS.steel, '49,53 53,51 57,54 56,58 52,59 49,57', {
-    light: 0.5,
-    round: 3,
+    })
+    p.line(RAMPS.brass, 0.6, '24,53 31,54 38,50 42,54')
+    p.line(RAMPS.brass, 0.5, '54,53 58,51')
   })
-  // near leg
-  p.limb(RAMPS.brown, '38,46 29,55', [4.8, 3.8], { light: 0.42 })
-  p.limb(RAMPS.steel, '29,55 26,61 24,66', [3.6, 3.4, 2.5], { light: 0.54 })
-  boot(21, 0.56)
-  p.form(RAMPS.steel, '25,55 29,53 33,56 32,60 28,61 25,59', {
-    light: 0.6,
-    round: 3,
-  })
-  p.dot(RAMPS.brass, 0.7, '28,60 29,60')
-  // coat
-  p.form(RAMPS.blue, '44,42 49,42 54,46 59,51 54,54 47,50', {
-    light: 0.4,
-    round: 2,
-    amt: 0.2,
-    smooth: false,
-    folds: [[0.2, 1.5, '48,43 56,50']],
-  })
-  p.form(RAMPS.blue, '35,42 48,42 47,49 43,55 38,51 32,55 23,54 28,48', {
-    light: 0.46,
-    round: 2,
-    amt: 0.2,
-    smooth: false,
-    folds: [
-      [0.22, 1.5, '36,44 31,49 26,53'],
-      [-0.2, 1.6, '39,43 35,49 31,54'],
-      [0.16, 1.3, '43,45 42,53'],
-      [-0.2, 1.3, '46,44 45,51'],
-    ],
-  })
-  p.line(RAMPS.brass, 0.6, '24,53 31,54 38,50 42,54')
-  p.line(RAMPS.brass, 0.5, '54,53 58,51')
   // far arm
   p.limb(RAMPS.blue, '48,32 52,38 51,42', [2.8, 2.6, 2.2], { light: 0.34 })
   // cuirass, narrow at the waist

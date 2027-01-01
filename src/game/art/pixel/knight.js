@@ -2,8 +2,8 @@ import { TonePainting, RAMPS } from './tones'
 
 // The knight: full plate under a blue tabard, an open helm with a white plume, a tall kite shield held
 // before them and a sword raised behind it
-export const knightSprite = () => {
-  const p = new TonePainting(98, 80, 6)
+export const knightSprite = (step) => {
+  const p = new TonePainting(98, 80, 6, step)
   const boot = (x, light) => {
     p.form(
       RAMPS.steel,
@@ -13,46 +13,62 @@ export const knightSprite = () => {
     p.tone(-0.22, 0.9, `${x + 6},66 ${x + 7},70`)
   }
   // the cape behind
-  p.form(RAMPS.blue, '39,29 31,31 25,39 20,50 15,61 23,63 30,59 35,50 39,41', {
-    light: 0.34,
-    round: 2,
-    amt: 0.2,
-    smooth: false,
-    folds: [
-      [0.2, 1.5, '34,33 26,46 19,59'],
-      [-0.2, 1.4, '37,36 31,49 26,60'],
-    ],
+  p.sway('38,31', '2,1', () => {
+    p.form(
+      RAMPS.blue,
+      '39,29 31,31 25,39 20,50 15,61 23,63 30,59 35,50 39,41',
+      {
+        light: 0.34,
+        round: 2,
+        amt: 0.2,
+        smooth: false,
+        folds: [
+          [0.2, 1.5, '34,33 26,46 19,59'],
+          [-0.2, 1.4, '37,36 31,49 26,60'],
+        ],
+      }
+    )
   })
   // far leg
-  p.limb(RAMPS.steel, '44,46 51,53', [4.8, 3.8], { light: 0.34 })
-  p.limb(RAMPS.steel, '51,53 53,59 53,66', [3.6, 3.4, 2.7], { light: 0.38 })
-  boot(50, 0.42)
-  p.form(RAMPS.steel, '48,52 52,50 56,53 55,58 51,59 48,56', {
-    light: 0.5,
-    round: 3,
+  p.leg('far', '44,46 51,53 53,66', () => {
+    p.limb(RAMPS.steel, '44,46 51,53', [4.8, 3.8], { light: 0.34 })
+    p.limb(RAMPS.steel, '51,53 53,59 53,66', [3.6, 3.4, 2.7], { light: 0.38 })
+    boot(50, 0.42)
+    p.form(RAMPS.steel, '48,52 52,50 56,53 55,58 51,59 48,56', {
+      light: 0.5,
+      round: 3,
+    })
   })
   // near leg
-  p.limb(RAMPS.steel, '38,46 30,55', [5, 4], { light: 0.48 })
-  p.limb(RAMPS.steel, '30,55 27,61 25,66', [3.8, 3.6, 2.7], { light: 0.54 })
-  boot(22, 0.56)
-  p.form(RAMPS.steel, '26,54 30,52 34,55 33,60 29,61 26,58', {
-    light: 0.62,
-    round: 3,
+  p.leg('near', '38,46 30,55 25,66', () => {
+    p.limb(RAMPS.steel, '38,46 30,55', [5, 4], { light: 0.48 })
+    p.limb(RAMPS.steel, '30,55 27,61 25,66', [3.8, 3.6, 2.7], { light: 0.54 })
+    boot(22, 0.56)
+    p.form(RAMPS.steel, '26,54 30,52 34,55 33,60 29,61 26,58', {
+      light: 0.62,
+      round: 3,
+    })
+    p.dot(RAMPS.brass, 0.7, '29,59 30,59')
   })
-  p.dot(RAMPS.brass, 0.7, '29,59 30,59')
   // the tabard's skirt between the legs
-  p.form(RAMPS.azure, '36,41 50,41 52,48 54,55 47,56 43,52 39,56 31,55 34,48', {
-    light: 0.46,
-    round: 2,
-    amt: 0.2,
-    smooth: false,
-    folds: [
-      [0.2, 1.5, '38,44 35,53'],
-      [-0.2, 1.5, '46,44 48,53'],
-      [0.14, 1.2, '42,44 42,51'],
-    ],
+  p.sway('43,41', '2,0', () => {
+    p.form(
+      RAMPS.azure,
+      '36,41 50,41 52,48 54,55 47,56 43,52 39,56 31,55 34,48',
+      {
+        light: 0.46,
+        round: 2,
+        amt: 0.2,
+        smooth: false,
+        folds: [
+          [0.2, 1.5, '38,44 35,53'],
+          [-0.2, 1.5, '46,44 48,53'],
+          [0.14, 1.2, '42,44 42,51'],
+        ],
+      }
+    )
+    p.line(RAMPS.brass, 0.62, '31,55 39,56 43,52 47,56 54,55')
   })
-  p.line(RAMPS.brass, 0.62, '31,55 39,56 43,52 47,56 54,55')
   // far arm, raising the sword
   p.limb(RAMPS.steel, '48,32 54,30 58,25', [3, 2.8, 2.5], { light: 0.36 })
   p.form(RAMPS.steel, '66,-1 70,-2 71,1 64,23 59,21', {

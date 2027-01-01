@@ -2,8 +2,8 @@ import { TonePainting, RAMPS } from './tones'
 
 // The warlock: swept silver hair, a long dark coat lined in plum, a grimoire at the hip and a curse
 // burning violet in the outstretched hand
-export const warlockSprite = () => {
-  const p = new TonePainting(98, 74)
+export const warlockSprite = (step) => {
+  const p = new TonePainting(98, 74, 0, step)
   const boot = (x, light) => {
     p.form(
       RAMPS.brown,
@@ -28,35 +28,41 @@ export const warlockSprite = () => {
     })
   )
   // coat tails blowing back, the plum lining showing
-  p.form(
-    RAMPS.hood,
-    '41,30 35,34 30,42 23,49 13,53 19,56 14,61 24,60 32,62 39,56 43,45',
-    {
-      light: 0.4,
-      round: 3,
-      amt: 0.22,
+  p.sway('41,33', '1,3', () => {
+    p.form(
+      RAMPS.hood,
+      '41,30 35,34 30,42 23,49 13,53 19,56 14,61 24,60 32,62 39,56 43,45',
+      {
+        light: 0.4,
+        round: 3,
+        amt: 0.22,
+        smooth: false,
+        folds: [
+          [0.18, 1.8, '38,36 30,46 18,53'],
+          [-0.2, 1.6, '40,41 33,51 21,58'],
+          [0.16, 1.4, '41,46 35,56 27,60'],
+        ],
+      }
+    )
+    p.form(RAMPS.plum, '39,47 33,54 27,59 33,60 38,56 42,49', {
       smooth: false,
-      folds: [
-        [0.18, 1.8, '38,36 30,46 18,53'],
-        [-0.2, 1.6, '40,41 33,51 21,58'],
-        [0.16, 1.4, '41,46 35,56 27,60'],
-      ],
-    }
-  )
-  p.form(RAMPS.plum, '39,47 33,54 27,59 33,60 38,56 42,49', {
-    smooth: false,
-    light: 0.36,
-    round: 2,
-    amt: 0.2,
+      light: 0.36,
+      round: 2,
+      amt: 0.2,
+    })
   })
   // far leg
-  p.limb(RAMPS.shadow, '44,47 52,55', [3.8, 3.1], { light: 0.42 })
-  p.limb(RAMPS.brown, '52,55 54,60 54,66', [3.2, 2.9, 2.4], { light: 0.34 })
-  boot(51, 0.36)
+  p.leg('far', '44,47 52,55 54,66', () => {
+    p.limb(RAMPS.shadow, '44,47 52,55', [3.8, 3.1], { light: 0.42 })
+    p.limb(RAMPS.brown, '52,55 54,60 54,66', [3.2, 2.9, 2.4], { light: 0.34 })
+    boot(51, 0.36)
+  })
   // near leg
-  p.limb(RAMPS.shadow, '39,47 31,56', [4.2, 3.3], { light: 0.5, amt: 0.26 })
-  p.limb(RAMPS.brown, '31,56 27,61 25,66', [3.4, 3.1, 2.4], { light: 0.44 })
-  boot(22, 0.46)
+  p.leg('near', '39,47 31,56 25,66', () => {
+    p.limb(RAMPS.shadow, '39,47 31,56', [4.2, 3.3], { light: 0.5, amt: 0.26 })
+    p.limb(RAMPS.brown, '31,56 27,61 25,66', [3.4, 3.1, 2.4], { light: 0.44 })
+    boot(22, 0.46)
+  })
   // far arm, reaching out with the curse
   p.limb(RAMPS.hood, '47,33 55,31 61,29', [3, 2.7, 2.3], { light: 0.4 })
   p.line(RAMPS.violet, 0.6, '59,26 59,32')

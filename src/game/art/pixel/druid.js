@@ -2,56 +2,72 @@ import { TonePainting, RAMPS } from './tones'
 
 // The druid: a deep green hooded cloak trimmed with leaves, a leather tunic over a cream shirt,
 // fair hair escaping the hood, and a crooked staff where a white bloom has opened
-export const druidSprite = () => {
-  const p = new TonePainting(98, 84, 6)
+export const druidSprite = (step) => {
+  const p = new TonePainting(98, 84, 6, step)
   // the cloak behind, its hem lifting
-  p.form(
-    RAMPS.green,
-    '36,24 44,26 46,40 45,52 43,62 38,68 28,69 18,67 14,63 20,58 25,48 30,36',
+  p.sway('40,28', '2,0', () => {
+    p.form(
+      RAMPS.green,
+      '36,24 44,26 46,40 45,52 43,62 38,68 28,69 18,67 14,63 20,58 25,48 30,36',
+      {
+        smooth: false,
+        light: 0.4,
+        round: 3,
+        amt: 0.22,
+        folds: [
+          [-0.22, 1.6, '34,34 28,50 22,64'],
+          [0.18, 1.4, '38,36 36,52 32,66'],
+        ],
+      }
+    )
+    ;['15,63 13,66', '20,67 19,70', '27,69 27,72', '35,68 36,71'].forEach(
+      (leaf) => p.limb(RAMPS.goblin, leaf, [1.4, 0.6], { light: 0.55 })
+    )
+  })
+  // boots, and trousers under the tunic
+  const leg = (hip, knee, ankle, x, light) => {
+    p.form(
+      RAMPS.brown,
+      `${x},66 ${x + 6},66 ${x + 8},68 ${x + 10},71 ${x - 1},71`,
+      { smooth: false, light, round: 2 }
+    )
+    // the thigh only shows when the tunic swings
+    if (step !== undefined) {
+      p.limb(RAMPS.cream, `${hip} ${knee}`, [2.7, 2.7], { light })
+    }
+    p.limb(RAMPS.cream, `${knee} ${ankle},66`, [2.7, 2.6], {
+      light: light + 0.02,
+    })
+  }
+  p.leg('far', '46,45 50,55 52,66', () => leg('46,47', '50,56', 52, 49, 0.36), {
+    foot: 65.5,
+  })
+  p.leg(
+    'near',
+    '40,45 36,55 34,66',
+    () => leg('40,47', '36,56', 34, 30, 0.46),
     {
-      smooth: false,
-      light: 0.4,
-      round: 3,
-      amt: 0.22,
-      folds: [
-        [-0.22, 1.6, '34,34 28,50 22,64'],
-        [0.18, 1.4, '38,36 36,52 32,66'],
-      ],
+      foot: 65.5,
     }
   )
-  ;['15,63 13,66', '20,67 19,70', '27,69 27,72', '35,68 36,71'].forEach(
-    (leaf) => p.limb(RAMPS.goblin, leaf, [1.4, 0.6], { light: 0.55 })
-  )
-  // boots
-  p.form(RAMPS.brown, '49,66 55,66 57,68 59,71 48,71', {
-    smooth: false,
-    light: 0.36,
-    round: 2,
-  })
-  p.form(RAMPS.brown, '30,66 36,66 38,68 40,71 29,71', {
-    smooth: false,
-    light: 0.46,
-    round: 2,
-  })
-  // trousers under the tunic
-  p.limb(RAMPS.cream, '50,56 52,66', [2.7, 2.6], { light: 0.38 })
-  p.limb(RAMPS.cream, '36,56 34,66', [2.7, 2.6], { light: 0.48 })
   // the tunic, to the knees
-  p.form(
-    RAMPS.leather,
-    '38,39 49,39 52,46 54,53 55,58 48,60 42,58 35,60 30,58 32,51 35,44',
-    {
-      smooth: false,
-      light: 0.52,
-      round: 3,
-      amt: 0.22,
-      folds: [
-        [-0.2, 1.4, '41,43 38,51 35,57'],
-        [0.18, 1.3, '46,43 47,51 48,57'],
-      ],
-    }
-  )
-  p.line(RAMPS.goblin, 0.6, '30,58 35,60 42,58 48,60 55,58')
+  p.sway('43,40', '1,0', () => {
+    p.form(
+      RAMPS.leather,
+      '38,39 49,39 52,46 54,53 55,58 48,60 42,58 35,60 30,58 32,51 35,44',
+      {
+        smooth: false,
+        light: 0.52,
+        round: 3,
+        amt: 0.22,
+        folds: [
+          [-0.2, 1.4, '41,43 38,51 35,57'],
+          [0.18, 1.3, '46,43 47,51 48,57'],
+        ],
+      }
+    )
+    p.line(RAMPS.goblin, 0.6, '30,58 35,60 42,58 48,60 55,58')
+  })
   // far arm, holding the staff
   p.limb(RAMPS.green, '48,32 54,37 59,38', [2.9, 2.8, 2.6], { light: 0.36 })
   // chest: a cream shirt laced at the neck, under the tunic

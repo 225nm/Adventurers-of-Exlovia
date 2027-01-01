@@ -12,6 +12,7 @@ import { saveSystem } from '../save.js'
 import { enemiesIndex } from '../units/enemies/enemiesIndex.js'
 import { seededRandom, DECORATION_KINDS } from '../art/world'
 import { paintGround } from '../art/ground'
+import { PixelSprites } from '../art/pixel'
 import { Ui } from '../ui'
 import { Fx } from '../fx'
 import { HD } from '../hd'
@@ -23,6 +24,8 @@ const HUD_DEPTH = 10000
 // pollen, fireflies) floats over everything on the map
 const SHADOW_DEPTH = 0.5
 const AIR_DEPTH = HUD_DEPTH - 10
+// milliseconds the leader takes for two steps
+const WALK_CYCLE = 520
 
 export var WorldScene = new Phaser.Class({
   Extends: Phaser.Scene,
@@ -93,14 +96,14 @@ export var WorldScene = new Phaser.Class({
     this.input.keyboard.on('keydown-C', this.openMenu, this)
     this.input.keyboard.on('keydown-ESC', this.openMenu, this)
 
-    // the party leader walks the map: a small copy of their battle sprite, facing right, flipped
-    // to walk left, hopping as it goes (see walk)
+    // the party leader walks the map, drawn small and facing right, flipped to walk left (see walk)
     let leader = this.registry.get('partyData')[0].type
+    this.walker = PixelSprites.walker(this, heroKey(leader))
     // a continued game starts where it was saved
     this.player = this.physics.add.sprite(
       this.done.x || layout.start.x,
       this.done.y || layout.start.y,
-      `map-${heroKey(leader)}`
+      this.walker.stand
     )
     // collide with the feet only, so the head can overlap trees above
     const { width, height } = this.player
@@ -214,6 +217,9 @@ export var WorldScene = new Phaser.Class({
     this.sys.events.on('resume', this.onResume, this)
     // we listen for 'wake' event
     // remove the listener from before a restart (stairs), or wake would run once per area visited
+    // the leader never freezes in the middle of a step behind a menu
+    this.sys.events.off('pause', this.rest, this)
+    this.sys.events.on('pause', this.rest, this)
     this.sys.events.off('wake', this.wake, this)
     this.sys.events.on('wake', this.wake, this)
 
@@ -904,7 +910,7 @@ export var WorldScene = new Phaser.Class({
     const velocity = this.player.body.velocity
     if (velocity.x || velocity.y) this.kickDust(delta)
 
-    // face the way they walk, and hop while moving
+    // face the way they walk, and step while moving
     if (this.cursors.left.isDown) this.player.flipX = true
     else if (this.cursors.right.isDown) this.player.flipX = false
     this.walk(velocity.x || velocity.y ? delta : 0)
@@ -975,22 +981,16 @@ export var WorldScene = new Phaser.Class({
     }
   },
 
-  // The leader's walk: a little hop in each step. The sprite is pixel art, so it is lifted by whole
-  // sprite pixels instead of tilted or squashed, and the collision body stays on the ground. delta
-  // is the time since the last frame while walking, 0 to settle back to standing
+  rest: function () {
+    this.walk(0)
+  },
+  // The leader's walk: plays the frames of their walk cycle. delta is the time since the last frame
+  // while walking, 0 to come to a stand
   walk: function (delta) {
-    const player = this.player
-    // one sprite pixel on the map, in layout units
-    const pixel = 1 / HD.ZOOM
-    let hop = 0
-    if (delta) {
-      this.walkTime += delta
-      hop = Math.round(Math.abs(Math.sin(this.walkTime / 75)) * 4) * pixel
-    } else {
-      this.walkTime = 0
-    }
-    if (this.playerFeet === undefined) this.playerFeet = player.body.offset.y
-    player.setOrigin(0.5, 0.5 + hop / player.height)
-    player.body.offset.y = this.playerFeet + hop
+    const { stand, steps } = this.walker
+    this.walkTime = delta ? this.walkTime + delta : 0
+    const step = Math.floor((this.walkTime / WALK_CYCLE) * steps.length)
+    const key = delta ? steps[step % steps.length] : stand
+    if (this.player.texture.key !== key) this.player.setTexture(key)
   },
 })

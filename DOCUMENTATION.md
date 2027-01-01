@@ -1059,6 +1059,8 @@ Newest first.
 - A balance pass, measured over thousands of automatic runs. The bosses of the first two parts of a run have a little less HP and hit a little softer, and the Crimson Sage and Forest Warden have less HP while the Ogre Chief has more, so the first bosses are about equally hard. A bare town now wins about one run in five and a full town a bit under half
 - The Shaman caught up with the other healers: its Spring Totem heals much more (0.9 times its magic instead of 0.55), the Storm Totem strikes harder (1.4 instead of 0.9), the Mana Totem restores 8% MP instead of 6% and Stoneskin takes off 25% instead of 15%. Healing Wave is learned at level 2 and heals more, Stone Totem at level 5 (Frost Shock moved to 4, Mana Totem to 7), Thunderbolt and Chain Bolt hit harder, and the Shaman has more MP
 - Smaller class changes: the Druid's Moonfire, Rejuvenate, Lifebloom and Wild Growth are stronger, the Mage hits weaknesses 25% harder instead of 15% and has a stronger Fireball, the Paladin's party takes 12% less damage instead of 10%, the Death Knight heals for 15% of its damage instead of 12%, and the Warlock's Plague poisons less often (65% instead of 75%)
+- Heroes really walk on the map now, instead of hopping in their battle stance: all twelve have a walk cycle of eight frames, with striding legs and trailing capes, hair and robes, and stand at ease when they stop
+- The Guild Hall is repainted as pixel art to match the heroes: laid stone, slates and timber framing, a tall gable with the guild's star, a round tower and lamplight in the windows
 - Everything in town costs about 10% less (6210 renown in all instead of 6900), so the whole town is built after about twenty runs
 
 ### 2026-12-31

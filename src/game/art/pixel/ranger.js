@@ -1,8 +1,8 @@
 import { TonePainting, RAMPS } from './tones'
 
 // The ranger: a green hood and cloak, leather tunic, a quiver and a drawn longbow
-export const rangerSprite = () => {
-  const p = new TonePainting(98, 74)
+export const rangerSprite = (step) => {
+  const p = new TonePainting(98, 74, 0, step)
   const boot = (x, light) => {
     p.form(
       RAMPS.leather,
@@ -11,39 +11,45 @@ export const rangerSprite = () => {
     )
   }
   // cloak blowing back
-  p.form(
-    RAMPS.green,
-    '40,29 32,31 25,37 17,40 8,39 12,44 7,49 15,50 14,55 23,52 30,54 38,48 42,38',
-    {
-      light: 0.44,
-      round: 3,
-      amt: 0.22,
-      smooth: false,
-      folds: [
-        [0.2, 2, '36,33 26,41 13,43'],
-        [-0.22, 1.8, '38,37 28,45 14,48'],
-        [0.16, 1.6, '38,40 30,48 19,52'],
-        [-0.2, 1.4, '40,42 34,50'],
-      ],
-    }
-  )
+  p.sway('40,31', '1,3', () => {
+    p.form(
+      RAMPS.green,
+      '40,29 32,31 25,37 17,40 8,39 12,44 7,49 15,50 14,55 23,52 30,54 38,48 42,38',
+      {
+        light: 0.44,
+        round: 3,
+        amt: 0.22,
+        smooth: false,
+        folds: [
+          [0.2, 2, '36,33 26,41 13,43'],
+          [-0.22, 1.8, '38,37 28,45 14,48'],
+          [0.16, 1.6, '38,40 30,48 19,52'],
+          [-0.2, 1.4, '40,42 34,50'],
+        ],
+      }
+    )
+  })
   // far leg
-  p.limb(RAMPS.grey, '43,46 52,54', [4.4, 3.4], { light: 0.36 })
-  p.limb(RAMPS.leather, '52,54 54,60 54,66', [3.3, 3, 2.4], { light: 0.34 })
-  boot(51, 0.38)
-  p.form(RAMPS.leather, '49,53 56,52 57,55 49,57', {
-    smooth: false,
-    light: 0.5,
-    round: 1,
+  p.leg('far', '43,46 52,54 54,66', () => {
+    p.limb(RAMPS.grey, '43,46 52,54', [4.4, 3.4], { light: 0.36 })
+    p.limb(RAMPS.leather, '52,54 54,60 54,66', [3.3, 3, 2.4], { light: 0.34 })
+    boot(51, 0.38)
+    p.form(RAMPS.leather, '49,53 56,52 57,55 49,57', {
+      smooth: false,
+      light: 0.5,
+      round: 1,
+    })
   })
   // near leg
-  p.limb(RAMPS.grey, '39,46 30,55', [4.8, 3.7], { light: 0.34, amt: 0.26 })
-  p.limb(RAMPS.leather, '30,55 27,61 25,66', [3.5, 3.2, 2.4], { light: 0.46 })
-  boot(22, 0.48)
-  p.form(RAMPS.leather, '26,53 34,55 33,59 25,57', {
-    smooth: false,
-    light: 0.62,
-    round: 1,
+  p.leg('near', '39,46 30,55 25,66', () => {
+    p.limb(RAMPS.grey, '39,46 30,55', [4.8, 3.7], { light: 0.34, amt: 0.26 })
+    p.limb(RAMPS.leather, '30,55 27,61 25,66', [3.5, 3.2, 2.4], { light: 0.46 })
+    boot(22, 0.48)
+    p.form(RAMPS.leather, '26,53 34,55 33,59 25,57', {
+      smooth: false,
+      light: 0.62,
+      round: 1,
+    })
   })
   // quiver behind the shoulder, with red and white fletching
   p.limb(RAMPS.leather, '28,25 35,41', [3, 2.6], {

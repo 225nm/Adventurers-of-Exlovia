@@ -2,8 +2,8 @@ import { TonePainting, RAMPS } from './tones'
 
 // The death knight: dark slate plate traced with frost, a deep blue cape, long black hair and a
 // greatsword whose runes glow ice blue
-export const deathKnightSprite = () => {
-  const p = new TonePainting(102, 76, 2)
+export const deathKnightSprite = (step) => {
+  const p = new TonePainting(102, 76, 2, step)
   const boot = (x, light) => {
     p.form(
       RAMPS.hood,
@@ -13,37 +13,43 @@ export const deathKnightSprite = () => {
     p.line(RAMPS.crystal, 0.6, `${x},66 ${x + 6},66`)
   }
   // the cape, falling long behind
-  p.form(
-    RAMPS.blue,
-    '40,29 32,30 25,37 19,47 13,58 10,66 18,64 24,67 28,60 33,51 38,41',
-    {
-      light: 0.34,
-      round: 2,
-      amt: 0.2,
-      smooth: false,
-      folds: [
-        [0.22, 1.5, '35,33 26,45 17,60'],
-        [-0.22, 1.4, '38,37 31,50 25,62'],
-      ],
-    }
-  )
+  p.sway('39,31', '2,1', () => {
+    p.form(
+      RAMPS.blue,
+      '40,29 32,30 25,37 19,47 13,58 10,66 18,64 24,67 28,60 33,51 38,41',
+      {
+        light: 0.34,
+        round: 2,
+        amt: 0.2,
+        smooth: false,
+        folds: [
+          [0.22, 1.5, '35,33 26,45 17,60'],
+          [-0.22, 1.4, '38,37 31,50 25,62'],
+        ],
+      }
+    )
+  })
   // far leg
-  p.limb(RAMPS.hood, '43,46 52,53', [4.6, 3.6], { light: 0.38 })
-  p.limb(RAMPS.hood, '52,53 54,59 54,66', [3.4, 3.2, 2.5], { light: 0.42 })
-  boot(51, 0.44)
-  p.form(RAMPS.hood, '49,53 53,50 57,53 56,58 52,59 49,57', {
-    light: 0.56,
-    round: 3,
+  p.leg('far', '43,46 52,53 54,66', () => {
+    p.limb(RAMPS.hood, '43,46 52,53', [4.6, 3.6], { light: 0.38 })
+    p.limb(RAMPS.hood, '52,53 54,59 54,66', [3.4, 3.2, 2.5], { light: 0.42 })
+    boot(51, 0.44)
+    p.form(RAMPS.hood, '49,53 53,50 57,53 56,58 52,59 49,57', {
+      light: 0.56,
+      round: 3,
+    })
   })
   // near leg
-  p.limb(RAMPS.hood, '38,46 29,55', [4.8, 3.8], { light: 0.5 })
-  p.limb(RAMPS.hood, '29,55 26,61 24,66', [3.6, 3.4, 2.5], { light: 0.56 })
-  boot(21, 0.58)
-  p.form(RAMPS.hood, '25,55 29,52 33,55 32,60 28,61 25,59', {
-    light: 0.64,
-    round: 3,
+  p.leg('near', '38,46 29,55 24,66', () => {
+    p.limb(RAMPS.hood, '38,46 29,55', [4.8, 3.8], { light: 0.5 })
+    p.limb(RAMPS.hood, '29,55 26,61 24,66', [3.6, 3.4, 2.5], { light: 0.56 })
+    boot(21, 0.58)
+    p.form(RAMPS.hood, '25,55 29,52 33,55 32,60 28,61 25,59', {
+      light: 0.64,
+      round: 3,
+    })
+    p.dot(RAMPS.crystal, 0.75, '29,57')
   })
-  p.dot(RAMPS.crystal, 0.75, '29,57')
   // the plated skirt
   p.form(RAMPS.hood, '35,42 49,42 53,49 48,52 42,49 37,53 29,52', {
     light: 0.5,

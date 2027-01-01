@@ -14,6 +14,7 @@ import { houndSprite } from './hound'
 import { campfireSprite } from './campfire'
 import { shamanSprite, totemSprite } from './shaman'
 import { druidSprite } from './druid'
+import { guildHallSprite } from './guildHall'
 import { TOTEMS } from '../../totems'
 import {
   wolfSprite,
@@ -53,6 +54,27 @@ const MAP_PIXEL = 1
 const BOSS_PIXEL = 4
 const BOSS_MAP_PIXEL = 2
 const TITLE_PIXEL = 6
+// the town's buildings, the same as the heroes standing before them
+const TOWN_PIXEL = 2
+
+// the heroes' paintings. They take a step of the walk cycle (see TonePainting), or none for the battle
+// stance
+const HEROES = {
+  warrior: warriorSprite,
+  mage: mageSprite,
+  ranger: rangerSprite,
+  warlock: warlockSprite,
+  priest: priestSprite,
+  knight: heroKnightSprite,
+  paladin: paladinSprite,
+  'death-knight': deathKnightSprite,
+  monk: monkSprite,
+  beastmaster: beastmasterSprite,
+  shaman: shamanSprite,
+  druid: druidSprite,
+}
+// frames in a walk cycle of two steps
+const WALK_FRAMES = 8
 
 // The pixel sprites, by the texture keys they are made as and how many screen pixels each sprite
 // pixel takes there. Whole numbers keep every pixel the same size on the 1920x1080 screen. Keys
@@ -75,6 +97,7 @@ const SPRITES = [
     },
   },
   { make: campfireSprite, keys: { campfire: BATTLE_PIXEL } },
+  { make: guildHallSprite, keys: { 'town-guild': TOWN_PIXEL } },
   // the beastmaster's hound, in battle and beside its master on the party cards
   { make: houndSprite, keys: { 'pet-hound': BATTLE_PIXEL } },
   // the shaman's totems, one for each kind
@@ -82,21 +105,12 @@ const SPRITES = [
     make: () => totemSprite(gem),
     keys: { [`totem-${kind}`]: BATTLE_PIXEL },
   })),
-  ...[
-    ['ranger', rangerSprite],
-    ['warlock', warlockSprite],
-    ['priest', priestSprite],
-    ['knight', heroKnightSprite],
-    ['paladin', paladinSprite],
-    ['death-knight', deathKnightSprite],
-    ['monk', monkSprite],
-    ['beastmaster', beastmasterSprite],
-    ['shaman', shamanSprite],
-    ['druid', druidSprite],
-  ].map(([hero, make]) => ({
-    make,
-    keys: { [`battler-${hero}`]: BATTLE_PIXEL, [`map-${hero}`]: MAP_PIXEL },
-  })),
+  ...Object.entries(HEROES)
+    .filter(([hero]) => !['warrior', 'mage'].includes(hero))
+    .map(([hero, make]) => ({
+      make,
+      keys: { [`battler-${hero}`]: BATTLE_PIXEL, [`map-${hero}`]: MAP_PIXEL },
+    })),
   ...[
     ['slime', slimeSprite],
     ['bat', batSprite],
@@ -138,6 +152,13 @@ const SPRITES = [
   })),
 ]
 
+// shows a drawn texture pixel by pixel, at its layout size
+const finish = (texture) => {
+  texture.refresh()
+  texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
+  hdTexture(texture, HD.ZOOM)
+}
+
 export const PixelSprites = {
   keys: function () {
     return SPRITES.flatMap(({ keys }) => Object.keys(keys))
@@ -155,10 +176,38 @@ export const PixelSprites = {
           sprite.h * size
         )
         sprite.draw(texture.getContext(), size)
-        texture.refresh()
-        texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
-        hdTexture(texture, HD.ZOOM)
+        finish(texture)
       })
     })
+  },
+
+  // The textures of a hero on the map: standing at ease, and the frames of their walk. All are the same
+  // size with the feet on the bottom edge. They are drawn the first time the hero leads a party
+  walker: function (scene, hero) {
+    const poses = [
+      'stand',
+      ...Array.from({ length: WALK_FRAMES }, (_, i) => i / WALK_FRAMES),
+    ]
+    const keys = poses.map((_, i) => `walk-${hero}-${i}`)
+    if (!scene.textures.exists(keys[0])) {
+      const frames = poses.map((pose) => HEROES[hero](pose))
+      const w = Math.max(...frames.map((frame) => frame.w))
+      const h = Math.max(...frames.map((frame) => frame.stands))
+      frames.forEach((frame, i) => {
+        const texture = scene.textures.createCanvas(
+          keys[i],
+          w * MAP_PIXEL,
+          h * MAP_PIXEL
+        )
+        const ctx = texture.getContext()
+        ctx.translate(
+          ((w - frame.w) / 2) * MAP_PIXEL,
+          (h - frame.stands) * MAP_PIXEL
+        )
+        frame.draw(ctx, MAP_PIXEL)
+        finish(texture)
+      })
+    }
+    return { stand: keys[0], steps: keys.slice(1) }
   },
 }

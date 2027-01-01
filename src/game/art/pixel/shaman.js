@@ -2,8 +2,8 @@ import { TonePainting, RAMPS } from './tones'
 
 // The shaman: a storm-caller with long dark hair under a leather band, a fur mantle over a
 // sea-blue coat, wrapped legs, and a carved staff crowned with a crackling crystal
-export const shamanSprite = () => {
-  const p = new TonePainting(98, 84, 6)
+export const shamanSprite = (step) => {
+  const p = new TonePainting(98, 84, 6, step)
   // long hair down the back
   ;[
     ['38,14 33,24 31,34 30,42', 3.2, 0.42],
@@ -18,40 +18,54 @@ export const shamanSprite = () => {
   )
   p.limb(RAMPS.brass, '31,40 31,42', [1.5, 1.5], { light: 0.6 })
   // boots and leg wraps
-  p.form(RAMPS.leather, '49,66 55,66 57,68 60,71 48,71', {
-    smooth: false,
-    light: 0.36,
-    round: 2,
+  const leg = (hip, knee, x, strap, light) => {
+    p.form(
+      RAMPS.leather,
+      `${x},66 ${x + 6},66 ${x + 8},68 ${x + 11},71 ${x - 1},71`,
+      { smooth: false, light, round: 2 }
+    )
+    // the thigh only shows when the coat swings
+    if (step !== undefined) {
+      p.limb(RAMPS.cream, `${hip} ${knee}`, [2.6, 2.6], { light })
+    }
+    p.limb(RAMPS.cream, `${knee} ${x + 3},66`, [2.6, 2.6], {
+      light: light + 0.04,
+    })
+    ;[60, 63].forEach((y) =>
+      p.line(RAMPS.leather, light + 0.04, `${strap},${y} ${strap + 5},${y + 1}`)
+    )
+  }
+  p.leg('far', '46,45 50,55 52,66', () => leg('46,47', '51,58', 49, 49, 0.36), {
+    foot: 65.5,
   })
-  p.form(RAMPS.leather, '27,66 33,66 35,68 38,71 26,71', {
-    smooth: false,
-    light: 0.46,
-    round: 2,
-  })
-  p.limb(RAMPS.cream, '51,58 52,66', [2.6, 2.6], { light: 0.4 })
-  p.limb(RAMPS.cream, '31,58 30,66', [2.6, 2.6], { light: 0.5 })
-  ;[60, 63].forEach((y) => {
-    p.line(RAMPS.leather, 0.4, `49,${y} 54,${y + 1}`)
-    p.line(RAMPS.leather, 0.5, `28,${y} 33,${y + 1}`)
-  })
-  // the coat, to the knees, split at the front
-  p.form(
-    RAMPS.azure,
-    '37,39 49,39 52,47 55,55 57,60 50,62 44,59 41,61 34,62 25,61 22,58 28,50 33,43',
+  p.leg(
+    'near',
+    '40,45 33,55 30,66',
+    () => leg('39,47', '31,58', 27, 28, 0.46),
     {
-      smooth: false,
-      light: 0.54,
-      round: 3,
-      amt: 0.22,
-      folds: [
-        [-0.2, 1.5, '40,44 36,52 31,60'],
-        [0.18, 1.4, '45,44 44,52 43,58'],
-        [-0.22, 1.4, '48,46 51,53 54,59'],
-      ],
+      foot: 65.5,
     }
   )
-  p.line(RAMPS.cream, 0.7, '22,58 25,61 34,62 41,61')
-  p.line(RAMPS.cream, 0.7, '44,59 50,62 57,60')
+  // the coat, to the knees, split at the front
+  p.sway('43,40', '2,1', () => {
+    p.form(
+      RAMPS.azure,
+      '37,39 49,39 52,47 55,55 57,60 50,62 44,59 41,61 34,62 25,61 22,58 28,50 33,43',
+      {
+        smooth: false,
+        light: 0.54,
+        round: 3,
+        amt: 0.22,
+        folds: [
+          [-0.2, 1.5, '40,44 36,52 31,60'],
+          [0.18, 1.4, '45,44 44,52 43,58'],
+          [-0.22, 1.4, '48,46 51,53 54,59'],
+        ],
+      }
+    )
+    p.line(RAMPS.cream, 0.7, '22,58 25,61 34,62 41,61')
+    p.line(RAMPS.cream, 0.7, '44,59 50,62 57,60')
+  })
   // far arm, holding the staff
   p.limb(RAMPS.azure, '48,32 54,37 59,38', [2.9, 2.8, 2.6], { light: 0.38 })
   // chest, with a belt and a brass buckle

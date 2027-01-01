@@ -16,7 +16,6 @@ import {
   wayside,
 } from './mapArt'
 import {
-  guildHall,
   trainingYard,
   armory,
   market,
@@ -44,7 +43,6 @@ const PAINTINGS = [
   { paint: shrine, keys: { shrine: 1 } },
   { paint: wayside, keys: { wayside: 1 } },
   // the town's buildings, the plot of one not built yet, its signpost and square
-  { paint: guildHall, keys: { 'town-guild': 1 } },
   { paint: trainingYard, keys: { 'town-training': 1 } },
   { paint: armory, keys: { 'town-armory': 1 } },
   { paint: market, keys: { 'town-market': 1 } },

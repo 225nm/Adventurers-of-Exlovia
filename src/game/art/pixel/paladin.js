@@ -2,8 +2,8 @@ import { TonePainting, RAMPS } from './tones'
 
 // The paladin: white plate with gold trim, a blue cape, swept back golden hair and a warhammer held
 // ready, its head bound in gold
-export const paladinSprite = () => {
-  const p = new TonePainting(98, 76, 2)
+export const paladinSprite = (step) => {
+  const p = new TonePainting(98, 76, 2, step)
   const boot = (x, light) => {
     p.form(
       RAMPS.white,
@@ -13,39 +13,45 @@ export const paladinSprite = () => {
     p.line(RAMPS.brass, 0.6, `${x},66 ${x + 6},66`)
   }
   // the cape, lifting behind
-  p.form(
-    RAMPS.azure,
-    '40,29 32,30 24,35 16,41 9,47 16,49 13,54 22,52 30,50 37,44 41,36',
-    {
-      light: 0.4,
-      round: 2,
-      amt: 0.2,
-      smooth: false,
-      folds: [
-        [0.22, 1.5, '36,33 26,40 15,47'],
-        [-0.2, 1.4, '39,38 29,46 19,51'],
-      ],
-    }
-  )
-  p.line(RAMPS.brass, 0.6, '9,47 16,49 13,54 22,52 30,50')
+  p.sway('40,31', '1,3', () => {
+    p.form(
+      RAMPS.azure,
+      '40,29 32,30 24,35 16,41 9,47 16,49 13,54 22,52 30,50 37,44 41,36',
+      {
+        light: 0.4,
+        round: 2,
+        amt: 0.2,
+        smooth: false,
+        folds: [
+          [0.22, 1.5, '36,33 26,40 15,47'],
+          [-0.2, 1.4, '39,38 29,46 19,51'],
+        ],
+      }
+    )
+    p.line(RAMPS.brass, 0.6, '9,47 16,49 13,54 22,52 30,50')
+  })
   // far leg
-  p.limb(RAMPS.white, '43,46 52,53', [4.6, 3.6], { light: 0.34 })
-  p.limb(RAMPS.white, '52,53 54,59 54,66', [3.4, 3.2, 2.5], { light: 0.38 })
-  boot(51, 0.42)
-  p.form(RAMPS.white, '50,54 53,52 56,54 55,57 52,58 50,56', {
-    light: 0.46,
-    round: 3,
+  p.leg('far', '43,46 52,53 54,66', () => {
+    p.limb(RAMPS.white, '43,46 52,53', [4.6, 3.6], { light: 0.34 })
+    p.limb(RAMPS.white, '52,53 54,59 54,66', [3.4, 3.2, 2.5], { light: 0.38 })
+    boot(51, 0.42)
+    p.form(RAMPS.white, '50,54 53,52 56,54 55,57 52,58 50,56', {
+      light: 0.46,
+      round: 3,
+    })
+    p.line(RAMPS.brass, 0.56, '50,56 52,58 55,57')
   })
-  p.line(RAMPS.brass, 0.56, '50,56 52,58 55,57')
   // near leg
-  p.limb(RAMPS.white, '38,46 29,55', [4.8, 3.8], { light: 0.46 })
-  p.limb(RAMPS.white, '29,55 26,61 24,66', [3.6, 3.4, 2.5], { light: 0.52 })
-  boot(21, 0.56)
-  p.form(RAMPS.white, '26,56 29,54 32,56 31,59 28,60 26,58', {
-    light: 0.62,
-    round: 3,
+  p.leg('near', '38,46 29,55 24,66', () => {
+    p.limb(RAMPS.white, '38,46 29,55', [4.8, 3.8], { light: 0.46 })
+    p.limb(RAMPS.white, '29,55 26,61 24,66', [3.6, 3.4, 2.5], { light: 0.52 })
+    boot(21, 0.56)
+    p.form(RAMPS.white, '26,56 29,54 32,56 31,59 28,60 26,58', {
+      light: 0.62,
+      round: 3,
+    })
+    p.line(RAMPS.brass, 0.62, '26,58 28,60 31,59')
   })
-  p.line(RAMPS.brass, 0.62, '26,58 28,60 31,59')
   // a short mail skirt under the plate
   p.form(RAMPS.steel, '35,42 49,42 52,48 47,51 42,49 37,52 30,51', {
     light: 0.44,

@@ -2,49 +2,64 @@ import { TonePainting, RAMPS } from './tones'
 
 // The monk: a saffron gi over loose cream trousers, wrapped forearms and shins, a red headband and a
 // black topknot, one fist thrown forward
-export const monkSprite = () => {
-  const p = new TonePainting(98, 76, 2)
+export const monkSprite = (step) => {
+  const p = new TonePainting(98, 76, 2, step)
   // the headband's tails, streaming back
-  p.form(RAMPS.red, '38,12 32,11 25,13 19,12 24,15 20,18 27,17 33,16 38,15', {
-    light: 0.46,
-    round: 2,
-    amt: 0.2,
-    smooth: false,
-    folds: [[0.2, 1.2, '35,13 26,14']],
+  p.sway('38,14', '1,3', () => {
+    p.form(RAMPS.red, '38,12 32,11 25,13 19,12 24,15 20,18 27,17 33,16 38,15', {
+      light: 0.46,
+      round: 2,
+      amt: 0.2,
+      smooth: false,
+      folds: [[0.2, 1.2, '35,13 26,14']],
+    })
   })
-  // sandals
-  p.form(RAMPS.leather, '50,68 57,68 60,70 61,71 49,71', {
-    smooth: false,
-    light: 0.38,
-    round: 2,
-  })
-  p.form(RAMPS.leather, '20,68 27,68 30,70 31,71 19,71', {
-    smooth: false,
-    light: 0.48,
-    round: 2,
-  })
-  // far leg
-  p.limb(RAMPS.cream, '43,45 51,52', [5.2, 4.4], { light: 0.42 })
-  p.limb(RAMPS.cream, '51,52 53,58', [4.2, 3.4], { light: 0.44 })
-  p.limb(RAMPS.white, '53,58 54,63 54,67', [2.6, 2.4, 2.2], {
-    light: 0.5,
-    bands: [
-      [0.3, 0.06, -0.2],
-      [0.65, 0.06, -0.2],
-    ],
-  })
-  p.limb(RAMPS.skin, '54,67 56,69', [2, 2], { light: 0.5 })
+  // far leg, in a sandal
+  p.leg(
+    'far',
+    '43,45 51,52 54,67',
+    () => {
+      p.form(RAMPS.leather, '50,68 57,68 60,70 61,71 49,71', {
+        smooth: false,
+        light: 0.38,
+        round: 2,
+      })
+      p.limb(RAMPS.cream, '43,45 51,52', [5.2, 4.4], { light: 0.42 })
+      p.limb(RAMPS.cream, '51,52 53,58', [4.2, 3.4], { light: 0.44 })
+      p.limb(RAMPS.white, '53,58 54,63 54,67', [2.6, 2.4, 2.2], {
+        light: 0.5,
+        bands: [
+          [0.3, 0.06, -0.2],
+          [0.65, 0.06, -0.2],
+        ],
+      })
+      p.limb(RAMPS.skin, '54,67 56,69', [2, 2], { light: 0.5 })
+    },
+    { foot: 66.9 }
+  )
   // near leg
-  p.limb(RAMPS.cream, '37,45 29,53', [5.4, 4.6], { light: 0.54 })
-  p.limb(RAMPS.cream, '29,53 26,59', [4.4, 3.6], { light: 0.56 })
-  p.limb(RAMPS.white, '26,59 25,63 24,67', [2.6, 2.4, 2.2], {
-    light: 0.6,
-    bands: [
-      [0.3, 0.06, -0.2],
-      [0.65, 0.06, -0.2],
-    ],
-  })
-  p.limb(RAMPS.skin, '24,67 26,69', [2, 2], { light: 0.6 })
+  p.leg(
+    'near',
+    '37,45 29,53 24,67',
+    () => {
+      p.form(RAMPS.leather, '20,68 27,68 30,70 31,71 19,71', {
+        smooth: false,
+        light: 0.48,
+        round: 2,
+      })
+      p.limb(RAMPS.cream, '37,45 29,53', [5.4, 4.6], { light: 0.54 })
+      p.limb(RAMPS.cream, '29,53 26,59', [4.4, 3.6], { light: 0.56 })
+      p.limb(RAMPS.white, '26,59 25,63 24,67', [2.6, 2.4, 2.2], {
+        light: 0.6,
+        bands: [
+          [0.3, 0.06, -0.2],
+          [0.65, 0.06, -0.2],
+        ],
+      })
+      p.limb(RAMPS.skin, '24,67 26,69', [2, 2], { light: 0.6 })
+    },
+    { foot: 66.9 }
+  )
   // far arm, the other fist drawn back to the chest
   p.limb(RAMPS.scarlet, '48,32 53,37', [2.9, 2.6], { light: 0.4 })
   p.limb(RAMPS.skin, '53,37 51,40', [2.3, 2.2], { light: 0.44 })

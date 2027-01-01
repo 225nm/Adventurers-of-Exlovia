@@ -2,61 +2,79 @@ import { TonePainting, RAMPS } from './tones'
 
 // The priest: a long chestnut braid, a white robe with a blue stole and gold trim, and a staff
 // crowned with a golden sun
-export const priestSprite = () => {
-  const p = new TonePainting(98, 84, 6)
+export const priestSprite = (step) => {
+  const p = new TonePainting(98, 84, 6, step)
   // the braid, swinging back
-  p.lock(RAMPS.brownHair, '40,19 35,27 32,36 30,45', 2.8, {
-    light: 0.46,
-    shine: 0.2,
-    at: 0.3,
-    shadow: 0.16,
-  })
-  ;[0.3, 0.48, 0.66].forEach((at) =>
-    p.tone(
-      -0.2,
-      0.9,
-      `${40 - at * 10},${19 + at * 26} ${42 - at * 10},${20 + at * 26}`
+  p.sway('40,19', '3,1', () => {
+    p.lock(RAMPS.brownHair, '40,19 35,27 32,36 30,45', 2.8, {
+      light: 0.46,
+      shine: 0.2,
+      at: 0.3,
+      shadow: 0.16,
+    })
+    ;[0.3, 0.48, 0.66].forEach((at) =>
+      p.tone(
+        -0.2,
+        0.9,
+        `${40 - at * 10},${19 + at * 26} ${42 - at * 10},${20 + at * 26}`
+      )
     )
+    p.limb(RAMPS.azure, '31,44 30,46', [1.6, 1.6], { light: 0.55 })
+  })
+  // shoes, on legs hidden by the robe
+  p.leg(
+    'far',
+    '45,44 49,56 52,67',
+    () => {
+      p.form(RAMPS.brown, '49,67 55,67 57,69 59,71 48,71', {
+        smooth: false,
+        light: 0.36,
+        round: 2,
+      })
+    },
+    { foot: 60, long: 1 }
   )
-  p.limb(RAMPS.azure, '31,44 30,46', [1.6, 1.6], { light: 0.55 })
-  // shoes
-  p.form(RAMPS.brown, '49,67 55,67 57,69 59,71 48,71', {
-    smooth: false,
-    light: 0.36,
-    round: 2,
-  })
-  p.form(RAMPS.brown, '27,67 33,67 35,69 37,71 26,71', {
-    smooth: false,
-    light: 0.46,
-    round: 2,
-  })
+  p.leg(
+    'near',
+    '40,44 35,56 30,67',
+    () => {
+      p.form(RAMPS.brown, '27,67 33,67 35,69 37,71 26,71', {
+        smooth: false,
+        light: 0.46,
+        round: 2,
+      })
+    },
+    { foot: 60, long: 1 }
+  )
   // the robe, to the ankles, its hem lifting behind
-  p.form(
-    RAMPS.white,
-    '37,39 49,39 52,49 55,58 59,66 57,69 47,69 38,68 29,69 19,68 15,65 22,60 28,52 33,44',
-    {
+  p.sway('43,40', '4,1', () => {
+    p.form(
+      RAMPS.white,
+      '37,39 49,39 52,49 55,58 59,66 57,69 47,69 38,68 29,69 19,68 15,65 22,60 28,52 33,44',
+      {
+        smooth: false,
+        light: 0.58,
+        round: 3,
+        amt: 0.22,
+        folds: [
+          [-0.2, 1.6, '40,44 35,56 28,66'],
+          [0.2, 1.5, '44,44 42,56 38,66'],
+          [-0.22, 1.5, '47,46 49,57 52,66'],
+          [0.16, 1.3, '33,52 22,64'],
+        ],
+      }
+    )
+    p.line(RAMPS.brass, 0.62, '16,65 22,67 29,68 38,67 47,68 57,68')
+    // the stole down the front
+    p.form(RAMPS.azure, '44,30 48,30 48,41 50,52 51,63 46,64 45,52 44,41', {
       smooth: false,
-      light: 0.58,
-      round: 3,
-      amt: 0.22,
-      folds: [
-        [-0.2, 1.6, '40,44 35,56 28,66'],
-        [0.2, 1.5, '44,44 42,56 38,66'],
-        [-0.22, 1.5, '47,46 49,57 52,66'],
-        [0.16, 1.3, '33,52 22,64'],
-      ],
-    }
-  )
-  p.line(RAMPS.brass, 0.62, '16,65 22,67 29,68 38,67 47,68 57,68')
-  // the stole down the front
-  p.form(RAMPS.azure, '44,30 48,30 48,41 50,52 51,63 46,64 45,52 44,41', {
-    smooth: false,
-    light: 0.5,
-    round: 2,
-    amt: 0.2,
+      light: 0.5,
+      round: 2,
+      amt: 0.2,
+    })
+    p.line(RAMPS.brass, 0.7, '46,63 50,63')
+    p.dot(RAMPS.brass, 0.75, '47,47 48,48 47,49 46,48')
   })
-  p.line(RAMPS.brass, 0.7, '46,63 50,63')
-  p.dot(RAMPS.brass, 0.75, '47,47 48,48 47,49 46,48')
   // far arm, holding the staff
   p.limb(RAMPS.white, '48,32 54,37 59,38', [2.9, 2.8, 2.6], { light: 0.4 })
   // bodice

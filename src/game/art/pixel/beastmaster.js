@@ -2,8 +2,8 @@ import { TonePainting, RAMPS } from './tones'
 
 // The beastmaster: a hunter in brown leather under a cream fur mantle, dark hair under a wolf-pelt hood and a short
 // beard, a spear held low and ready
-export const beastmasterSprite = () => {
-  const p = new TonePainting(98, 76, 2)
+export const beastmasterSprite = (step) => {
+  const p = new TonePainting(98, 76, 2, step)
   const boot = (x, light) => {
     p.form(
       RAMPS.leather,
@@ -19,17 +19,31 @@ export const beastmasterSprite = () => {
   // the spear's butt behind the body
   p.limb(RAMPS.wood, '28,52 22,57', [1.3, 1.3], { light: 0.4 })
   // far leg
-  p.limb(RAMPS.leather, '43,46 51,53', [4.6, 3.6], { light: 0.28 })
-  p.limb(RAMPS.leather, '51,53 53,59 53,63', [3.4, 3.2, 2.8], {
-    light: 0.3,
-  })
-  boot(50, 0.4)
+  p.leg(
+    'far',
+    '43,46 51,53 53,66',
+    () => {
+      p.limb(RAMPS.leather, '43,46 51,53', [4.6, 3.6], { light: 0.28 })
+      p.limb(RAMPS.leather, '51,53 53,59 53,63', [3.4, 3.2, 2.8], {
+        light: 0.3,
+      })
+      boot(50, 0.4)
+    },
+    { foot: 60.5 }
+  )
   // near leg
-  p.limb(RAMPS.leather, '38,46 30,54', [4.8, 3.8], { light: 0.38 })
-  p.limb(RAMPS.leather, '30,54 27,59 25,63', [3.6, 3.4, 2.8], {
-    light: 0.42,
-  })
-  boot(22, 0.52)
+  p.leg(
+    'near',
+    '38,46 30,54 25,66',
+    () => {
+      p.limb(RAMPS.leather, '38,46 30,54', [4.8, 3.8], { light: 0.38 })
+      p.limb(RAMPS.leather, '30,54 27,59 25,63', [3.6, 3.4, 2.8], {
+        light: 0.42,
+      })
+      boot(22, 0.52)
+    },
+    { foot: 60.5 }
+  )
   // the jerkin's skirt, cut in tabs
   p.form(RAMPS.brown, '35,42 49,42 52,48 48,51 45,48 41,52 37,49 30,51', {
     light: 0.48,

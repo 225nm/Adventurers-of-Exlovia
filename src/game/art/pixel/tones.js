@@ -42,10 +42,10 @@ Object.keys(RAMPS).forEach((name) => {
 const points = (text) =>
   text.split(' ').map((point) => point.split(',').map(Number))
 
-const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v))
+export const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v))
 
 // a smooth line through points
-const curve = (pts, steps = 8) => {
+export const curve = (pts, steps = 8) => {
   const line = []
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i - 1] || pts[i]
@@ -70,7 +70,7 @@ const curve = (pts, steps = 8) => {
   return line
 }
 
-const inside = (pts, x, y) => {
+export const inside = (pts, x, y) => {
   let odd = false
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const [xi, yi] = pts[i]
@@ -109,15 +109,112 @@ const nearest = (line, x, y) => {
   return { d: Math.sqrt(best), t: t / (line.length - 1), lit }
 }
 
+// A leg through one walk cycle, from the heel meeting the ground in front to the same again: the angles
+// of thigh, shin and foot in degrees, forward (or toes up) positive
+const STRIDE = [
+  [31, 16, 14],
+  [24, 5, 0],
+  [7, -3, 0],
+  [-9, -14, 0],
+  [-25, -36, -22],
+  [-12, -62, -48],
+  [14, -46, -26],
+  [33, 0, 5],
+]
+// how far down the soles of the figures are drawn
+const SOLE = 71
+// standing at ease on the map, the near leg and the far one
+const AT_EASE = { near: [-5, -10, 0], far: [9, 1, 0] }
+
+const strideAt = (phase) => {
+  const at = (((phase % 1) + 1) % 1) * STRIDE.length
+  const i = Math.floor(at)
+  const next = STRIDE[(i + 1) % STRIDE.length]
+  return STRIDE[i].map((angle, n) => angle + (next[n] - angle) * (at - i))
+}
+
 export class TonePainting {
-  // dy moves everything down, for figures that need room above (a hat)
-  constructor(w, h, dy = 0) {
+  // dy moves everything down, for figures that need room above (a hat). step is the pose: none for the
+  // one the figure is drawn in (battle), 'stand' at ease, or 0 to 1 through a walk cycle
+  constructor(w, h, dy = 0, step = null) {
     this.w = w
-    this.h = h
+    // room for legs that stretch further than in the battle stance
+    this.h = h + 8
     this.dy = dy
-    this.px = new Array(w * h).fill(null)
+    this.step = step
+    // moves the points of the parts being drawn, see leg and sway
+    this.warp = null
+    // how low the feet reach, when they are drawn with leg
+    this.soles = null
+    this.px = new Array(this.w * this.h).fill(null)
     // glowing creatures have no dark outline
     this.glowing = false
+  }
+
+  points(text) {
+    const pts = points(text)
+    return this.warp ? pts.map(this.warp) : pts
+  }
+
+  // Draws a leg in the pose's place. joints are its hip, knee and ankle as they are drawn, and
+  // everything from the height foot down turns with the foot. Only the points move, so the pixels are
+  // as crisp as in the battle stance
+  leg(side, joints, draw, { foot = 63, long = 0.92 } = {}) {
+    if (this.step === null) return draw()
+    const [hip, knee, ankle] = points(joints)
+    const [thigh, shin, toes] = (
+      this.step === 'stand'
+        ? AT_EASE[side]
+        : strideAt(this.step + (side === 'near' ? 0 : 0.5))
+    ).map((angle) => (angle * Math.PI) / 180)
+    const reach = (from, to, angle) => {
+      const length = Math.hypot(to[0] - from[0], to[1] - from[1]) * long
+      return [Math.sin(angle) * length, Math.cos(angle) * length]
+    }
+    const [kx, ky] = reach(hip, knee, thigh)
+    const newKnee = [hip[0] + kx, hip[1] + ky]
+    const [ax, ay] = reach(knee, ankle, shin)
+    const newAnkle = [newKnee[0] + ax, newKnee[1] + ay]
+    // turns a point with its bone
+    const turn = ([x, y], from, to, angle) => {
+      const dx = x - from[0]
+      const dy = y - from[1]
+      return [
+        to[0] + dx * Math.cos(angle) + dy * Math.sin(angle),
+        to[1] - dx * Math.sin(angle) + dy * Math.cos(angle),
+      ]
+    }
+    const lean = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1])
+    const sole = (x) => turn([ankle[0] + x, SOLE], ankle, newAnkle, toes)[1]
+    this.soles = Math.max(this.soles || 0, sole(-3), sole(8))
+    const upper = thigh - lean(hip, knee)
+    const lower = shin - lean(knee, ankle)
+    this.warp = (point) => {
+      if (point[1] >= foot) return turn(point, ankle, newAnkle, toes)
+      const a = turn(point, knee, newKnee, upper)
+      const b = turn(point, knee, newKnee, lower)
+      // the knee bends softly
+      const t = clamp((point[1] - knee[1]) / 5 + 0.5)
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+    }
+    draw()
+    this.warp = null
+  }
+
+  // Draws cloth or hair that swings as the figure walks: the further a point is from where it hangs
+  // (from), the more and the later it moves. by is how many pixels its far end swings, across and down
+  sway(from, by, draw) {
+    if (this.step === null || this.step === 'stand') return draw()
+    const [[x0, y0]] = points(from)
+    const [[across, down]] = points(by)
+    this.warp = ([x, y]) => {
+      const away = Math.hypot(x - x0, y - y0) / 30
+      // twice in a cycle, once for every step
+      const wave = Math.sin((this.step * 2 - away * 0.35) * Math.PI * 2)
+      return [x + wave * across * away, y + wave * down * away]
+    }
+    draw()
+    this.warp = null
   }
 
   // Lays a part over what is there, shadowing it along the part's edge. tone(x, y) gives the part's
@@ -161,13 +258,13 @@ export class TonePainting {
   form(ramp, text, options = {}) {
     const { light = 0.6, round = 3, amt = 0.3, smooth = true } = options
     const { shadow = 0.22 } = options
-    const pts = points(text)
+    const pts = this.points(text)
     const shape = smooth ? curve([...pts, pts[0]], 6) : pts
     const edge = [...shape, shape[0]]
     const folds = (options.folds || []).map(([change, width, line]) => ({
       change,
       width,
-      line: curve(points(line)),
+      line: curve(this.points(line)),
     }))
     this.lay(ramp, shadow, shape, 0, (x, y) => {
       if (!inside(shape, x, y)) return null
@@ -185,7 +282,7 @@ export class TonePainting {
   // A round limb through its joints, with a radius at each. bands are [place along it, width, tone
   // change]
   limb(ramp, joints, radii, { light = 0.52, amt = 0.38, bands = [] } = {}) {
-    const line = curve(points(joints))
+    const line = curve(this.points(joints))
     this.lay(ramp, 0.22, line, Math.max(...radii), (x, y) => {
       const q = nearest(line, x, y)
       const s = q.t * (radii.length - 1)
@@ -202,7 +299,7 @@ export class TonePainting {
 
   // A lock of hair from its root to its tip, with a shine across it
   lock(ramp, text, width, { light = 0.5, shine = 0.35, at = 0.35, shadow }) {
-    const line = curve(points(text))
+    const line = curve(this.points(text))
     this.lay(ramp, shadow, line, width, (x, y) => {
       const q = nearest(line, x, y)
       const r = width * Math.min(1, (1 - q.t) * 1.7 + 0.2)
@@ -219,7 +316,7 @@ export class TonePainting {
 
   // lightens or darkens what is already there, along a line
   tone(change, width, text) {
-    const line = curve(points(text))
+    const line = curve(this.points(text))
     this.px.forEach((p, i) => {
       if (!p) return
       const y = Math.floor(i / this.w) + 0.5 - this.dy
@@ -228,26 +325,25 @@ export class TonePainting {
     })
   }
 
+  put(ramp, t, x, y) {
+    const i = (Math.round(y) + this.dy) * this.w + Math.round(x)
+    this.px[i] = { ramp, t, trim: true }
+  }
+
   // single pixels of trim, which the outline leaves bright
   dot(ramp, t, text) {
-    points(text).forEach(([x, y]) => {
-      this.px[(y + this.dy) * this.w + x] = { ramp, t, trim: true }
-    })
+    this.points(text).forEach(([x, y]) => this.put(ramp, t, x, y))
   }
 
   line(ramp, t, text) {
-    const pts = points(text)
+    const pts = this.points(text)
     for (let i = 0; i < pts.length - 1; i++) {
       const [x, y] = pts[i]
       const dx = pts[i + 1][0] - x
       const dy = pts[i + 1][1] - y
-      const n = Math.max(Math.abs(dx), Math.abs(dy), 1)
+      const n = Math.max(Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))), 1)
       for (let k = 0; k <= n; k++) {
-        this.dot(
-          ramp,
-          t,
-          `${Math.round(x + (dx * k) / n)},${Math.round(y + (dy * k) / n)}`
-        )
+        this.put(ramp, t, x + (dx * k) / n, y + (dy * k) / n)
       }
     }
   }
@@ -286,6 +382,10 @@ export class TonePainting {
     return {
       w: reach * 2,
       h: bottom - top + 1,
+      // from the top of the head to the ground under the feet
+      stands: this.soles
+        ? Math.round(this.soles) + this.dy - top + 1
+        : bottom - top + 1,
       draw(ctx, size = 1) {
         pixels.forEach(([x, y, color]) => {
           ctx.fillStyle = color
